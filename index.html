@@ -1320,6 +1320,55 @@
     .money-summary .money-card{padding:14px}
     .money-summary .money-balance{font-size:26px}
     .money-summary .money-line{font-size:14.5px}}
+  .money-period{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+    background:var(--cream-2);border-radius:16px;padding:4px;margin:0 0 14px}
+  .money-period button{border:0;background:transparent;border-radius:12px;
+    padding:10px 4px;font-weight:800;font-size:15px;color:var(--muted);
+    min-height:50px;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:1px;line-height:1.2}
+  .money-period button[aria-pressed="true"]{background:var(--card);
+    color:var(--teal-text);box-shadow:0 4px 14px rgba(11,79,79,.16)}
+  .money-period .lock{font-size:10.5px;font-weight:900;letter-spacing:.02em;
+    color:var(--amber);display:inline-flex;align-items:center;gap:3px}
+  .money-period .lock svg{width:11px;height:11px}
+  @media(max-width:420px){.money-period button{font-size:13.5px;padding:9px 2px}}
+  .money-summary{display:block}
+  .money-hero{background:linear-gradient(140deg,var(--premium-1) 0%,var(--premium-2) 100%);
+    color:#fdf8ee;border:0}
+  .money-hero h3{color:#d8eae4}
+  .money-hero .money-balance{color:#fdf8ee;font-size:38px}
+  .money-hero .money-balance.neg{color:#ffb4a8}
+  .money-hero .money-balance.pos{color:#a9e8c8}
+  .money-hero .money-line span:first-child{color:#cfe6de}
+  .money-hero .money-line .in{color:#a9e8c8}
+  .money-hero .money-line .out{color:#ffb4a8}
+  .money-period-range{color:#cfe6de;font-weight:750;font-size:14px;margin:0 0 4px}
+  .money-totals{margin-top:14px}
+  .money-totals h3{color:var(--ink);font-size:17px;margin-bottom:8px}
+  .money-totals-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .money-totals-grid>div{background:var(--stat-bg);border-radius:14px;
+    padding:12px;min-width:0}
+  .money-totals-grid span{display:block;color:var(--muted);font-weight:800;
+    font-size:13.5px;margin-bottom:4px}
+  .money-totals-grid b{display:block;font-size:17px;overflow-wrap:anywhere}
+  .money-totals-grid .in{color:var(--green)}
+  .money-totals-grid .out{color:var(--red)}
+  .money-totals-grid .bal.neg{color:var(--red)}
+  .money-totals-grid .bal.pos{color:var(--green)}
+  @media(max-width:480px){.money-totals-grid{gap:8px}
+    .money-totals-grid>div{padding:10px}
+    .money-totals-grid b{font-size:15px}}
+  .money-show-more{margin-top:12px}
+  .money-quick-title{font-weight:900;font-size:15px;color:var(--muted);
+    margin:0 0 8px}
+  .money-quick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+  .money-quick button{border:1.5px solid var(--line);background:var(--card);
+    color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:800;
+    font-size:14.5px;min-height:44px}
+  .money-quick button[aria-pressed="true"]{background:var(--teal-btn);
+    border-color:var(--teal-btn);color:#fdf8ee}
+  .money-row .del .x{font-size:22px;line-height:1;font-weight:900}
+  .money-add-another{margin-top:12px}
   .money-card{background:var(--card);border:1.5px solid var(--line);
     border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);min-width:0}
   .money-card h3{font-size:18px;color:var(--muted)}
@@ -1833,7 +1882,7 @@
         <li data-i18n="moneyHow1">If money came in, tap Income. If money went out, tap Expense.</li>
         <li data-i18n="moneyHow2">Type the amount. If the currency is not right, change it in the Currency box.</li>
         <li data-i18n="moneyHow3">Pick a category and date, and add a short note if you like.</li>
-        <li data-i18n="moneyHow4">Tap the button at the bottom to save it. Today’s and this month’s totals update right away.</li>
+        <li data-i18n="moneyHow4">Tap the button at the bottom to save it. The chosen period’s totals update right away.</li>
       </ol>
       <p class="money-how-note" data-i18n="moneyHowNote">This is just your own record — no payment is made here.</p>
     </div>
@@ -1842,6 +1891,12 @@
         <select id="budgetCurrency"></select>
       </label>
       <p class="hint" data-i18n="moneyCurrencyHint">Amounts are shown in this currency. Changing it only changes the label — your amounts stay the same.</p>
+    </div>
+    <div class="money-period" id="moneyPeriodGroup" role="group">
+      <button type="button" data-money-period="today" aria-pressed="false"></button>
+      <button type="button" data-money-period="week" aria-pressed="false"></button>
+      <button type="button" data-money-period="month" aria-pressed="true"></button>
+      <button type="button" data-money-period="year" aria-pressed="false"></button>
     </div>
     <div class="money-summary" id="moneySummary"></div>
     <div class="money-card money-form-card">
@@ -1852,6 +1907,8 @@
         <button type="button" data-money-type="income" aria-pressed="false"></button>
         <button type="button" data-money-type="expense" aria-pressed="true"></button>
       </div>
+      <p class="money-quick-title" id="moneyQuickTitle"></p>
+      <div class="money-quick" id="moneyQuick" role="group"></div>
       <form id="moneyForm" novalidate style="margin-top:0">
         <p class="money-step"><span class="n">2</span><span data-i18n="moneyStep2">How much, and what for?</span></p>
         <div class="money-fields">
@@ -1884,7 +1941,7 @@
         <button class="btn btn-ghost btn-block" type="button" id="moneyCancelEdit" hidden style="margin-top:10px"></button>
       </form>
     </div>
-    <div class="section-head"><h2 data-i18n="moneyRecent">Recent entries</h2></div>
+    <div class="section-head"><h2 id="moneyListHeading" data-i18n="moneyRecent">Recent entries</h2></div>
     <div class="money-tools">
       <input type="search" id="moneySearch" autocomplete="off" />
       <div class="money-filter-row" id="moneyFilterGroup" role="group">
@@ -1968,7 +2025,7 @@
         <h3 data-i18n="yourPlan">Your plan</h3>
         <div class="usage" id="usageCard"></div>
       </div>
-      <p class="menu-foot">HavenDue · v1.4.2</p>
+      <p class="menu-foot">HavenDue · v1.5.0</p>
     </div>
     <div id="menuGuide" hidden>
       <div class="menu-head">
@@ -3000,7 +3057,7 @@ var MONEY_STR = {
 en:{
   tabMoney:"Budget", moneyHeading:"Income & expenses",
   moneyHow:"How it works: 1) Choose Income or Expense. 2) Enter the amount and tap Add entry. 3) Today’s and this month’s totals update automatically. This is only for tracking — no payment is made here.",
-  moneySub:"Log income and expenses in seconds and see today and this month at a glance.",
+  moneySub:"Log income and expenses in seconds — today, this week or this month at a glance. The annual view is Premium.",
   moneyToday:"Today", moneyMonth:"This month", moneyIncome:"Income",
   moneyExpense:"Expense", moneyBalance:"Balance",
   moneyAddTitle:"Add income or expense", moneyAmount:"Amount",
@@ -3012,7 +3069,14 @@ en:{
   moneyDeleted:"Entry deleted.", moneyDeleteAria:"Delete entry {title}",
   moneyEmptyTitle:"No entries yet",
   moneyEmptyText:"Add your first income or expense above. It stays on this device and is included in your backup.",
-  moneyRecent:"Recent entries",
+  moneyRecent:"Recent entries", moneyWeek:"This week", moneyYear:"Year",
+  moneyPeriod:"Period", moneyListTotal:"List total",
+  moneyEntriesCount:{one:"{n} entry",other:"{n} entries"}, moneyShowMore:"Show more",
+  moneyNoPeriodEntries:"No entries in this period yet.",
+  moneyQuickTitle:"Quick add — tap an expense", moneyAddAnother:"Add another item",
+  moneyQuickRent:"Rent", moneyQuickWater:"Water bill", moneyQuickElectricity:"Electricity",
+  moneyQuickGas:"Gas bill", moneyQuickInternet:"Internet", moneyQuickMobile:"Mobile",
+  moneyQuickGroceries:"Groceries", moneyQuickTransport:"Transport",
   moneyCat_salary:"Salary", moneyCat_food:"Food", moneyCat_home:"Home",
   moneyCat_transport:"Transport", moneyCat_bills:"Bills",
   moneyCat_health:"Health", moneyCat_shopping:"Shopping",
@@ -3024,7 +3088,7 @@ en:{
   premiumThanks:"Unlimited reminders, all templates, higher AI quota and advanced budget tools are unlocked. Thank you for supporting HavenDue. Document and receipt photos stay only on this device.",
   gPlan:"Free includes {limit} active reminders, {freeTpl} templates, simple income & expense tracking, and an AI quota of 10 text / 5 voice a day. Premium removes the reminder limit, unlocks all {totalTpl} templates and the full yearly overview, raises the AI quota to 50 text / 25 voice a day, and adds advanced budget tools: category breakdown, monthly and yearly reports with a chart, a monthly budget and recurring payments. Pi payment for Premium is coming soon; for now the Premium preview unlocks everything on this device so you can try it.",
   gMoneyT:"Budget — income & expenses",
-  gMoney:"In the Budget tab, add income or an expense with an amount, category, date and an optional note. Free shows today's and this month's totals and your recent entries, and everything is included in your backup. Premium adds a category breakdown, monthly and yearly reports with a chart, a monthly budget with progress, and a recurring payments list. Pick your currency at the top of the Budget tab — it starts from your language (تومان for Persian, euro for Dutch and Spanish, dollar for English, Saudi riyal for Arabic, lira for Turkish) — and amounts are shown in that currency; changing it only changes the label, never the amounts. Premium also lets you attach a document or receipt photo to an entry; photos are compressed, stored only on this device, never uploaded, and are not included in the JSON backup.",
+  gMoney:"In the Budget tab, add income or an expense with an amount, category, date and an optional note. Free shows today, this week and this month, with income, expense and balance totals under the list; the annual view is Premium. Everything is included in your backup. Premium adds a category breakdown, monthly and yearly reports with a chart, a monthly budget with progress, and a recurring payments list. Pick your currency at the top of the Budget tab — it starts from your language (تومان for Persian, euro for Dutch and Spanish, dollar for English, Saudi riyal for Arabic, lira for Turkish) — and amounts are shown in that currency; changing it only changes the label, never the amounts. Premium also lets you attach a document or receipt photo to an entry; photos are compressed, stored only on this device, never uploaded, and are not included in the JSON backup.",
   dataText:"Download a backup of all your reminders and budget entries, restore from a backup, or add your deadlines to your calendar app. Photos stay on this device and are not included in the JSON backup file.",
   qcAiConsent:"Use AI to add this reminder? Your sentence or voice recording is sent to Cloudflare AI to turn it into a reminder. HavenDue does not store your text or voice. AI quota: Free 10 text and 5 voice a day, Premium 50 text and 25 voice a day. Adding reminders manually or with the on-device reader is always free and sends nothing.",
   qcAiQuotaText:"AI text left today: {n} of {limit}.",
@@ -3056,8 +3120,8 @@ en:{
 },
 fa:{
   tabMoney:"دخل‌وخرج", moneyHeading:"دخل‌وخرج",
-  moneyHow:"چطور کار می‌کند؟ ۱) درآمد یا هزینه را انتخاب کنید. ۲) مبلغ را بنویسید و «ثبت» را بزنید. ۳) جمع امروز و این ماه خودکار حساب می‌شود. اینجا فقط ثبت می‌کنید؛ هیچ پرداختی انجام نمی‌شود.",
-  moneySub:"درآمد و هزینه‌تان را در چند ثانیه ثبت کنید و جمع امروز و این ماه را یکجا ببینید.",
+  moneyHow:"چطور کار می‌کند؟ ۱) درآمد یا هزینه را انتخاب کنید. ۲) مبلغ را بنویسید و «ثبت» را بزنید. ۳) جمع بازهٔ انتخاب‌شده خودکار حساب می‌شود. اینجا فقط ثبت می‌کنید؛ هیچ پرداختی انجام نمی‌شود.",
+  moneySub:"درآمد و هزینه‌تان را در چند ثانیه ثبت کنید و امروز، این هفته یا این ماه را یکجا ببینید. نمای سالانه در پریمیوم است.",
   moneyToday:"امروز", moneyMonth:"این ماه", moneyIncome:"درآمد",
   moneyExpense:"هزینه", moneyBalance:"مانده",
   moneyAddTitle:"ثبت درآمد یا هزینه", moneyAmount:"مبلغ",
@@ -3069,7 +3133,14 @@ fa:{
   moneyDeleted:"حذف شد.", moneyDeleteAria:"حذف «{title}»",
   moneyEmptyTitle:"هنوز چیزی ثبت نشده",
   moneyEmptyText:"اولین درآمد یا هزینه‌تان را بالا ثبت کنید. روی همین دستگاه می‌ماند و در نسخه پشتیبان هم می‌آید.",
-  moneyRecent:"آخرین ثبت‌ها",
+  moneyRecent:"آخرین ثبت‌ها", moneyWeek:"این هفته", moneyYear:"سالانه",
+  moneyPeriod:"بازه", moneyListTotal:"جمع فهرست",
+  moneyEntriesCount:"{n} مورد", moneyShowMore:"نمایش بیشتر",
+  moneyNoPeriodEntries:"در این بازه هنوز موردی ثبت نشده است.",
+  moneyQuickTitle:"افزودن سریع — یک هزینه را انتخاب کنید", moneyAddAnother:"افزودن مورد جدید",
+  moneyQuickRent:"اجاره", moneyQuickWater:"قبض آب", moneyQuickElectricity:"قبض برق",
+  moneyQuickGas:"قبض گاز", moneyQuickInternet:"اینترنت", moneyQuickMobile:"موبایل",
+  moneyQuickGroceries:"خرید خانه", moneyQuickTransport:"رفت‌وآمد",
   moneyCat_salary:"حقوق و درآمد", moneyCat_food:"خوراک", moneyCat_home:"خانه",
   moneyCat_transport:"رفت‌وآمد", moneyCat_bills:"قبض‌ها",
   moneyCat_health:"سلامت", moneyCat_shopping:"خرید",
@@ -3081,7 +3152,7 @@ fa:{
   premiumThanks:"یادآور نامحدود، همه قالب‌ها، سهمیه بیشتر هوش مصنوعی و ابزارهای پیشرفته دخل‌وخرج باز است. ممنون که از HavenDue حمایت می‌کنید. عکس سند و رسید فقط روی همین گوشی می‌ماند.",
   gPlan:"پلن رایگان {limit} یادآور فعال، {freeTpl} قالب، ثبت ساده دخل‌وخرج و سهمیه هوش مصنوعی روزی ۱۰ متن و ۵ صدا دارد. پریمیوم سقف یادآور را برمی‌دارد، هر {totalTpl} قالب و نمای کامل سالانه را باز می‌کند، سهمیه هوش مصنوعی را به روزی ۵۰ متن و ۲۵ صدا می‌رساند و ابزارهای پیشرفته دخل‌وخرج را اضافه می‌کند: تفکیک دسته‌بندی، گزارش ماهانه و سالانه با نمودار، بودجه ماهانه و پرداخت‌های تکرارشونده. پرداخت پریمیوم با Pi به‌زودی می‌آید؛ فعلاً پیش‌نمایش پریمیوم همه‌چیز را روی این دستگاه باز می‌کند تا امتحانش کنید.",
   gMoneyT:"دخل‌وخرج",
-  gMoney:"در تب «دخل‌وخرج» درآمد یا هزینه را با مبلغ، دسته‌بندی، تاریخ و یادداشت اختیاری ثبت کنید. نسخه رایگان جمع امروز و این ماه و آخرین ثبت‌ها را نشان می‌دهد و همه‌چیز در نسخه پشتیبان می‌آید. پریمیوم تفکیک دسته‌بندی، گزارش ماهانه و سالانه با نمودار، بودجه ماهانه با میزان پیشرفت و فهرست پرداخت‌های تکرارشونده را اضافه می‌کند. واحد پول را بالای تب «دخل‌وخرج» انتخاب کنید؛ از روی زبان‌تان شروع می‌شود (برای فارسی تومان، هلندی و اسپانیایی یورو، انگلیسی دلار، عربی ریال سعودی و ترکی لیر) و مبلغ‌ها با همان واحد نشان داده می‌شوند؛ عوض‌کردنش فقط برچسب را عوض می‌کند، نه مبلغ‌ها را. پریمیوم همچنین اجازه می‌دهد عکس سند یا رسید به یک ثبت وصل کنید؛ عکس‌ها فشرده می‌شوند، فقط روی همین گوشی می‌مانند، هرگز ارسال نمی‌شوند و در نسخه پشتیبان JSON نمی‌آیند.",
+  gMoney:"در تب «دخل‌وخرج» درآمد یا هزینه را با مبلغ، دسته‌بندی، تاریخ و یادداشت اختیاری ثبت کنید. نسخه رایگان امروز، این هفته و این ماه را با جمع درآمد، هزینه و مانده زیر فهرست نشان می‌دهد؛ نمای سالانه در پریمیوم است و همه‌چیز در نسخه پشتیبان می‌آید. پریمیوم تفکیک دسته‌بندی، گزارش ماهانه و سالانه با نمودار، بودجه ماهانه با میزان پیشرفت و فهرست پرداخت‌های تکرارشونده را اضافه می‌کند. واحد پول را بالای تب «دخل‌وخرج» انتخاب کنید؛ از روی زبان‌تان شروع می‌شود (برای فارسی تومان، هلندی و اسپانیایی یورو، انگلیسی دلار، عربی ریال سعودی و ترکی لیر) و مبلغ‌ها با همان واحد نشان داده می‌شوند؛ عوض‌کردنش فقط برچسب را عوض می‌کند، نه مبلغ‌ها را. پریمیوم همچنین اجازه می‌دهد عکس سند یا رسید به یک ثبت وصل کنید؛ عکس‌ها فشرده می‌شوند، فقط روی همین گوشی می‌مانند، هرگز ارسال نمی‌شوند و در نسخه پشتیبان JSON نمی‌آیند.",
   dataText:"از همه یادآورها و ثبت‌های دخل‌وخرج نسخه پشتیبان بگیرید، از نسخه پشتیبان برگردانید، یا موعدها را به اپ تقویم‌تان اضافه کنید. عکس‌ها روی همین گوشی می‌مانند و در فایل نسخه پشتیبان JSON نمی‌آیند.",
   qcAiConsent:"برای ثبت این یادآور از هوش مصنوعی استفاده شود؟ جمله یا صدای ضبط‌شده‌تان برای تبدیل‌شدن به یادآور به هوش مصنوعی Cloudflare فرستاده می‌شود. HavenDue متن یا صدای شما را ذخیره نمی‌کند. سهمیه هوش مصنوعی: رایگان روزی ۱۰ متن و ۵ صدا؛ پریمیوم روزی ۵۰ متن و ۲۵ صدا. ساخت دستی یادآور یا با تشخیص‌دهنده روی گوشی همیشه رایگان است و چیزی ارسال نمی‌کند.",
   qcAiQuotaText:"متن هوش مصنوعی باقی‌مانده امروز: {n} از {limit}.",
@@ -3126,7 +3197,14 @@ nl:{
   moneyDeleted:"Verwijderd.", moneyDeleteAria:"{title} verwijderen",
   moneyEmptyTitle:"Nog geen boekingen",
   moneyEmptyText:"Voeg hierboven je eerste inkomst of uitgave toe. Het blijft op dit apparaat en gaat mee in je back-up.",
-  moneyRecent:"Recente boekingen",
+  moneyRecent:"Recente boekingen", moneyWeek:"Deze week", moneyYear:"Jaar",
+  moneyPeriod:"Periode", moneyListTotal:"Totaal van lijst",
+  moneyEntriesCount:{one:"{n} boeking",other:"{n} boekingen"}, moneyShowMore:"Meer tonen",
+  moneyNoPeriodEntries:"Nog geen boekingen in deze periode.",
+  moneyQuickTitle:"Snel toevoegen — kies een uitgave", moneyAddAnother:"Nog een item toevoegen",
+  moneyQuickRent:"Huur", moneyQuickWater:"Water", moneyQuickElectricity:"Elektriciteit",
+  moneyQuickGas:"Gas", moneyQuickInternet:"Internet", moneyQuickMobile:"Mobiel",
+  moneyQuickGroceries:"Boodschappen", moneyQuickTransport:"Vervoer",
   moneyCat_salary:"Salaris", moneyCat_food:"Eten", moneyCat_home:"Huis",
   moneyCat_transport:"Vervoer", moneyCat_bills:"Rekeningen",
   moneyCat_health:"Gezondheid", moneyCat_shopping:"Winkelen",
@@ -3183,7 +3261,14 @@ es:{
   moneyDeleted:"Eliminado.", moneyDeleteAria:"Eliminar {title}",
   moneyEmptyTitle:"Aún no hay movimientos",
   moneyEmptyText:"Añade arriba tu primer ingreso o gasto. Se queda en este dispositivo y va en tu copia de seguridad.",
-  moneyRecent:"Movimientos recientes",
+  moneyRecent:"Movimientos recientes", moneyWeek:"Esta semana", moneyYear:"Año",
+  moneyPeriod:"Periodo", moneyListTotal:"Total de la lista",
+  moneyEntriesCount:{one:"{n} movimiento",other:"{n} movimientos"}, moneyShowMore:"Mostrar más",
+  moneyNoPeriodEntries:"Aún no hay movimientos en este periodo.",
+  moneyQuickTitle:"Añadir rápido — elige un gasto", moneyAddAnother:"Añadir otro gasto",
+  moneyQuickRent:"Alquiler", moneyQuickWater:"Agua", moneyQuickElectricity:"Electricidad",
+  moneyQuickGas:"Gas", moneyQuickInternet:"Internet", moneyQuickMobile:"Móvil",
+  moneyQuickGroceries:"Compra", moneyQuickTransport:"Transporte",
   moneyCat_salary:"Salario", moneyCat_food:"Comida", moneyCat_home:"Hogar",
   moneyCat_transport:"Transporte", moneyCat_bills:"Facturas",
   moneyCat_health:"Salud", moneyCat_shopping:"Compras",
@@ -3240,7 +3325,14 @@ ar:{
   moneyDeleted:"حُذف.", moneyDeleteAria:"حذف {title}",
   moneyEmptyTitle:"لا توجد سجلات بعد",
   moneyEmptyText:"أضف أول دخل أو مصروف أعلاه. يبقى على هذا الجهاز ويُضمَّن في نسختك الاحتياطية.",
-  moneyRecent:"أحدث السجلات",
+  moneyRecent:"أحدث السجلات", moneyWeek:"هذا الأسبوع", moneyYear:"السنة",
+  moneyPeriod:"الفترة", moneyListTotal:"مجموع القائمة",
+  moneyEntriesCount:{one:"سجل واحد",two:"سجلان",few:"{n} سجلات",many:"{n} سجلًا",other:"{n} سجل"}, moneyShowMore:"عرض المزيد",
+  moneyNoPeriodEntries:"لا توجد سجلات في هذه الفترة بعد.",
+  moneyQuickTitle:"إضافة سريعة — اختر مصروفًا", moneyAddAnother:"إضافة عنصر آخر",
+  moneyQuickRent:"الإيجار", moneyQuickWater:"فاتورة الماء", moneyQuickElectricity:"فاتورة الكهرباء",
+  moneyQuickGas:"فاتورة الغاز", moneyQuickInternet:"الإنترنت", moneyQuickMobile:"الجوال",
+  moneyQuickGroceries:"البقالة", moneyQuickTransport:"المواصلات",
   moneyCat_salary:"الراتب", moneyCat_food:"الطعام", moneyCat_home:"المنزل",
   moneyCat_transport:"المواصلات", moneyCat_bills:"الفواتير",
   moneyCat_health:"الصحة", moneyCat_shopping:"التسوق",
@@ -3298,7 +3390,14 @@ tr:{
   moneyDeleted:"Silindi.", moneyDeleteAria:"{title} sil",
   moneyEmptyTitle:"Henüz kayıt yok",
   moneyEmptyText:"İlk gelir veya giderinizi yukarıdan ekleyin. Bu cihazda kalır ve yedeğinize dahil edilir.",
-  moneyRecent:"Son kayıtlar",
+  moneyRecent:"Son kayıtlar", moneyWeek:"Bu hafta", moneyYear:"Yıl",
+  moneyPeriod:"Dönem", moneyListTotal:"Liste toplamı",
+  moneyEntriesCount:"{n} kayıt", moneyShowMore:"Daha fazla göster",
+  moneyNoPeriodEntries:"Bu dönemde henüz kayıt yok.",
+  moneyQuickTitle:"Hızlı ekle — bir gider seçin", moneyAddAnother:"Yeni öğe ekle",
+  moneyQuickRent:"Kira", moneyQuickWater:"Su faturası", moneyQuickElectricity:"Elektrik",
+  moneyQuickGas:"Doğalgaz", moneyQuickInternet:"İnternet", moneyQuickMobile:"Cep telefonu",
+  moneyQuickGroceries:"Market", moneyQuickTransport:"Ulaşım",
   moneyCat_salary:"Maaş", moneyCat_food:"Yemek", moneyCat_home:"Ev",
   moneyCat_transport:"Ulaşım", moneyCat_bills:"Faturalar",
   moneyCat_health:"Sağlık", moneyCat_shopping:"Alışveriş",
@@ -4144,7 +4243,7 @@ en:{
   invPayByNoIban:"Please pay {amount} by {date}, quoting invoice {number}.",
   gInvoiceT:"Invoices",
   gInvoice:"In the Budget tab, tap New invoice and fill in your business details once (name, address, KvK, BTW ID and IBAN are remembered), then the client, items with quantity, price and BTW/VAT rate (21%, 9% or 0%), and the due date. HavenDue numbers the invoice, works out the subtotal, BTW and total, and can remind you before the due date; mark it Paid when the money arrives. Free includes 3 invoices a month with the Simple template. Premium gives unlimited invoices, Dutch and European templates (Dutch classic, Modern, Minimal studio and Trade), your own logo and colour. Download the invoice file to send it, or open it in your browser and print it there (Save as PDF). Invoices and your logo stay on this device and are included in your backup.",
-  gMoney:"In the Budget tab, add income or an expense with an amount, category, date and an optional note. Free shows today's and this month's totals and your recent entries, and everything is included in your backup. Premium adds a category breakdown, monthly and yearly reports with a chart, a monthly budget with progress, and a recurring payments list. Pick your currency at the top of the Budget tab — it starts from your language (تومان for Persian, euro for Dutch and Spanish, dollar for English, Saudi riyal for Arabic, lira for Turkish) — and amounts are shown in that currency; changing it only changes the label, never the amounts. You can attach a document or receipt photo to an entry: Free includes 3 photos in total, Premium unlimited within this device's storage; photos are compressed, stored only on this device, never uploaded, and are not included in the JSON backup.",
+  gMoney:"In the Budget tab, add income or an expense with an amount, category, date and an optional note. Free shows today, this week and this month, with income, expense and balance totals under the list; the annual view is Premium. Everything is included in your backup. Premium adds a category breakdown, monthly and yearly reports with a chart, a monthly budget with progress, and a recurring payments list. Pick your currency at the top of the Budget tab — it starts from your language (تومان for Persian, euro for Dutch and Spanish, dollar for English, Saudi riyal for Arabic, lira for Turkish) — and amounts are shown in that currency; changing it only changes the label, never the amounts. You can attach a document or receipt photo to an entry: Free includes 3 photos in total, Premium unlimited within this device's storage; photos are compressed, stored only on this device, never uploaded, and are not included in the JSON backup.",
   toastInvoiceImported:{one:"Backup imported — {n} invoice added.",
     other:"Backup imported — {n} invoices added."}
 },
@@ -4217,7 +4316,7 @@ fa:{
   invPayByNoIban:"لطفاً {amount} را تا {date} پرداخت کنید و شماره فاکتور {number} را ذکر کنید.",
   gInvoiceT:"فاکتورها",
   gInvoice:"در تب «دخل‌وخرج» روی «فاکتور جدید» بزنید و مشخصات کسب‌وکارتان را یک بار وارد کنید (نام، نشانی، KvK، شناسه BTW و IBAN به یاد می‌مانند)، بعد مشتری، اقلام با تعداد و قیمت و نرخ BTW و مالیات (۲۱٪، ۹٪ یا ۰٪) و تاریخ سررسید را وارد کنید. HavenDue شماره فاکتور می‌دهد، جمع بدون مالیات و BTW و جمع نهایی را حساب می‌کند و می‌تواند پیش از سررسید یادآوری کند؛ وقتی پول رسید آن را «پرداخت‌شده» کنید. نسخه رایگان ماهی ۳ فاکتور با قالب «ساده» دارد. پریمیوم فاکتور نامحدود، قالب‌های هلندی و اروپایی (کلاسیک هلندی، مدرن، مینیمال استودیویی و صنفی) و لوگو و رنگ خودتان را می‌دهد. فایل فاکتور را دانلود کنید تا بفرستید، یا در مرورگر بازش کنید و همان‌جا چاپش کنید (Save as PDF). فاکتورها و لوگوی شما روی همین گوشی می‌مانند و در نسخه پشتیبان هم می‌آیند.",
-  gMoney:"در تب «دخل‌وخرج» درآمد یا هزینه را با مبلغ، دسته‌بندی، تاریخ و یادداشت اختیاری ثبت کنید. نسخه رایگان جمع امروز و این ماه و آخرین ثبت‌ها را نشان می‌دهد و همه‌چیز در نسخه پشتیبان می‌آید. پریمیوم تفکیک دسته‌بندی، گزارش ماهانه و سالانه با نمودار، بودجه ماهانه با میزان پیشرفت و فهرست پرداخت‌های تکرارشونده را اضافه می‌کند. واحد پول را بالای تب «دخل‌وخرج» انتخاب کنید؛ از روی زبان‌تان شروع می‌شود (برای فارسی تومان، هلندی و اسپانیایی یورو، انگلیسی دلار، عربی ریال سعودی و ترکی لیر) و مبلغ‌ها با همان واحد نشان داده می‌شوند؛ عوض‌کردنش فقط برچسب را عوض می‌کند، نه مبلغ‌ها را. می‌توانید عکس سند یا رسید به یک ثبت وصل کنید: نسخه رایگان در مجموع ۳ عکس دارد و پریمیوم در حد فضای همین گوشی نامحدود است؛ عکس‌ها فشرده می‌شوند، فقط روی همین گوشی می‌مانند، هرگز ارسال نمی‌شوند و در نسخه پشتیبان JSON نمی‌آیند.",
+  gMoney:"در تب «دخل‌وخرج» درآمد یا هزینه را با مبلغ، دسته‌بندی، تاریخ و یادداشت اختیاری ثبت کنید. نسخه رایگان امروز، این هفته و این ماه را با جمع درآمد، هزینه و مانده زیر فهرست نشان می‌دهد؛ نمای سالانه در پریمیوم است و همه‌چیز در نسخه پشتیبان می‌آید. پریمیوم تفکیک دسته‌بندی، گزارش ماهانه و سالانه با نمودار، بودجه ماهانه با میزان پیشرفت و فهرست پرداخت‌های تکرارشونده را اضافه می‌کند. واحد پول را بالای تب «دخل‌وخرج» انتخاب کنید؛ از روی زبان‌تان شروع می‌شود (برای فارسی تومان، هلندی و اسپانیایی یورو، انگلیسی دلار، عربی ریال سعودی و ترکی لیر) و مبلغ‌ها با همان واحد نشان داده می‌شوند؛ عوض‌کردنش فقط برچسب را عوض می‌کند، نه مبلغ‌ها را. می‌توانید عکس سند یا رسید به یک ثبت وصل کنید: نسخه رایگان در مجموع ۳ عکس دارد و پریمیوم در حد فضای همین گوشی نامحدود است؛ عکس‌ها فشرده می‌شوند، فقط روی همین گوشی می‌مانند، هرگز ارسال نمی‌شوند و در نسخه پشتیبان JSON نمی‌آیند.",
   toastInvoiceImported:{one:"نسخه پشتیبان وارد شد؛ {n} فاکتور اضافه شد.",
     other:"نسخه پشتیبان وارد شد؛ {n} فاکتور اضافه شد."}
 },
@@ -4687,8 +4786,8 @@ en:{tourAiLabel:"AI guide", tourAiReplay:"Show the AI guide again",
   tourMoneyLabel:"Budget guide", tourMoneyReplay:"Show the Budget guide again",
   tourMoney1T:"Your currency",
   tourMoney1:"Pick your currency here. Changing it only changes the label, never your amounts.",
-  tourMoney2T:"Today & this month",
-  tourMoney2:"Your income, expenses and balance for today and this month, always at a glance.",
+  tourMoney2T:"Today, week, month",
+  tourMoney2:"Pick today, this week or this month and see income, expenses and balance at a glance. The annual view is Premium.",
   tourMoney3T:"Income or expense?",
   tourMoney3:"Money came in? Tap Income. Money went out? Tap Expense.",
   tourMoney4T:"Amount & category",
@@ -4707,8 +4806,8 @@ fa:{tourAiLabel:"راهنمای هوش مصنوعی", tourAiReplay:"نمایش �
   tourMoneyLabel:"راهنمای دخل‌وخرج", tourMoneyReplay:"نمایش دوبارهٔ راهنمای دخل‌وخرج",
   tourMoney1T:"واحد پول",
   tourMoney1:"واحد پولتان را اینجا انتخاب کنید. عوض‌کردنش فقط برچسب را عوض می‌کند، نه مبلغ‌ها را.",
-  tourMoney2T:"امروز و این ماه",
-  tourMoney2:"درآمد، خرج و ماندهٔ امروز و این ماه را همیشه یک‌جا می‌بینید.",
+  tourMoney2T:"امروز، هفته، ماه",
+  tourMoney2:"امروز، این هفته یا این ماه را انتخاب کنید و درآمد، خرج و مانده را یک‌جا ببینید. نمای سالانه در پریمیوم است.",
   tourMoney3T:"درآمد یا خرج؟",
   tourMoney3:"اگر پول آمده «درآمد» و اگر رفته «خرج» را بزنید.",
   tourMoney4T:"مبلغ و دسته",
@@ -5372,38 +5471,38 @@ var CURRENCY_STR = {
 en:{moneyCurrency:"Currency",
   moneyCurrencyHint:"Amounts are shown in this currency. It starts from your language; changing it only changes the label — your amounts stay the same, nothing is converted.",
   moneyStep1:"Income or expense?", moneyStep2:"How much, and what for?",
-  moneyStep3:"Save it — today’s and this month’s totals update by themselves.",
+  moneyStep3:"Save it — the chosen period’s totals update by themselves.",
   moneyAddIncome:"Add income", moneyAddExpense:"Add expense",
   currencyToman:"Iranian toman",
   moneyHowTitle:"How to add an entry",
   moneyHow1:"If money came in, tap «Income». If money went out, tap «Expense».",
   moneyHow2:"Type the amount. If the currency is not right, change it in the «Currency» box.",
   moneyHow3:"Pick a category and date, and add a short note if you like — for example «Paint for a job» or «Fuel».",
-  moneyHow4:"Tap the button at the bottom to save it. Today’s and this month’s totals update right away.",
+  moneyHow4:"Tap the button at the bottom to save it. The chosen period’s totals update right away.",
   moneyHowNote:"This is just your own record — no payment is made here."},
 fa:{moneyCurrency:"واحد پول",
   moneyCurrencyHint:"مبلغ‌ها با این واحد نشان داده می‌شوند. از روی زبان‌تان شروع می‌شود؛ عوض‌کردنش فقط برچسب را عوض می‌کند و مبلغ‌ها همان می‌مانند و چیزی تبدیل نمی‌شود.",
   moneyStep1:"درآمد است یا هزینه؟", moneyStep2:"چقدر است و برای چیست؟",
-  moneyStep3:"ثبتش کنید؛ جمع امروز و این ماه خودشان به‌روز می‌شوند.",
+  moneyStep3:"ثبتش کنید؛ جمع بازهٔ انتخاب‌شده خودش به‌روز می‌شود.",
   moneyAddIncome:"ثبت درآمد", moneyAddExpense:"ثبت هزینه",
   currencyToman:"تومان",
   moneyHowTitle:"چطور ثبت کنم؟",
   moneyHow1:"اگر پول گرفته‌اید، «درآمد» را بزنید؛ اگر پول خرج کرده‌اید، «هزینه» را بزنید.",
   moneyHow2:"مبلغ را بنویسید. اگر واحد پول درست نیست، از باکس «واحد پول» عوضش کنید.",
   moneyHow3:"دسته‌بندی و تاریخ را مشخص کنید و اگر خواستید یک یادداشت کوتاه هم بنویسید؛ مثلاً «رنگ پروژه» یا «بنزین».",
-  moneyHow4:"در پایان، دکمهٔ ثبت را بزنید؛ جمع امروز و این ماه همان لحظه حساب می‌شود.",
+  moneyHow4:"در پایان، دکمهٔ ثبت را بزنید؛ جمع بازهٔ انتخاب‌شده همان لحظه حساب می‌شود.",
   moneyHowNote:"اینجا فقط دخل‌وخرجتان را یادداشت می‌کنید؛ هیچ پرداختی انجام نمی‌شود."},
 nl:{moneyCurrency:"Valuta",
   moneyCurrencyHint:"Bedragen worden in deze valuta getoond. Hij start vanuit je taal; wijzigen verandert alleen het label — je bedragen blijven hetzelfde, er wordt niets omgerekend.",
   moneyStep1:"Inkomsten of uitgaven?", moneyStep2:"Hoeveel, en waarvoor?",
-  moneyStep3:"Sla op — de totalen van vandaag en deze maand werken zichzelf bij.",
+  moneyStep3:"Sla op — de totalen van de gekozen periode werken zichzelf bij.",
   moneyAddIncome:"Inkomsten toevoegen", moneyAddExpense:"Uitgave toevoegen",
   currencyToman:"Iraanse toman",
   moneyHowTitle:"Zo boek je iets",
   moneyHow1:"Geld ontvangen? Tik op «Inkomsten». Geld uitgegeven? Tik op «Uitgaven».",
   moneyHow2:"Vul het bedrag in. Klopt de valuta niet, wijzig die dan in het vak «Valuta».",
   moneyHow3:"Kies een categorie en datum en schrijf er gerust een korte notitie bij, bijvoorbeeld «Verf voor een klus» of «Brandstof».",
-  moneyHow4:"Tik onderaan op de knop om op te slaan. De totalen van vandaag en deze maand worden meteen bijgewerkt.",
+  moneyHow4:"Tik onderaan op de knop om op te slaan. De totalen van de gekozen periode worden meteen bijgewerkt.",
   moneyHowNote:"Dit is alleen je eigen administratie — hier wordt niets betaald."},
 es:{moneyCurrency:"Moneda",
   moneyCurrencyHint:"Los importes se muestran en esta moneda. Empieza según tu idioma; cambiarla solo cambia la etiqueta: tus importes quedan igual, no se convierte nada.",
@@ -5415,7 +5514,7 @@ es:{moneyCurrency:"Moneda",
   moneyHow1:"Si recibiste dinero, toca «Ingresos». Si gastaste dinero, toca «Gastos».",
   moneyHow2:"Escribe el importe. Si la moneda no es la correcta, cámbiala en el cuadro «Moneda».",
   moneyHow3:"Elige una categoría y una fecha, y añade una nota corta si quieres, por ejemplo «Pintura para un trabajo» o «Combustible».",
-  moneyHow4:"Toca el botón de abajo para guardarlo. Los totales de hoy y de este mes se actualizan al momento.",
+  moneyHow4:"Toca el botón de abajo para guardarlo. Los totales del periodo elegido se actualizan al momento.",
   moneyHowNote:"Esto es solo tu propio registro: aquí no se paga nada."},
 ar:{moneyCurrency:"العملة",
   moneyCurrencyHint:"تُعرض المبالغ بهذه العملة. تبدأ من لغتك؛ وتغييرها يغيّر التسمية فقط — تبقى مبالغك كما هي ولا يُحوَّل شيء.",
@@ -5427,7 +5526,7 @@ ar:{moneyCurrency:"العملة",
   moneyHow1:"إذا قبضت مالًا، اضغط «الدخل». وإذا صرفت مالًا، اضغط «المصروفات».",
   moneyHow2:"اكتب المبلغ. وإذا لم تكن العملة صحيحة، غيّرها في مربع «العملة».",
   moneyHow3:"اختر الفئة والتاريخ، وأضف ملاحظة قصيرة إن أردت، مثل «دهان لعمل» أو «وقود».",
-  moneyHow4:"اضغط الزر في الأسفل لحفظه. يُحسب مجموع اليوم وهذا الشهر فورًا.",
+  moneyHow4:"اضغط الزر في الأسفل لحفظه. يُحسب مجموع الفترة المختارة فورًا.",
   moneyHowNote:"هذا سجلّك الخاص فقط؛ لا يتم أي دفع هنا."},
 tr:{moneyCurrency:"Para birimi",
   moneyCurrencyHint:"Tutarlar bu para birimiyle gösterilir. Dilinizden başlar; değiştirmek yalnızca etiketi değiştirir — tutarlarınız aynı kalır, hiçbir şey çevrilmez.",
@@ -5439,7 +5538,7 @@ tr:{moneyCurrency:"Para birimi",
   moneyHow1:"Para aldıysanız «Gelir»e dokunun. Para harcadıysanız «Gider»e dokunun.",
   moneyHow2:"Tutarı yazın. Para birimi doğru değilse «Para birimi» kutusundan değiştirin.",
   moneyHow3:"Bir kategori ve tarih seçin; isterseniz «İş için boya» veya «Yakıt» gibi kısa bir not da ekleyin.",
-  moneyHow4:"Kaydetmek için alttaki düğmeye dokunun. Bugünün ve bu ayın toplamları hemen güncellenir.",
+  moneyHow4:"Kaydetmek için alttaki düğmeye dokunun. Seçilen dönemin toplamları hemen güncellenir.",
   moneyHowNote:"Bu yalnızca kendi kaydınızdır; burada ödeme yapılmaz."}
 };
 Object.keys(CURRENCY_STR).forEach(function(l){
@@ -6739,8 +6838,8 @@ try { premium = localStorage.getItem(PREMIUM_KEY) === "1"; } catch(e){}
    Stored on this device only, like reminders, and included in
    backups. Amounts are shown in the chosen Budget currency
    (default from the language; a label only, never converted).
-   Free: entry, today
-   and this-month totals, recent list, 3 invoices a month with
+   Free: entry, today / this-week / this-month periods with
+   list totals, 3 invoices a month with
    the simple template. Premium preview adds the category
    breakdown, monthly/yearly reports with a chart, a monthly
    budget, recurring payments and unlimited invoices with
@@ -6751,6 +6850,16 @@ try { premium = localStorage.getItem(PREMIUM_KEY) === "1"; } catch(e){}
    creation, like the invoice number year. */
 var MONEY_CATEGORIES = ["salary","food","home","transport","bills",
   "health","shopping","fun","other"];
+var MONEY_QUICK = [
+  {id:"rent", labelKey:"moneyQuickRent", category:"home"},
+  {id:"water", labelKey:"moneyQuickWater", category:"bills"},
+  {id:"electricity", labelKey:"moneyQuickElectricity", category:"bills"},
+  {id:"gas", labelKey:"moneyQuickGas", category:"bills"},
+  {id:"internet", labelKey:"moneyQuickInternet", category:"bills"},
+  {id:"mobile", labelKey:"moneyQuickMobile", category:"bills"},
+  {id:"groceries", labelKey:"moneyQuickGroceries", category:"food"},
+  {id:"transport", labelKey:"moneyQuickTransport", category:"transport"}
+];
 var moneyType = "expense";
 var moneyCatTouched = false;
 var moneyDateAuto = true;
@@ -6758,6 +6867,9 @@ var moneyEditingId = null;
 var moneyPhotoRemoved = false;
 var moneySearch = "";
 var moneyFilter = "all";
+var moneyPeriod = "month"; /* today | week | month | year (Premium) */
+var moneyListLimit = 50;
+var moneyQuickSelected = null;
 /* Own categories are stored as "c:<name>" so they never clash
    with the built-in category ids or get translated. */
 function sanitizeMoneyCategory(v){
@@ -6788,7 +6900,7 @@ function sanitizeMoneyAmount(v, decimals){
 }
 function sanitizeMoneyEntry(e, seen){
   if (!e || typeof e !== "object") return null;
-  var amount = sanitizeMoneyAmount(e.amount);
+  var amount = sanitizeMoneyAmount(e.amount, 3);
   var date = parseDate(e.date);
   if (amount == null || !date) return null;
   var yr = date.getFullYear();
@@ -6812,7 +6924,7 @@ function sanitizeMoneyEntry(e, seen){
 }
 function sanitizeRecurring(r, seen){
   if (!r || typeof r !== "object") return null;
-  var amount = sanitizeMoneyAmount(r.amount);
+  var amount = sanitizeMoneyAmount(r.amount, 3);
   var day = Math.floor(+r.dayOfMonth);
   if (amount == null || !(day >= 1 && day <= 31)) return null;
   var id = typeof r.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(r.id) &&
@@ -7009,7 +7121,7 @@ function sanitizeMoneyData(raw){
       var clean = sanitizeMoneyEntry(e, seen);
       if (clean) out.entries.push(clean);
     });
-  out.budgetMonthly = sanitizeMoneyAmount(raw.budgetMonthly);
+  out.budgetMonthly = sanitizeMoneyAmount(raw.budgetMonthly, 3);
   var seenRec = {};
   if (Array.isArray(raw.recurring))
     raw.recurring.slice(0, 200).forEach(function(r){
@@ -7568,10 +7680,10 @@ function moneyTotals(filterFn){
     if (filterFn && !filterFn(e)) return;
     if (e.type === "income") income += e.amount; else expense += e.amount;
   });
-  income = Math.round(income * 100) / 100;
-  expense = Math.round(expense * 100) / 100;
+  income = Math.round(income * 1000) / 1000;
+  expense = Math.round(expense * 1000) / 1000;
   return {income:income, expense:expense,
-    balance:Math.round((income - expense) * 100) / 100};
+    balance:Math.round((income - expense) * 1000) / 1000};
 }
 function moneyInMonth(e, fields){
   var f = calFields(e.date, calendarId);
@@ -7580,6 +7692,157 @@ function moneyInMonth(e, fields){
 function moneyInYear(e, fields){
   return calFields(e.date, calendarId).yearKey === fields.yearKey;
 }
+function moneyWeekStartISO(iso){
+  var firstDay = null;
+  try {
+    var loc = new Intl.Locale(locale());
+    var wi = loc.weekInfo || (loc.getWeekInfo && loc.getWeekInfo());
+    if (wi && wi.firstDay) firstDay = wi.firstDay; /* 1=Mon … 7=Sun */
+  } catch(e){}
+  if (!firstDay) firstDay = (lang === "fa" || lang === "ar") ? 6 : 1;
+  var firstJsDay = firstDay % 7; /* JS: 0=Sun … 6=Sat */
+  var d = parseDate(iso);
+  var diff = (d.getDay() - firstJsDay + 7) % 7;
+  return addDaysISO(iso, -diff);
+}
+function moneyPeriodContains(e, period){
+  var today = todayISO();
+  if (period === "today") return e.date === today;
+  if (period === "week"){
+    var start = moneyWeekStartISO(today);
+    return e.date >= start && e.date <= addDaysISO(start, 6);
+  }
+  var fields = calFields(today, calendarId);
+  if (period === "year") return moneyInYear(e, fields);
+  return moneyInMonth(e, fields);
+}
+function moneyPeriodLabel(period){
+  return t(period === "today" ? "moneyToday"
+    : period === "week" ? "moneyWeek"
+    : period === "year" ? "moneyThisYear" : "moneyMonth");
+}
+function moneyPeriodRangeText(period){
+  var today = todayISO();
+  var fields = calFields(today, calendarId);
+  if (period === "today") return fmtDate(today);
+  if (period === "week"){
+    var start = moneyWeekStartISO(today);
+    return fmtDate(start) + " – " + fmtDate(addDaysISO(start, 6));
+  }
+  if (period === "year") return calYearLabel(today, calendarId);
+  return calMonthLabel(today, calendarId, fields.monthKey, "long") +
+    " " + calYearLabel(today, calendarId);
+}
+function moneyTotalsList(list){
+  var income = 0, expense = 0;
+  list.forEach(function(e){
+    if (e.type === "income") income += e.amount; else expense += e.amount;
+  });
+  income = Math.round(income * 1000) / 1000;
+  expense = Math.round(expense * 1000) / 1000;
+  return {income:income, expense:expense,
+    balance:Math.round((income - expense) * 1000) / 1000};
+}
+/* Live thousand separators while typing, for every currency:
+   grouping and decimal separators and digit shapes follow the
+   UI locale, the fraction is limited to the currency's own
+   decimals (0 for تومان/yen, 2 for most, 3 for Kuwaiti dinar),
+   and the result always parses back with parseMoneyAmount. */
+function moneyLocaleSeparators(){
+  var group = ",", decimal = ".";
+  try {
+    new Intl.NumberFormat(locale(), {minimumFractionDigits:1})
+      .formatToParts(1234567.8).forEach(function(part){
+        if (part.type === "group") group = part.value;
+        if (part.type === "decimal") decimal = part.value;
+      });
+  } catch(e){}
+  return {group:group, decimal:decimal};
+}
+function moneyLocalDigits(text){
+  var digits = [];
+  for (var d = 0; d <= 9; d++){
+    try { digits[d] = new Intl.NumberFormat(locale(),
+      {useGrouping:false}).format(d); }
+    catch(e){ digits[d] = String(d); }
+  }
+  return String(text).replace(/\d/g, function(ch){ return digits[+ch]; });
+}
+function formatMoneyInput(text, decimals){
+  var maxDec = decimals != null ? decimals : 2;
+  var sep = moneyLocaleSeparators();
+  var v = qcNormalizeDigits(String(text || ""))
+    .replace(/[\s ']/g, "");
+  if (!v) return "";
+  var intPart = "", fracPart = null;
+  var lastDot = v.lastIndexOf("."), lastComma = v.lastIndexOf(",");
+  var lastArabic = v.lastIndexOf("٫");
+  var lastSep = Math.max(lastDot, lastComma, lastArabic);
+  if (maxDec > 0 && lastSep >= 0){
+    var after = v.slice(lastSep + 1).replace(/\D/g, "");
+    var sepChar = v.charAt(lastSep);
+    var bothKinds = (lastDot >= 0 && lastComma >= 0) || lastArabic >= 0;
+    var sepCount = (v.match(/[.٫,]/g) || []).length;
+    var isDecimal = bothKinds
+      ? after.length <= maxDec
+      : (sepChar === sep.decimal || sepChar === "٫" ||
+         (sepChar !== sep.group && after.length <= maxDec) ||
+         after.length < 3 ||
+         /* 1234.567 in a dot-grouping locale can only be a
+            decimal (KWD fils): a first group never has 4 digits. */
+         (sepCount === 1 && after.length <= maxDec &&
+          v.slice(0, lastSep).replace(/\D/g, "").length > 3));
+    if (isDecimal){
+      intPart = v.slice(0, lastSep).replace(/\D/g, "");
+      fracPart = after.slice(0, maxDec);
+    }
+  }
+  if (fracPart === null && maxDec === 0 && lastSep >= 0 &&
+      v.slice(lastSep + 1).replace(/\D/g, "").length !== 3)
+    intPart = v.slice(0, lastSep).replace(/\D/g, "");
+  else if (fracPart === null) intPart = v.replace(/\D/g, "");
+  if (!intPart && fracPart === null) return "";
+  intPart = intPart.replace(/^0+(?=\d)/, "") || "0";
+  var grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, sep.group);
+  var out = moneyLocalDigits(grouped);
+  if (fracPart !== null)
+    out += sep.decimal + moneyLocalDigits(fracPart);
+  return out;
+}
+function formatMoneyAmountValue(amount){
+  var decimals = currencyDecimals(budgetCurrency());
+  try {
+    return new Intl.NumberFormat(locale(), {
+      minimumFractionDigits:0, maximumFractionDigits:decimals
+    }).format(amount);
+  } catch(e){ return formatMoneyInput(String(amount), decimals); }
+}
+function bindMoneyAmountInput(input){
+  if (!input || input.dataset.moneyFormatBound) return;
+  input.dataset.moneyFormatBound = "1";
+  input.addEventListener("input", function(){
+    var caret = input.selectionStart;
+    var before = caret == null ? "" : input.value.slice(0, caret);
+    var digitsBefore = qcNormalizeDigits(before).replace(/\D/g, "").length;
+    var formatted = formatMoneyInput(input.value,
+      currencyDecimals(budgetCurrency()));
+    if (formatted === input.value) return;
+    input.value = formatted;
+    if (caret == null) return;
+    var pos = 0, seen = 0;
+    while (pos < formatted.length && seen < digitsBefore){
+      if (/\d/.test(qcNormalizeDigits(formatted.charAt(pos)))) seen++;
+      pos++;
+    }
+    try { input.setSelectionRange(pos, pos); } catch(e){}
+  });
+  input.addEventListener("blur", function(){
+    var sep = moneyLocaleSeparators();
+    if (input.value.endsWith(sep.decimal))
+      input.value = input.value.slice(0, -sep.decimal.length);
+  });
+}
+
 
 var activeTab = "home";
 var filterCat = "all";
@@ -8213,7 +8476,7 @@ function moneyEntryRow(e){
       ICONS.pencil + '</button>' +
     '<button class="del" type="button" data-money-delete="' + esc(e.id) +
       '" aria-label="' + esc(t("moneyDeleteAria", {title:title})) + '">' +
-      ICONS.trash + '</button></div>';
+      '<span class="x" aria-hidden="true">✕</span></button></div>';
 }
 function moneyChartHTML(fields){
   var info = calendarMonths(calendarId, fields.yearKey);
@@ -8292,7 +8555,7 @@ function moneyAdvancedHTML(fields){
   var budgetHTML;
   if (budget){
     var pctUsed = Math.min(100, Math.round(spent / budget * 100));
-    var diff = Math.round((budget - spent) * 100) / 100;
+    var diff = Math.round((budget - spent) * 1000) / 1000;
     budgetHTML =
       '<div class="money-line"><span>' +
         esc(t("moneyBudgetUsed", {spent:fmtMoney(spent), budget:fmtMoney(budget)})) +
@@ -8313,7 +8576,7 @@ function moneyAdvancedHTML(fields){
     '<input type="text" id="budgetAmount" inputmode="decimal" autocomplete="off" ' +
       'aria-label="' + esc(t("moneyBudget")) + '" placeholder="' +
       esc(t("moneyBudgetPh")) + '" value="' +
-      (budget ? esc(String(budget)) : "") + '" />' +
+      (budget ? esc(formatMoneyAmountValue(budget)) : "") + '" />' +
     '<button class="btn btn-teal" type="button" data-money-budget-save>' +
       esc(t("moneyBudgetSave")) + '</button>' +
     (budget
@@ -8382,20 +8645,42 @@ function moneyAdvancedHTML(fields){
       recList + recForm + '</div>';
 }
 
+function moneyTotalsFooterHTML(list){
+  var totals = moneyTotalsList(list);
+  var bal = totals.balance;
+  return '<div class="money-card money-totals"><h3>' +
+    esc(t("moneyListTotal")) + ' · ' +
+    esc(t("moneyEntriesCount", {n:list.length})) + '</h3>' +
+    '<div class="money-totals-grid">' +
+    '<div><span>' + esc(t("moneyIncome")) + '</span>' +
+      '<b class="in" dir="auto">+' + esc(fmtMoney(totals.income)) + '</b></div>' +
+    '<div><span>' + esc(t("moneyExpense")) + '</span>' +
+      '<b class="out" dir="auto">−' + esc(fmtMoney(totals.expense)) + '</b></div>' +
+    '<div><span>' + esc(t("moneyBalance")) + '</span>' +
+      '<b class="bal ' + (bal < 0 ? "neg" : bal > 0 ? "pos" : "") +
+      '" dir="auto">' + esc((bal < 0 ? "−" : "") +
+      fmtMoney(Math.abs(bal))) + '</b></div>' +
+    '</div></div>';
+}
+function moneyAddAnotherHTML(){
+  return '<button class="btn btn-teal btn-block money-add-another" ' +
+    'type="button" data-money-add-another>' + ICONS.plus +
+    esc(t("moneyAddAnother")) + '</button>';
+}
 function renderMoneyList(){
   var wrap = $("moneyListWrap");
   if (!wrap) return;
+  var heading = $("moneyListHeading");
+  if (heading) heading.textContent = moneyPeriodLabel(moneyPeriod);
   var entries = moneyData.entries.slice().sort(function(a, b){
     if (a.date !== b.date) return a.date < b.date ? 1 : -1;
     return String(b.createdAt || "") < String(a.createdAt || "") ? -1 : 1;
   });
-  if (!entries.length){
-    wrap.innerHTML = '<div class="empty"><h3>' + esc(t("moneyEmptyTitle")) +
-      '</h3><p>' + esc(t("moneyEmptyText")) + '</p></div>';
-    return;
-  }
+  var periodEntries = entries.filter(function(e){
+    return moneyPeriodContains(e, moneyPeriod);
+  });
   var q = normalizeSearch(moneySearch || "").trim();
-  var shown = entries.filter(function(e){
+  var shown = periodEntries.filter(function(e){
     if (moneyFilter !== "all" && e.type !== moneyFilter) return false;
     if (!q) return true;
     var hay = normalizeSearch((e.note || "") + " " +
@@ -8403,11 +8688,27 @@ function renderMoneyList(){
       fmtMoney(e.amount) + " " + e.date);
     return hay.indexOf(q) >= 0;
   });
-  wrap.innerHTML = shown.length
-    ? '<div class="money-list">' +
-      shown.slice(0, q || moneyFilter !== "all" ? 100 : 30)
-        .map(moneyEntryRow).join("") + '</div>'
-    : '<div class="empty"><p>' + esc(t("moneyNoMatches")) + '</p></div>';
+  if (!shown.length){
+    var emptyHTML = !entries.length
+      ? '<div class="empty"><h3>' + esc(t("moneyEmptyTitle")) +
+        '</h3><p>' + esc(t("moneyEmptyText")) + '</p></div>'
+      : '<div class="empty"><p>' + esc(t(periodEntries.length
+          ? "moneyNoMatches" : "moneyNoPeriodEntries")) + '</p></div>';
+    wrap.innerHTML = emptyHTML + moneyTotalsFooterHTML(shown) +
+      moneyAddAnotherHTML();
+    return;
+  }
+  var displayed = shown.slice(0, moneyListLimit);
+  wrap.innerHTML = '<div class="money-list">' +
+    displayed.map(moneyEntryRow).join("") + '</div>' +
+    (shown.length > displayed.length
+      ? '<button class="btn btn-ghost btn-block money-show-more" ' +
+        'type="button" data-money-show-more>' +
+        esc(t("moneyShowMore")) + ' · ' +
+        esc(t("moneyEntriesCount",
+          {n:shown.length - displayed.length})) + '</button>'
+      : '') +
+    moneyTotalsFooterHTML(shown) + moneyAddAnotherHTML();
   hydratePhotoThumbs(wrap);
 }
 function resetMoneyForm(){
@@ -8429,7 +8730,7 @@ function startMoneyEdit(id){
   moneyCatTouched = true;
   moneyDateAuto = false;
   renderMoney();
-  $("moneyAmount").value = String(entry.amount);
+  $("moneyAmount").value = formatMoneyAmountValue(entry.amount);
   $("moneyCategory").value = entry.category;
   $("moneyDate").value = entry.date;
   $("moneyNote").value = entry.note || "";
@@ -8470,10 +8771,44 @@ function renderMoney(){
   var summary = $("moneySummary");
   if (!summary) return;
   var fields = calFields(todayISO(), calendarId);
-  var todayTotals = moneyTotals(function(e){ return e.date === todayISO(); });
-  var monthTotals = moneyTotals(function(e){ return moneyInMonth(e, fields); });
-  summary.innerHTML = moneySummaryCard(t("moneyToday"), todayTotals) +
-    moneySummaryCard(t("moneyMonth"), monthTotals);
+  if (moneyPeriod === "year" && !premium) moneyPeriod = "month";
+  document.querySelectorAll("[data-money-period]").forEach(function(btn){
+    var period = btn.dataset.moneyPeriod;
+    var label = t(period === "today" ? "moneyToday"
+      : period === "week" ? "moneyWeek"
+      : period === "year" ? "moneyYear" : "moneyMonth");
+    btn.innerHTML = esc(label) + (period === "year" && !premium
+      ? '<span class="lock">' + ICONS.crown + esc(t("premium")) + '</span>'
+      : '');
+    btn.setAttribute("aria-pressed",
+      period === moneyPeriod ? "true" : "false");
+    btn.setAttribute("aria-label", period === "year" && !premium
+      ? label + " — " + t("premium") : label);
+  });
+  var periodGroup = $("moneyPeriodGroup");
+  if (periodGroup) periodGroup.setAttribute("aria-label", t("moneyPeriod"));
+  var periodEntries = moneyData.entries.filter(function(e){
+    return moneyPeriodContains(e, moneyPeriod);
+  });
+  var periodTotals = moneyTotalsList(periodEntries);
+  var periodBal = periodTotals.balance;
+  summary.innerHTML =
+    '<div class="money-card money-hero"><h3>' +
+    esc(moneyPeriodLabel(moneyPeriod)) + '</h3>' +
+    '<p class="money-period-range">' +
+    esc(moneyPeriodRangeText(moneyPeriod)) + ' · ' +
+    esc(t("moneyEntriesCount", {n:periodEntries.length})) + '</p>' +
+    '<div class="money-balance ' +
+    (periodBal < 0 ? "neg" : periodBal > 0 ? "pos" : "") +
+    '" dir="auto">' + esc((periodBal < 0 ? "−" : "") +
+    fmtMoney(Math.abs(periodBal))) + '</div>' +
+    '<div class="money-line"><span>' + esc(t("moneyIncome")) +
+    '</span><span class="in" dir="auto">+' +
+    esc(fmtMoney(periodTotals.income)) + '</span></div>' +
+    '<div class="money-line"><span>' + esc(t("moneyExpense")) +
+    '</span><span class="out" dir="auto">−' +
+    esc(fmtMoney(periodTotals.expense)) + '</span></div></div>';
+  bindMoneyAmountInput($("moneyAmount"));
   /* Type toggle + form labels (the form itself is static HTML,
      so typed values survive re-renders). */
   var currencySelect = $("budgetCurrency");
@@ -8491,6 +8826,18 @@ function renderMoney(){
       btn.dataset.moneyType === moneyType ? "true" : "false");
   });
   $("moneyTypeGroup").setAttribute("aria-label", t("moneyAddTitle"));
+  var quickTitle = $("moneyQuickTitle");
+  if (quickTitle) quickTitle.textContent = t("moneyQuickTitle");
+  var quickWrap = $("moneyQuick");
+  if (quickWrap){
+    quickWrap.setAttribute("aria-label", t("moneyQuickTitle"));
+    quickWrap.innerHTML = MONEY_QUICK.map(function(item){
+      return '<button type="button" data-money-quick="' + item.id +
+        '" aria-pressed="' +
+        (moneyQuickSelected === item.id ? "true" : "false") + '">+ ' +
+        esc(t(item.labelKey)) + '</button>';
+    }).join("");
+  }
   $("moneyAmount").setAttribute("aria-label", t("moneyAmount"));
   $("moneyCategory").setAttribute("aria-label", t("moneyCategory"));
   $("moneyDate").setAttribute("aria-label", t("moneyDate"));
@@ -8557,6 +8904,14 @@ function renderMoney(){
   Object.keys(keep).forEach(function(id){
     var el = $(id);
     if (el && keep[id] !== "" && id !== "budgetAmount") el.value = keep[id];
+  });
+  ["budgetAmount", "recAmount"].forEach(function(id){
+    var el = $(id);
+    if (!el) return;
+    bindMoneyAmountInput(el);
+    if (el.value)
+      el.value = formatMoneyInput(el.value,
+        currencyDecimals(budgetCurrency()));
   });
   renderInvoices();
   hydratePhotoThumbs($("view-money"));
@@ -12989,6 +13344,55 @@ document.addEventListener("click", function(e){
     pendingDeleteId = d.id;
     openConfirm("delete"); return;
   }
+  if ((el = e.target.closest("[data-money-period]"))){
+    var chosenPeriod = el.dataset.moneyPeriod;
+    if (chosenPeriod === "year" && !premium){
+      openPremium("pitchMoneyTitle"); return;
+    }
+    moneyPeriod = chosenPeriod;
+    moneyListLimit = 50;
+    renderMoney();
+    refocus('[data-money-period="' + chosenPeriod + '"]');
+    return;
+  }
+  if (e.target.closest("[data-money-show-more]")){
+    moneyListLimit += 50;
+    renderMoneyList();
+    var moreBtn = document.querySelector("[data-money-show-more]");
+    if (moreBtn) moreBtn.focus({preventScroll:true});
+    return;
+  }
+  if ((el = e.target.closest("[data-money-quick]"))){
+    var quickItem = MONEY_QUICK.filter(function(item){
+      return item.id === el.dataset.moneyQuick;
+    })[0];
+    if (!quickItem) return;
+    if (moneyEditingId) resetMoneyForm();
+    moneyType = "expense";
+    moneyQuickSelected = quickItem.id;
+    moneyCatTouched = true;
+    renderMoney();
+    $("moneyCategory").value = quickItem.category;
+    $("moneyNote").value = t(quickItem.labelKey);
+    $("moneyAmount").value = "";
+    var quickForm = $("moneyForm");
+    if (quickForm && quickForm.scrollIntoView)
+      quickForm.scrollIntoView({behavior:"smooth", block:"start"});
+    $("moneyAmount").focus({preventScroll:true});
+    return;
+  }
+  if (e.target.closest("[data-money-add-another]")){
+    if (moneyEditingId) resetMoneyForm();
+    moneyQuickSelected = null;
+    renderMoney();
+    $("moneyAmount").value = "";
+    $("moneyNote").value = "";
+    var addForm = $("moneyForm");
+    if (addForm && addForm.scrollIntoView)
+      addForm.scrollIntoView({behavior:"smooth", block:"start"});
+    $("moneyAmount").focus({preventScroll:true});
+    return;
+  }
   if ((el = e.target.closest("[data-money-type]"))){
     moneyType = el.dataset.moneyType;
     renderMoney();
@@ -13033,6 +13437,7 @@ document.addEventListener("click", function(e){
   }
   if ((el = e.target.closest("[data-money-filter]"))){
     moneyFilter = el.dataset.moneyFilter;
+    moneyListLimit = 50;
     document.querySelectorAll("[data-money-filter]").forEach(function(btn){
       btn.setAttribute("aria-pressed",
         btn.dataset.moneyFilter === moneyFilter ? "true" : "false");
@@ -13440,12 +13845,28 @@ async function submitMoneyForm(){
     renderMoney();
     toast(function(){ return t("moneySaved"); });
   }
+  moneyQuickSelected = null;
+  renderMoney();
+  var savedProbe = {date:toISO(date)};
+  if (!moneyPeriodContains(savedProbe, moneyPeriod)){
+    moneyPeriod = moneyPeriodContains(savedProbe, "today") ? "today"
+      : moneyPeriodContains(savedProbe, "week") ? "week"
+      : moneyPeriodContains(savedProbe, "month") ? "month"
+      : (premium && moneyPeriodContains(savedProbe, "year")
+          ? "year" : moneyPeriod);
+    moneyListLimit = 50;
+    renderMoney();
+  }
   $("moneyAmount").focus({preventScroll:true});
 }
 $("budgetCurrency").addEventListener("change", function(){
   moneyData.currency = CURRENCY_CODES.indexOf($("budgetCurrency").value) >= 0
     ? $("budgetCurrency").value : null;
   saveMoney(); renderMoney();
+  var amountInput = $("moneyAmount");
+  if (amountInput && amountInput.value)
+    amountInput.value = formatMoneyInput(amountInput.value,
+      currencyDecimals(budgetCurrency()));
 });
 $("moneyCategory").addEventListener("change", function(){
   moneyCatTouched = true;
@@ -13471,6 +13892,7 @@ $("moneyNewCatAdd").addEventListener("click", function(){
 });
 $("moneySearch").addEventListener("input", function(){
   moneySearch = $("moneySearch").value;
+  moneyListLimit = 50;
   renderMoneyList();
 });
 $("moneyCsvBtn").addEventListener("click", exportMoneyCSV);
