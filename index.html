@@ -942,11 +942,10 @@
      transcribing, so a slow check never traps her. */
   .qc-form .btn.qc-stop{background:var(--red-bg);color:var(--red);
     border:1.5px solid var(--red);min-height:54px}
-  /* Voice mode: the example placeholder, the example chips and
-     any red example/error text below the box all disappear —
+  /* Voice mode: the example placeholder and any red error
+     text below the box disappear —
      she is speaking, not typing. Inside the empty box a live
      waveform + "Listening…" shows the capture is happening. */
-  .quick-capture.voice-mode .qc-examples,
   .quick-capture.voice-mode .qc-error,
   .quick-capture.voice-mode .qc-ai-row{display:none !important}
   .qc-live{position:absolute;inset:2px;display:none;align-items:center;
@@ -1014,8 +1013,6 @@
     .qc-form #qcCheckBtn{flex:1 1 100%}
     .qc-form.has-stop #qcCheckBtn{flex:1 1 0}
     .qc-form.has-stop .qc-stop{flex:0 1 auto}}
-  .qc-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .qc-examples .chip{font-size:14.5px;padding:8px 13px;min-height:42px}
   .qc-error{margin-top:12px}
   .qc-preview{margin-top:16px;background:var(--stat-bg);
     border:1.5px solid var(--line);border-radius:16px;padding:16px;
@@ -1062,14 +1059,13 @@
      HavenDue's navigation is a floating lens of frosted glass:
      no roof, no coloured thread, nothing sitting on it. The
      active tab is a small lit window inside the glass, Add is
-     a quiet arched door, Premium is the house key. In season
-     (20 Dec - 6 Jan) a delicate pine wreath hangs on the door,
+     a round lens of the same glass, Premium is the house key.
+     In season (20 Dec - 6 Jan) a pine wreath fills that lens,
      snow settles visibly along the hero's top edge, and fine
      white flakes drift down. */
   :root{--snow:#ffffff;--snow-shadow:rgba(90,130,165,.5);
     --flake:rgba(255,255,255,.95);
     --window-glow:rgba(246,179,82,.34);--window-ring:rgba(201,95,20,.32);
-    --door-1:#e87c2a;--door-2:#c95f14;
     --glass-bg:rgba(255,253,248,.60);
     --glass-border:rgba(255,255,255,.80);
     --glass-edge:rgba(11,79,79,.10);
@@ -1126,33 +1122,43 @@
   .tab[aria-selected="true"]{color:var(--ink);font-weight:700}
   .tab[aria-selected="true"] svg{color:var(--teal-text)}
   .tab[aria-selected="true"] svg .win{fill:#f6b352}
-  /* Add: a quiet arched door, lifted just a breath above the
-     glass. No snow ever sits on the dock. */
-  .fab{position:relative;width:54px;height:60px;
-    border-radius:27px 27px 18px 18px;
-    border:2.5px solid rgba(255,253,248,.92);transform:translateY(-13px);
+  /* Add: a round lens of frosted glass, lifted just a breath
+     above the dock - clear enough that the green Christmas
+     wreath inside it reads at a glance. No snow sits on it. */
+  .fab{position:relative;width:56px;height:56px;
+    border-radius:50%;color:var(--ink);
+    border:1.5px solid rgba(255,255,255,.85);transform:translateY(-13px);
     overflow:visible;
-    background:
-      linear-gradient(90deg,transparent 31%,rgba(90,40,0,.16) 32%,transparent 34%,
-        transparent 64%,rgba(90,40,0,.16) 65%,transparent 67%),
-      linear-gradient(180deg,var(--door-1),var(--door-2));
-    box-shadow:0 12px 26px rgba(201,95,20,.40),
-      inset 0 1px 0 rgba(255,244,220,.55),
-      inset 0 0 0 1.5px rgba(255,244,220,.28)}
-  :root[data-theme="dark"] .fab{border-color:rgba(220,245,238,.55)}
+    background:linear-gradient(165deg,rgba(255,255,255,.55),rgba(255,255,255,.10) 55%),
+      rgba(255,253,248,.30);
+    -webkit-backdrop-filter:blur(18px) saturate(1.6);
+    backdrop-filter:blur(18px) saturate(1.6);
+    box-shadow:0 12px 28px rgba(11,79,79,.22),0 3px 10px rgba(11,79,79,.10),
+      inset 0 1px 0 rgba(255,255,255,.75),
+      inset 0 0 0 1px rgba(11,79,79,.08)}
+  :root[data-theme="dark"] .fab{border-color:rgba(220,245,238,.40);
+    background:linear-gradient(165deg,rgba(190,230,220,.18),rgba(190,230,220,.04) 55%),
+      rgba(16,40,40,.38);
+    box-shadow:0 12px 28px rgba(0,0,0,.45),0 3px 10px rgba(0,0,0,.30),
+      inset 0 1px 0 rgba(220,245,238,.35),
+      inset 0 0 0 1px rgba(0,0,0,.25)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .fab{background:var(--card)}
+  }
   .fab:active{transform:translateY(-13px) scale(.95)}
-  .fab svg{width:23px;height:23px;position:relative;z-index:2;margin-top:-4px}
+  .fab svg{width:23px;height:23px;position:relative;z-index:2;margin-top:0}
+  .fab svg:not(.door-wreath) path{stroke-width:2.2}
   .fab:active svg{transform:none}
-  .door-knob{position:absolute;inset-inline-end:6px;top:72%;width:6px;height:6px;
-    border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9bd,#c98a2d);
-    box-shadow:0 1px 3px rgba(0,0,0,.35);z-index:2}
+  .door-knob{display:none}
   /* The wreath: layered pine leaves and berries, drawn as SVG
-     (see the fab setup script) - delicate, not a green ring. */
+     (see the fab setup script), centred in the glass so the
+     green ring and red berries are unmistakable. */
   .door-wreath{display:none}
-  html.season-snow .fab .door-wreath{display:block;position:absolute;top:4px;left:50%;
-    transform:translateX(-50%);width:42px;height:42px;margin:0;z-index:1;
-    filter:drop-shadow(0 1.5px 2px rgba(60,25,0,.35))}
-  html.season-snow .fab svg:not(.door-wreath){margin-top:-6px;width:14px;height:14px}
+  html.season-snow .fab .door-wreath{display:block;position:absolute;top:50%;left:50%;
+    transform:translate(-50%,-50%);width:48px;height:48px;margin:0;z-index:1;
+    filter:drop-shadow(0 1.5px 2px rgba(11,60,40,.30))}
+  html.season-snow .fab svg:not(.door-wreath){margin-top:0;width:16px;height:16px}
+  html.season-snow .fab svg:not(.door-wreath) path{stroke-width:2.8}
   .fab-wrap>span{font-size:11.5px;font-weight:600;color:var(--accent-text);
     margin-top:-9px}
   body{padding-bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -1218,7 +1224,8 @@
   @media(max-width:420px){nav.tabs{padding-inline:10px}
     nav.tabs .inner{grid-template-columns:repeat(5,1fr);padding-inline:6px}
     .tab{font-size:11px}html[lang="fa"] .tab,html[lang="ar"] .tab{font-size:11.5px}
-    .fab{width:48px;height:54px}}
+    .fab{width:50px;height:50px}
+    html.season-snow .fab .door-wreath{width:43px;height:43px}}
   /* Reminders | Year view: a small frosted-glass switch at the
      top of Home (and of the Year view itself, to switch back). */
   .home-view-toggle{display:flex;gap:3px;width:fit-content;max-width:100%;
@@ -1697,7 +1704,6 @@
           <button class="btn btn-ghost" type="button" id="qcVoiceNotNowBtn"></button>
         </div>
       </div>
-      <div class="qc-examples" id="qcExamples"></div>
       <div class="qc-preview" id="qcPreview" hidden>
         <h3 data-i18n="qcPreview">Check this reminder</h3>
         <p class="qc-meta" id="qcMeta"></p>
@@ -2752,7 +2758,6 @@ en:{
   addCardSubFirst:"Passports, insurance, warranties, the boiler, the car — type it, say it, add it manually or pick a template, and HavenDue counts down for you.",
   addManual:"Add manually", addFromTemplate:"Use a template", addOr:"or",
   qcPh:"e.g. Tomorrow 9am call Thomas", qcCheck:"Check", qcClear:"Clear text",
-  qcEx1:"Tomorrow 9am call Thomas", qcEx2:"In 3 days renew car insurance",
   qcPreview:"Check this reminder", qcMore:"More details", qcTime:"Time (optional)",
   qcGuessed:"No date was mentioned, so we guessed — change it if needed.",
   qcErrEmpty:"Type a sentence first — for example “Tomorrow 9am call Thomas”.",
@@ -2776,7 +2781,6 @@ fa:{
   addCardSubFirst:"پاسپورت، بیمه، گارانتی، پکیج، ماشین — بنویسید، بگویید، دستی اضافه کنید یا از قالب انتخاب کنید؛ HavenDue روزشماری می‌کند.",
   addManual:"ثبت دستی", addFromTemplate:"انتخاب از قالب‌ها", addOr:"یا",
   qcPh:"مثلاً: فردا ساعت ۹ به توماس زنگ بزنم", qcCheck:"بررسی کن", qcClear:"پاک‌کردن متن",
-  qcEx1:"فردا ساعت ۹ به توماس زنگ بزنم", qcEx2:"۳ روز دیگر بیمه ماشین را تمدید کنم",
   qcPreview:"این یادآور را بررسی کنید", qcMore:"جزئیات بیشتر", qcTime:"ساعت (اختیاری)",
   qcGuessed:"تاریخی گفته نشده بود، پس حدس زدیم؛ اگر لازم بود عوضش کنید.",
   qcErrEmpty:"اول یک جمله بنویسید؛ مثلاً «فردا ساعت ۹ به توماس زنگ بزنم».",
@@ -2800,7 +2804,6 @@ nl:{
   addCardSubFirst:"Paspoorten, verzekeringen, garanties, de cv-ketel, de auto — typ het, zeg het, voeg het handmatig toe of kies een sjabloon, en HavenDue telt af voor je.",
   addManual:"Handmatig toevoegen", addFromTemplate:"Sjabloon gebruiken", addOr:"of",
   qcPh:"bijv. Morgen om 9 uur Thomas bellen", qcCheck:"Controleren", qcClear:"Tekst wissen",
-  qcEx1:"Morgen om 9 uur Thomas bellen", qcEx2:"Over 3 dagen autoverzekering verlengen",
   qcPreview:"Controleer deze herinnering", qcMore:"Meer details", qcTime:"Tijd (optioneel)",
   qcGuessed:"Er stond geen datum in, dus we hebben gegokt — pas hem aan als dat nodig is.",
   qcErrEmpty:"Typ eerst een zin — bijvoorbeeld “Morgen om 9 uur Thomas bellen”.",
@@ -2824,7 +2827,6 @@ es:{
   addCardSubFirst:"Pasaportes, seguros, garantías, la caldera, el coche: escríbelo, dilo, añádelo a mano o elige una plantilla, y HavenDue cuenta los días por ti.",
   addManual:"Añadir a mano", addFromTemplate:"Usar una plantilla", addOr:"o",
   qcPh:"p. ej. Mañana a las 9 llamar a Thomas", qcCheck:"Revisar", qcClear:"Borrar texto",
-  qcEx1:"Mañana a las 9 llamar a Thomas", qcEx2:"En 3 días renovar el seguro del coche",
   qcPreview:"Revisa este recordatorio", qcMore:"Más detalles", qcTime:"Hora (opcional)",
   qcGuessed:"No mencionaste una fecha, así que la hemos supuesto: cámbiala si hace falta.",
   qcErrEmpty:"Escribe primero una frase, por ejemplo «Mañana a las 9 llamar a Thomas».",
@@ -2848,7 +2850,6 @@ ar:{
   addCardSubFirst:"جوازات السفر والتأمين والضمانات والغلاية والسيارة — اكتبه أو قله أو أضفه يدويًا أو اختر قالبًا، وسيعدّ HavenDue الأيام عنك.",
   addManual:"إضافة يدوية", addFromTemplate:"استخدام قالب", addOr:"أو",
   qcPh:"مثال: غدًا الساعة ٩ أتصل بتوماس", qcCheck:"تحقق", qcClear:"مسح النص",
-  qcEx1:"غدًا الساعة ٩ أتصل بتوماس", qcEx2:"بعد ٣ أيام أجدد تأمين السيارة",
   qcPreview:"تحقق من هذا التذكير", qcMore:"تفاصيل أكثر", qcTime:"الوقت (اختياري)",
   qcGuessed:"لم يُذكر تاريخ، فخمّنّاه — غيّره إن لزم.",
   qcErrEmpty:"اكتب جملة أولًا — مثل «غدًا الساعة ٩ أتصل بتوماس».",
@@ -2872,7 +2873,6 @@ tr:{
   addCardSubFirst:"Pasaportlar, sigortalar, garantiler, kombi, araba — yazın, söyleyin, elle ekleyin ya da bir şablon seçin; HavenDue sizin için geri saysın.",
   addManual:"Elle ekle", addFromTemplate:"Şablon kullan", addOr:"veya",
   qcPh:"örn. Yarın saat 9'da Thomas'ı ara", qcCheck:"Kontrol et", qcClear:"Metni temizle",
-  qcEx1:"Yarın saat 9'da Thomas'ı ara", qcEx2:"3 gün sonra araba sigortasını yenile",
   qcPreview:"Bu hatırlatmayı kontrol edin", qcMore:"Daha fazla ayrıntı", qcTime:"Saat (isteğe bağlı)",
   qcGuessed:"Tarih belirtilmemişti, biz tahmin ettik — gerekirse değiştirin.",
   qcErrEmpty:"Önce bir cümle yazın — örneğin “Yarın saat 9'da Thomas'ı ara”.",
@@ -3488,7 +3488,7 @@ en:{
   helpGuide:"Help & guide", helpSub:"How everything in HavenDue works",
   guideIntro:"Welcome! Here is everything HavenDue does, step by step. You can come back to this guide any time from the Menu.",
   gAddT:"Adding a reminder",
-  gAdd:"Tap the orange + Add button, give it a title, pick a category and the due date, choose if it repeats, and add a note if you like. Reminders are always listed soonest first, and you can search or filter them by status and category on the home screen.",
+  gAdd:"Tap the + Add button in the middle, give it a title, pick a category and the due date, choose if it repeats, and add a note if you like. Reminders are always listed soonest first, and you can search or filter them by status and category on the home screen.",
   gTplT:"Using templates",
   gTpl:"Templates are ready-made reminders for things like passports, insurance and warranties. Tap one, check the details, pick the date and save — you can change anything before saving. Templates with a Premium tag unlock with Premium.",
   gAlertT:"Advance alerts",
@@ -3511,7 +3511,7 @@ fa:{
   helpGuide:"راهنما", helpSub:"همه بخش‌های HavenDue چطور کار می‌کنند",
   guideIntro:"خوش آمدید! اینجا قدم‌به‌قدم توضیح داده‌ایم HavenDue چه کارهایی می‌کند. هر وقت خواستید از منو می‌توانید به این راهنما برگردید.",
   gAddT:"افزودن یادآور",
-  gAdd:"دکمه نارنجی «افزودن» (+) را بزنید، عنوان بگذارید، دسته‌بندی و تاریخ موعد را انتخاب کنید، مشخص کنید تکرار می‌شود یا نه و اگر خواستید یادداشت بنویسید. یادآورها همیشه نزدیک‌ترین‌ها اول‌اند و در صفحه اصلی می‌توانید بین‌شان جستجو کنید یا بر اساس وضعیت و دسته‌بندی فیلترشان کنید.",
+  gAdd:"دکمه «افزودن» (+) وسط نوار پایین را بزنید، عنوان بگذارید، دسته‌بندی و تاریخ موعد را انتخاب کنید، مشخص کنید تکرار می‌شود یا نه و اگر خواستید یادداشت بنویسید. یادآورها همیشه نزدیک‌ترین‌ها اول‌اند و در صفحه اصلی می‌توانید بین‌شان جستجو کنید یا بر اساس وضعیت و دسته‌بندی فیلترشان کنید.",
   gTplT:"استفاده از قالب‌ها",
   gTpl:"قالب‌ها یادآورهای آماده‌ای برای چیزهایی مثل پاسپورت، بیمه و گارانتی‌اند. یکی را بزنید، جزئیات را بررسی کنید، تاریخ را انتخاب و ذخیره کنید؛ پیش از ذخیره هر چیزی را می‌توانید تغییر دهید. قالب‌هایی که برچسب پریمیوم دارند با پریمیوم باز می‌شوند.",
   gAlertT:"هشدار زودهنگام",
@@ -3534,7 +3534,7 @@ nl:{
   helpGuide:"Help & gids", helpSub:"Hoe alles in HavenDue werkt",
   guideIntro:"Welkom! Hier staat stap voor stap wat HavenDue doet. Je kunt deze gids altijd opnieuw openen via het Menu.",
   gAddT:"Een herinnering toevoegen",
-  gAdd:"Tik op de oranje knop + Toevoegen, geef een titel, kies een categorie en de deadline, bepaal of hij zich herhaalt en voeg eventueel een notitie toe. Herinneringen staan altijd met de eerstvolgende bovenaan, en op het startscherm kun je zoeken en filteren op status en categorie.",
+  gAdd:"Tik op de knop + Toevoegen in het midden, geef een titel, kies een categorie en de deadline, bepaal of hij zich herhaalt en voeg eventueel een notitie toe. Herinneringen staan altijd met de eerstvolgende bovenaan, en op het startscherm kun je zoeken en filteren op status en categorie.",
   gTplT:"Sjablonen gebruiken",
   gTpl:"Sjablonen zijn kant-en-klare herinneringen voor bijvoorbeeld paspoorten, verzekeringen en garanties. Tik erop, controleer de gegevens, kies de datum en sla op — je kunt alles nog aanpassen voor het opslaan. Sjablonen met een Premium-label ontgrendel je met Premium.",
   gAlertT:"Vroege waarschuwingen",
@@ -3557,7 +3557,7 @@ es:{
   helpGuide:"Ayuda y guía", helpSub:"Cómo funciona todo en HavenDue",
   guideIntro:"¡Te damos la bienvenida! Aquí tienes todo lo que hace HavenDue, paso a paso. Puedes volver a esta guía cuando quieras desde el Menú.",
   gAddT:"Añadir un recordatorio",
-  gAdd:"Toca el botón naranja + Añadir, ponle un título, elige una categoría y la fecha límite, decide si se repite y añade una nota si quieres. Los recordatorios siempre se muestran con el más cercano primero, y en la pantalla de inicio puedes buscar y filtrar por estado y categoría.",
+  gAdd:"Toca el botón + Añadir del centro, ponle un título, elige una categoría y la fecha límite, decide si se repite y añade una nota si quieres. Los recordatorios siempre se muestran con el más cercano primero, y en la pantalla de inicio puedes buscar y filtrar por estado y categoría.",
   gTplT:"Usar plantillas",
   gTpl:"Las plantillas son recordatorios listos para cosas como pasaportes, seguros y garantías. Toca una, revisa los datos, elige la fecha y guarda: puedes cambiar lo que quieras antes de guardar. Las plantillas con etiqueta Premium se desbloquean con Premium.",
   gAlertT:"Avisos anticipados",
@@ -3580,7 +3580,7 @@ ar:{
   helpGuide:"المساعدة والدليل", helpSub:"كيف يعمل كل شيء في HavenDue",
   guideIntro:"مرحبًا! هنا كل ما يفعله HavenDue خطوة بخطوة. يمكنك العودة إلى هذا الدليل في أي وقت من القائمة.",
   gAddT:"إضافة تذكير",
-  gAdd:"اضغط زر «إضافة» (+) البرتقالي، ضع عنوانًا، اختر فئة والموعد النهائي، حدّد إن كان يتكرر، وأضف ملاحظة إن أردت. تظهر التذكيرات دائمًا والأقرب أولًا، ويمكنك في الشاشة الرئيسية البحث والتصفية حسب الحالة والفئة.",
+  gAdd:"اضغط زر «إضافة» (+) في المنتصف، ضع عنوانًا، اختر فئة والموعد النهائي، حدّد إن كان يتكرر، وأضف ملاحظة إن أردت. تظهر التذكيرات دائمًا والأقرب أولًا، ويمكنك في الشاشة الرئيسية البحث والتصفية حسب الحالة والفئة.",
   gTplT:"استخدام القوالب",
   gTpl:"القوالب تذكيرات جاهزة لأشياء مثل جوازات السفر والتأمين والضمانات. اضغط أحدها، راجع التفاصيل، اختر التاريخ واحفظ — يمكنك تغيير أي شيء قبل الحفظ. القوالب التي تحمل علامة Premium تُفتح مع Premium.",
   gAlertT:"التنبيهات المبكرة",
@@ -3603,7 +3603,7 @@ tr:{
   helpGuide:"Yardım ve rehber", helpSub:"HavenDue uygulamasında her şey nasıl çalışır",
   guideIntro:"Hoş geldiniz! HavenDue uygulamasının yaptığı her şey burada, adım adım. Bu rehbere Menüden istediğiniz zaman dönebilirsiniz.",
   gAddT:"Hatırlatma ekleme",
-  gAdd:"Turuncu + Ekle düğmesine dokunun, bir başlık verin, kategori ve son tarihi seçin, tekrarlanıp tekrarlanmayacağını belirleyin ve isterseniz not ekleyin. Hatırlatmalar her zaman en yakını önce sıralanır; ana ekranda arama yapabilir, duruma ve kategoriye göre filtreleyebilirsiniz.",
+  gAdd:"Ortadaki + Ekle düğmesine dokunun, bir başlık verin, kategori ve son tarihi seçin, tekrarlanıp tekrarlanmayacağını belirleyin ve isterseniz not ekleyin. Hatırlatmalar her zaman en yakını önce sıralanır; ana ekranda arama yapabilir, duruma ve kategoriye göre filtreleyebilirsiniz.",
   gTplT:"Şablonları kullanma",
   gTpl:"Şablonlar; pasaport, sigorta ve garanti gibi şeyler için hazır hatırlatmalardır. Birine dokunun, ayrıntıları kontrol edin, tarihi seçip kaydedin — kaydetmeden önce her şeyi değiştirebilirsiniz. Premium etiketi olan şablonlar Premium ile açılır.",
   gAlertT:"Erken uyarılar",
@@ -9636,7 +9636,6 @@ function sendNotification(title, body, tag){
     }
     notifBroken = true; return false;
   }
-}
 /* ---------- service worker (offline shell only) ----------
    Registers sw.js (same directory, so the scope is the app folder
    on GitHub Pages and "/" on PiNet) purely for an offline app
@@ -9667,6 +9666,7 @@ var swRegistration = null;
     else window.addEventListener("load", register, {once:true});
   } catch(e){ /* carry on without it */ }
 })();
+}
 function checkNotifications(){
   if (notifState() !== "granted") return;
   var today = todayISO(), log = notifLog(), changed = false;
@@ -10502,7 +10502,7 @@ var TOURS = {
     {sels:[".photo-privacy","#formPhotoField","#moneyPhotoField"],
       titleKey:"tourPhoto3T", textKey:"tourPhoto3"}
   ]},
-  year:{key:"havendue.tour.year.v1", labelKey:"tourYearLabel", tab:"year", steps:[
+  year:{key:"havendue.tour.year.v2", labelKey:"tourYearLabel", tab:"year", steps:[
     {sel:"#view-year .home-view-toggle", titleKey:"tourYear0T", textKey:"tourYear0"},
     {sels:[".year-bar","#yearContent"], titleKey:"tourYear1T", textKey:"tourYear1"},
     {sels:["#yearContent .months","#yearContent"], titleKey:"tourYear2T", textKey:"tourYear2"},
@@ -10771,8 +10771,8 @@ function watchInvoiceTour(){
   io.observe(box);
 }
 /* The AI tour opens the first time the quick-capture card is
-   actually touched — typing, the microphone, the AI switch, an
-   example or Check — instead of interrupting the home screen. */
+   actually touched — typing, the microphone, the AI switch or
+   Check — instead of interrupting the home screen. */
 function maybeStartAiTour(){
   if (tourSeen("ai") || tourOpen() ||
       document.querySelector(".overlay.open")) return false;
@@ -10781,7 +10781,7 @@ function maybeStartAiTour(){
 }
 document.addEventListener("click", function(e){
   if (!e.target.closest) return;
-  if (e.target.closest("#qcMicBtn,#qcAiToggle,#qcCheckBtn,[data-qc-example]") &&
+  if (e.target.closest("#qcMicBtn,#qcAiToggle,#qcCheckBtn") &&
       maybeStartAiTour()){
     e.preventDefault();
     e.stopPropagation();
@@ -11386,7 +11386,6 @@ var QC_AI_CONSENT_KEY = "havendue.aiConsent.v1";
 var QC_DEVICE_KEY = "havendue.deviceId.v1";
 var qcCategory = "other";
 var qcDateGuessed = false;
-var qcRenderedLang = null;
 var qcAiNote = "";
 var qcAiRepeat = "never";
 var qcAiBusy = false;
@@ -12255,14 +12254,6 @@ function renderQuickCapture(){
       qcLiveMode === "starting" ? "qcMicStarting"
       : qcLiveMode === "transcribing" ? "qcTranscribingShort"
       : "qcListeningShort");
-  if (qcRenderedLang !== lang){
-    qcRenderedLang = lang;
-    $("qcExamples").innerHTML =
-      '<button class="chip" type="button" data-qc-example="qcEx1">' +
-        esc(t("qcEx1")) + '</button>' +
-      '<button class="chip" type="button" data-qc-example="qcEx2">' +
-        esc(t("qcEx2")) + '</button>';
-  }
   syncChipRow($("qcCategories"), CATEGORIES.map(function(c){
     return {attr:"data-qc-cat", value:c, label:catName(c),
       pressed:qcCategory === c};
@@ -12868,12 +12859,6 @@ document.addEventListener("click", function(e){
     refocus('[data-qc-cat="'+qcCategory+'"]');
     return;
   }
-  if ((el = e.target.closest("[data-qc-example]"))){
-    $("qcInput").value = t(el.dataset.qcExample);
-    qcLocalOnlyOnce = true; /* examples never spend AI quota */
-    runQuickCapture();
-    return;
-  }
   if ((el = e.target.closest("[data-add]"))){
     tryAdd(el.dataset.add ? {category:el.dataset.add} : {}); return;
   }
@@ -13368,8 +13353,8 @@ function wreathSVG(){
         '<circle cx="' + (pt[0] - .5) + '" cy="' + (pt[1] - .5) +
         '" r=".5" fill="#f2a49e"/>';
     });
-  out += '<path d="M20 35.2 15.8 32.6v4.6zM20 35.2l4.2-2.6v4.6z" fill="#b8550f"/>' +
-    '<circle cx="20" cy="34.9" r="1.3" fill="#8f420c"/></svg>';
+  out += '<path d="M20 35.2 15.8 32.6v4.6zM20 35.2l4.2-2.6v4.6z" fill="#c0392b"/>' +
+    '<circle cx="20" cy="34.9" r="1.3" fill="#96281b"/></svg>';
   return out;
 }
 $("fabAdd").innerHTML = wreathSVG() +
