@@ -107,7 +107,7 @@
   .brand>div{min-width:0}
   .brand h1{font-size:clamp(28px,8vw,34px);letter-spacing:.2px;overflow-wrap:anywhere}
   .brand p{margin:2px 0 0;color:#cfe4de;font-weight:700;font-size:15px}
-  .menu-btn{margin-inline-start:auto;flex:none;background:rgba(253,248,238,.14);border:1.5px solid rgba(253,248,238,.4);color:#fdf8ee;
+  .menu-btn{flex:none;background:rgba(253,248,238,.14);border:1.5px solid rgba(253,248,238,.4);color:#fdf8ee;
     border-radius:999px;padding:10px 16px;font-weight:900;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:48px}
   .menu-btn svg{width:21px;height:21px}
   .menu-btn:active{background:rgba(253,248,238,.28)}
@@ -1184,6 +1184,37 @@
       radial-gradient(ellipse 110px 32px at 98% 3px,var(--snow) 64%,transparent 65%),
       linear-gradient(180deg,var(--snow) 0 14px,rgba(255,255,255,.9) 18px,transparent 22px);
     filter:drop-shadow(0 5px 5px rgba(4,35,35,.30))}
+  /* v1.5.3: natural snow cap resting ON the bottom dock's top
+     edge, like real snow settled on a ledge: a smooth, thick,
+     gently wavy blanket whose top surface rises and dips
+     unevenly, following the dock's rounded top corners, with
+     a soft blue-grey underside shadow and faint sparkle
+     grains in the surface. Decoration only: pointer-events
+     none, behind the tab buttons. */
+  html.season-snow nav.tabs .inner::after{content:"";position:absolute;
+    top:-16px;left:-1px;right:-1px;height:36px;z-index:0;
+    pointer-events:none;border-radius:34px 34px 0 0;
+    background:
+      /* sparkle grains glinting in the snow surface */
+      radial-gradient(circle 1.3px at 11% 9px,rgba(255,255,255,1) 98%,transparent),
+      radial-gradient(circle 1.1px at 27% 6px,rgba(230,242,252,.95) 98%,transparent),
+      radial-gradient(circle 1.4px at 44% 10px,rgba(255,255,255,1) 98%,transparent),
+      radial-gradient(circle 1.1px at 61% 6px,rgba(230,242,252,.95) 98%,transparent),
+      radial-gradient(circle 1.3px at 78% 9px,rgba(255,255,255,1) 98%,transparent),
+      radial-gradient(circle 1.2px at 91% 7px,rgba(230,242,252,.95) 98%,transparent),
+      /* soft shading under the crest, blue-grey like real snow */
+      radial-gradient(ellipse 62% 16px at 50% 26px,rgba(168,196,222,.55),transparent 72%),
+      /* the blanket: overlapping soft drifts, uneven crest */
+      radial-gradient(ellipse 90px 15px at 4% 27px,var(--snow) 68%,transparent 69%),
+      radial-gradient(ellipse 110px 18px at 24% 22px,var(--snow) 68%,transparent 69%),
+      radial-gradient(ellipse 95px 14px at 47% 28px,var(--snow) 68%,transparent 69%),
+      radial-gradient(ellipse 115px 19px at 70% 21px,var(--snow) 68%,transparent 69%),
+      radial-gradient(ellipse 90px 15px at 95% 27px,var(--snow) 68%,transparent 69%),
+      linear-gradient(180deg,rgba(255,255,255,0) 0 19px,var(--snow) 24px,
+        #f4f9fd 29px,rgba(226,238,248,.92) 33px,transparent 36px);
+    filter:drop-shadow(0 5px 4px rgba(90,130,165,.40))}
+  html.season-snow[data-theme="dark"] nav.tabs .inner::after{
+    filter:drop-shadow(0 5px 5px rgba(0,0,0,.55))}
   /* Falling snow: fine, white, tiny - flakes, not balls. A soft
      blue-grey halo keeps the white readable on cream. */
   .snowfall{position:fixed;inset:0;z-index:35;pointer-events:none;
@@ -1794,7 +1825,11 @@
   .menu-select,input[type="time"]{min-width:0;max-width:100%}
   input[type="time"]{width:100%}
   .lang-row{flex-wrap:wrap}
-  .header-date{margin:2px 0 0;color:#a9cdc4;font-weight:700;font-size:12.5px}
+  /* Header date: small amber pill on its own row in the corner
+     opposite the logo/tagline, clearly separate from the mint
+     tagline so the two don't read as one block. */
+  .header-date-row{display:flex;justify-content:flex-end;margin-top:9px;position:relative;z-index:1}
+  .header-date-row .header-date{margin:0;padding:3px 9px;border:1px solid rgba(255,209,128,.55);border-radius:999px;background:rgba(255,183,77,.16);color:#ffd98a;font-weight:800;font-size:11px;line-height:1.5;white-space:nowrap}
   .tour-card{width:min(74vw,248px);max-height:calc(100dvh - 24px);overflow-y:auto;padding:10px 12px 11px}
   .tour-card h2{font-size:13.5px}
   .tour-card p{font-size:12px;line-height:1.5}
@@ -1804,6 +1839,160 @@
   .adv-search select,.adv-search input{width:100%;min-height:52px;padding:12px 14px}
   #moneyGuideDone{width:100%;display:flex}
   .guide-done-wrap{margin-top:18px}
+
+  /* v1.5.3: WOW3 starry parallax side-drawer menu (Konbi's pick).
+     Drawer hugs the inline-start edge (right in RTL, left in LTR),
+     slides in with a slight tilt, rows cascade from that side,
+     twinkling star layers drift behind, no ring by the title (Konbi removed it). Width/height counter the body zoom like other
+     fixed layers, so nothing overflows at any font size. */
+  #menuOverlay{align-items:stretch;justify-content:flex-start;padding:0}
+  #menuOverlay .sheet{width:min(344px,calc(88vw/var(--font-scale,1)));
+    max-width:min(344px,calc(88vw/var(--font-scale,1)));
+    height:calc(100dvh/var(--font-scale,1));
+    max-height:calc(100dvh/var(--font-scale,1));
+    border-radius:0;border-start-end-radius:26px;border-end-end-radius:26px;
+    border-inline-end:1px solid rgba(64,224,196,.45);
+    padding:calc(20px + env(safe-area-inset-top,0px)) 18px
+      calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    color:#eafff8;
+    background:linear-gradient(180deg,#06231f 0%,#0d3d36 55%,#071a17 100%);
+    box-shadow:0 0 44px rgba(0,0,0,.45);
+    opacity:0;transform:translateX(calc(-108% * var(--dir-sign))) skewX(calc(3deg * var(--dir-sign)));
+    transform-origin:50% 50%;
+    transition:transform 620ms cubic-bezier(.2,.9,.25,1),opacity 380ms var(--ease-soft)}
+  #menuOverlay.open .sheet{opacity:1;transform:none}
+  #menuOverlay.closing .sheet{opacity:0;
+    transform:translateX(calc(-108% * var(--dir-sign))) skewX(calc(3deg * var(--dir-sign)));
+    transition:transform 420ms var(--ease),opacity 320ms var(--ease-soft)}
+  html.swap-out #menuOverlay.open .sheet{opacity:.12;transform:none}
+  #menuOverlay .grab{display:none}
+  /* Twinkling parallax stars: sticky layer so stars stay put
+     while the drawer content scrolls over them. */
+  .menu-stars{position:sticky;top:0;height:0;overflow:visible;z-index:0;pointer-events:none}
+  .menu-stars::before,.menu-stars::after{content:"";position:absolute;
+    top:-24px;left:-20px;right:-20px;height:calc(100dvh/var(--font-scale,1))}
+  .menu-stars::before{opacity:.55;
+    background-image:
+      radial-gradient(1.6px 1.6px at 22px 34px,#fff 50%,transparent 51%),
+      radial-gradient(1.2px 1.2px at 96px 78px,#c8fff2 50%,transparent 51%),
+      radial-gradient(1.8px 1.8px at 168px 26px,#fff 50%,transparent 51%),
+      radial-gradient(1.1px 1.1px at 238px 96px,#ffe9b8 50%,transparent 51%),
+      radial-gradient(1.5px 1.5px at 306px 44px,#fff 50%,transparent 51%),
+      radial-gradient(1.2px 1.2px at 58px 150px,#fff 50%,transparent 51%),
+      radial-gradient(1.7px 1.7px at 204px 168px,#c8fff2 50%,transparent 51%),
+      radial-gradient(1.1px 1.1px at 322px 196px,#fff 50%,transparent 51%);
+    background-size:340px 230px;
+    animation:menuTwinkle 1.9s ease-in-out infinite alternate,
+      menuDrift 9s ease-in-out infinite alternate}
+  .menu-stars::after{opacity:.35;
+    background-image:
+      radial-gradient(2.2px 2.2px at 64px 110px,#fff 50%,transparent 51%),
+      radial-gradient(2px 2px at 188px 62px,#ffd98a 50%,transparent 51%),
+      radial-gradient(2.4px 2.4px at 292px 138px,#fff 50%,transparent 51%),
+      radial-gradient(1.9px 1.9px at 126px 206px,#9ff5e2 50%,transparent 51%);
+    background-size:340px 260px;
+    animation:menuTwinkle 2.7s ease-in-out -.8s infinite alternate-reverse,
+      menuDrift 13s ease-in-out infinite alternate-reverse}
+  @keyframes menuTwinkle{from{opacity:.22}to{opacity:.85}}
+  @keyframes menuDrift{from{transform:translateY(0)}to{transform:translateY(-16px)}}
+  #menuMain,#menuGuide{position:relative;z-index:1}
+  /* Rows cascade in from the drawer side, one after another. */
+  @keyframes menuCascade{from{opacity:0;
+      transform:translateX(calc(-64px * var(--dir-sign))) rotate(calc(-1.6deg * var(--dir-sign)))}
+    to{opacity:1;transform:none}}
+  #menuOverlay.open #menuMain>*,#menuOverlay.open #menuGuide>*{
+    animation:menuCascade 600ms var(--ease-out) both}
+  #menuOverlay.open #menuMain>*:nth-child(2){animation-delay:90ms}
+  #menuOverlay.open #menuMain>*:nth-child(3){animation-delay:150ms}
+  #menuOverlay.open #menuMain>*:nth-child(4){animation-delay:210ms}
+  #menuOverlay.open #menuMain>*:nth-child(5){animation-delay:270ms}
+  #menuOverlay.open #menuMain>*:nth-child(6){animation-delay:330ms}
+  #menuOverlay.open #menuMain>*:nth-child(7){animation-delay:390ms}
+  #menuOverlay.open #menuMain>*:nth-child(8){animation-delay:450ms}
+  #menuOverlay.open #menuMain>*:nth-child(9){animation-delay:510ms}
+  #menuOverlay.open #menuMain>*:nth-child(10){animation-delay:570ms}
+  #menuOverlay.open #menuMain>*:nth-child(n+11){animation-delay:630ms}
+  /* Dark starry surfaces for everything inside the drawer. */
+  #menuOverlay h2,#menuOverlay h3{color:#eafff8}
+  #menuOverlay .menu-section{margin-top:20px}
+  #menuOverlay .menu-section>h3{font-size:16.5px;color:#9ff5e2;margin-bottom:9px}
+  #menuOverlay .menu-close,#menuOverlay .menu-back{
+    background:transparent;border-color:transparent;color:#eafff8;box-shadow:none}
+  #menuOverlay .lang-chip{background:rgba(255,255,255,.07);
+    border-color:rgba(255,255,255,.24);color:#eafff8;padding:8px 12px;font-size:14.5px}
+  #menuOverlay .lang-chip[aria-pressed="true"]{background:#ffb020;
+    border-color:#ffb020;color:#173b35}
+  #menuOverlay .menu-row{background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.12);box-shadow:none;padding:13px 14px}
+  #menuOverlay .menu-row .ic{background:rgba(64,224,196,.18);width:42px;height:42px}
+  #menuOverlay .menu-row .txt b{font-size:17px}
+  #menuOverlay .menu-row .txt span{color:#b9ddd2;font-size:13.5px}
+  #menuOverlay .menu-select,#menuOverlay input[type="time"],
+  #menuOverlay input[type="password"]{background:rgba(0,0,0,.28);
+    border:1.5px solid rgba(255,255,255,.24);color:#eafff8;
+    width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+  /* Konbi: reminder-time box must be clearly small, never near edges.
+     iOS time inputs have a stubborn intrinsic width, so cap hard. */
+  #menuOverlay #dailyRemTime{display:block;width:148px;max-width:55%;
+    min-width:0;min-height:0;height:40px;padding:6px 10px;font-size:15px;line-height:1.3;
+    margin-top:6px;border-radius:12px;-webkit-appearance:none;appearance:none}
+  #menuOverlay #dailyRemTime::-webkit-date-and-time-value{text-align:start}
+  #menuOverlay .usage{background:rgba(255,255,255,.06);
+    border-color:rgba(255,255,255,.14);color:#eafff8;padding:14px 15px}
+  #menuOverlay .usage .row span,#menuOverlay .card-note,
+  #menuOverlay .guide-intro{color:#b9ddd2}
+  #menuOverlay .guide-item{background:rgba(255,255,255,.06);
+    border-color:rgba(255,255,255,.14)}
+  #menuOverlay .guide-item p{color:#c4e2d9}
+  #menuOverlay .guide-item p b{color:#fff}
+  #menuOverlay .guide-item .ic{background:rgba(64,224,196,.18);color:#9ff5e2}
+  #menuOverlay .menu-foot{color:#8fb8ad}
+  #menuOverlay .pi-user{background:rgba(255,176,32,.18);color:#ffd98a}
+  #menuOverlay label{color:#eafff8}
+  @media(prefers-reduced-motion:reduce){
+    #menuOverlay .sheet{transition:none;transform:none;opacity:1}
+    #menuOverlay.open #menuMain>*,#menuOverlay.open #menuGuide>*{animation:none}
+    .menu-stars::before,.menu-stars::after{animation:none}
+  }
+
+  /* Normal menu list: plain stacked rows, expandable submenus.
+     Plain title, plain close — no ring/circle/frame (Konbi). */
+  #menuOverlay .menu-head h2{font-size:22px}
+  #menuOverlay .menu-close,#guideOverlay .menu-close,#guideOverlay .menu-back{
+    background:none;border:none;outline:none;box-shadow:none;border-radius:0;
+    width:44px;height:44px;color:#eafff8}
+  #menuOverlay .menu-close:focus-visible,#guideOverlay .menu-close:focus-visible,
+  #guideOverlay .menu-back:focus-visible{outline:2px solid #9ff5e2;outline-offset:2px}
+  .menu-list{margin-top:10px}
+  .menu-item{border-bottom:1px solid rgba(255,255,255,.14)}
+  .menu-acc{width:100%;display:flex;align-items:center;gap:12px;text-align:start;
+    background:none;border:none;color:#eafff8;padding:16px 4px;cursor:pointer;font:inherit}
+  .menu-acc .ic{flex:none;width:34px;height:34px;display:grid;place-items:center;color:#9ff5e2}
+  .menu-acc .ic svg{width:24px;height:24px}
+  .menu-acc .txt{flex:1;min-width:0}
+  .menu-acc .txt b{display:block;font-size:17.5px;overflow-wrap:anywhere}
+  .menu-acc .txt span{display:block;color:#b9ddd2;font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
+  .menu-acc .chev{flex:none;width:20px;height:20px;color:#f4c48d;transition:transform 300ms var(--ease-out)}
+  html[dir="rtl"] .menu-acc .chev{transform:scaleX(-1)}
+  .menu-acc[aria-expanded="true"] .acc-chev{transform:rotate(90deg)}
+  html[dir="rtl"] .menu-acc[aria-expanded="true"] .acc-chev{transform:scaleX(-1) rotate(-90deg)}
+  .menu-sub{padding:2px 4px 18px;animation:menuSubIn 320ms var(--ease-out) both}
+  @keyframes menuSubIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  /* Guide as its own full page */
+  #guideOverlay{align-items:stretch;justify-content:stretch;padding:0}
+  #guideOverlay .sheet{width:calc(100vw/var(--font-scale,1));max-width:calc(100vw/var(--font-scale,1));
+    height:calc(100dvh/var(--font-scale,1));max-height:calc(100dvh/var(--font-scale,1));
+    border-radius:0;color:#eafff8;
+    background:linear-gradient(180deg,#06231f 0%,#0d3d36 55%,#071a17 100%);
+    padding:calc(20px + env(safe-area-inset-top,0px)) 20px
+      calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #guideOverlay h2,#guideOverlay h3{color:#eafff8}
+  #guideOverlay .guide-intro{color:#b9ddd2}
+  #guideOverlay .guide-item{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+  #guideOverlay .guide-item p{color:#c4e2d9}
+  #guideOverlay .guide-item p b{color:#fff}
+  #guideOverlay .guide-item .ic{background:rgba(64,224,196,.18);color:#9ff5e2}
+  @media(prefers-reduced-motion:reduce){.menu-sub{animation:none}.menu-acc .chev{transition:none}}
 </style>
 </head>
 <body class="boot">
@@ -1812,14 +2001,14 @@
 <header class="hero">
   <div class="wrap">
     <div class="brand">
+      <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="menuOverlay" aria-expanded="false"><span id="menuBtnIcon"></span><span data-i18n="menu">Menu</span></button>
       <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACAIAAADwf7zUAAAkx0lEQVR42u3dMW4dR7oF4EvhxkwNTU4Q0Aom8yqUeAFMDcipQ6dDwCkXoMSrcOYVEBCUMTDhhAHBBUygwYzGInnJvl1df9X5Przg4b0Zyazurv+cW7fpk4e7mx0AAJDhjSUAAAAFAAAAUAAAAAAFAAAAUAAAAAAFAAAAUAAAAAAFAAAAUAAAAAAFAAAAUAAAAAAFAAAAFAAAAEABAAAAFAAAAEABAAAAFAAAAEABAAAAFAAAAEABAAAAFAAAAEABAAAAFAAAAFAAAAAABQAAAFAAAAAABQAAAFAAAAAABQAAAFAAAAAABQAAADjG3hIwh7cXHywCAK3dXl1aBEZ38nB3YxWQ7wFAQ0ABAEEfABQDFAAQ9wFAJUABAIkfAPQBFAAQ+gFAGUABQOIHAPQBFADkfgBAE0ABQOgHAJQBFADkfgDQBDQBFACEfgBQBkABQO4HAE0AFADkfgDQBFAAEP0BADUABQC5HwDQBFAAkPsBAE0ABQDRHwBQA1AAEP0BADUABQC5HwDQBFAAEP0BADUABQDRHwBQA1AAEP0BADUABUD0BwBQA1AARH8AADVAAUD0BwBQAxQARH8AADVAAUD0BwDUABQARH8AQA1AAUD0BwDUABQARH8AQA1gI28sgfQPACCx5HAC4EECAFiZowAFANEfAFADKMFXgKR/AAB5JogTAI8KAEBbjgJKcQIg/QMASDhBnAB4MAAANuIooAInANI/AIDME8QJgMcAAGBrjgI6cgIg/QMASEFBnAC46QEAunEUsD0nANI/AIBcpADgLgcAkI5m5CtAbm4AgBJ8HWgbTgCkfwAAeUkBwN0MACA1zchXgNzEAADl+DpQO04ApH8AADlKAcBdCwAgTc3IV4DcrAAApfk60LqcAEj/AADylQKAuxMAQMpSAHBfAgDIWgoA7kgAAIlLAXAvAgAgdxXjtwC5BQEAxuNXAy3mBED6BwCQxBQA3HMAAPKYAoC7DQBAKlMA3GcAAMhmCoA7DAAACU0BcG8BACCnKQDuKgAApDUFwP0EAIDMpgC4kwAAkNwUAPcQAID8Jr8pAO4eAAApDgXAfQMAIMspALhjAAAkOgXAvQIAgFynALhLAACQ7hQA9wcAADKeAuDOAABA0lMA3BMAAMh7CoC7AQAAqU8BAAAAFABFEAAA2U8BcAcAACABKgCuPQCAHKgAuOoAAEiDCoDrDQCATKgAuNIAAEiGCgAAAKAAKHkAAMiHCoCrCwCAlKgAuK4AAMiKCgAAAKAAqHQAAEiMCoD0DwCA3BhXAKR/AACkx6ACAAAApBQAH/8DACBDphQA6R8AAEkypQBI/wAAyJNBBQAAAEgpAD7+BwBAqkwpANI/AACyZVABAAAAUgqAj/8BAJAwUwqA9A8AgJwZVAAAAICUAuDjfwAApM2UAiD9AwAgcwYVAAAAIKUA+PgfAADJM6UASP8AAMifQQUAAABIKQA+/gcAQAoNKgAAAEBKAfDxPwAAsmhKAZD+AQCQSIMKAAAAkFIAfPwPAIBcGlQAAACAlALg438AAKTToAIAAACkFAAf/wMAIKMGFQAAACClAPj4HwAASTWoAAAAACkFwMf/AADIq0EFAAAASCkAPv4HAEBqDSoAAABASgHw8T8AAKOon12dAAAAQJDqBcDH/wAAjKV4gnUCAAAAQUoXAB//AwAwoso51gkAAAAEqVsAfPwPAMC4yqZZJwAAABCkaAHw8T8AAKOrmWmdAAAAQBAFAAAAFICufP8HAIA5FEy2TgAAACBIuQLg438AAGZSLd86AQAAgCC1CoCP/wEAmE+plOsEAAAAgigAAACgAPTg+z8AAMyqTtZ1AgAAAEEUAAAAUAA25/s/AADMrUjidQIAAABBShQAH/8DAJCgQu51AgAAAEEUAAAAUAA25Ps/AADk6J5+nQAAAECQvSUACPH53afn/wNn1+dWCWB6Jw93Nx3/et//AeiY+PUBgF5ury57/dVOAADk/gN/jiYAMBMFAED0f9EfqwYAKAAATB791QCA+fR8B8ALAABDRP9vqQEAx+v1GoBfAwog/Q/z9wKgAABI/4l/OwCLdfsKkO//AMwRvn0dCGCxLt8CcgIAIP1P9c8DgAIAIP3rAAAoAADSvw4AoABswwsAAPMlbB0AYIhU7AQAQPrXAQCCKAAAUrUOAKAAtOT7PwBz52kdAKByNt5bdAAxutE/vH9FAEBBvgIEIP37KQAUAADkZj8LgAIAgMTsJwIY2snD3c2Wf583gAFig7JXAgCecnt1udnf5QQAQPr3MwIEUQAAJGM/KYACAIBM7OcFmNGm7wB4AQBAFP4vrwQAfG2z1wCcAABI/1YAIIgCACD7WgcABQAAqddqAMxobwkAhN0Ky+KVAIBtbHcC4A1gQMy1CNYHoHta9hUgAOnWKgEEUQAA5FprBRDEOwAA4mzFRfNKAEAjTgAApH+rB6AAACC/WkMABWAxvwIIkFyxkgAVMrN3AAAE1gGW1CsBAGvxFSAA6d/aAigAAEioVhhAAQBANrXOAEPzDgCASDregnslAGAxJwAA0r+VB1AAAJBBrT+AArCMfwkAIH3iKgAUSc7eAQAQOoe/HF4JAHg5XwECkP5dFwAFAAAp09UBUAAA5EtcI4CheQcAQKyc7WJ5JQDgGU4AAKR/Vw1AAQBAjnTtABQAAAkSVxBgaN4BABAcJ7+UXgkA+JoTAADp3zUFUADWs8G/zRhAUsSVBabROj87AQCQEV1fgCDeAQAQDbMutFcCgHBOAAChUPp3xQEUAABZENcdQAEAkAJx9QGG5h0AQPgj+jbwSgCQxgkAIP3jfgBQAACkPdwVAAoAgJyHewNgaN4BAMQ7+N9N4pUAYHpOAADpH9wtgAIAIM/hngFQAAAkOdw5AEPzDgAgwMGTt5BXAoD5OAEApH9wLwEKAIDEBu4oQAEAkNVwXwEMzTsAgIgGL73BvBIATMAJACD9gzsNUAAAZDJwvwEKAIA0Bu46YGjeAQCEMFh4+3klABiREwBA+gf3IaAAAEhd4G4EFAAAeQvck8DQvAMAiFmwzs3plQBgCE4AAOkf3KWAAgAgV4F7FVAAACSqOZxdn3/5H0vhjgUUAIBCQUqWapT+H/3fcesCCgBAzwhlEVqnfx3APQwoAACSU1b61wHcyYACACAzzRn9n0/5XglwPwMKAECHqCQtNUr/q/8ncWMDCgDAsSHJIvRN/zqAOxxQAABko6z0rwO4zwEFAEAqGjX6H5PjvRLgbgcUAIAmYUgeapT+S/05uO0BBQDAR6HV078O4P4HFAAA6Scr/esAngJAAQCQe+pG/3ZJ3SsBngVAAQBYGHcknkYBfZq/xUMBoAAA8wQdizB6LtcBPB2AAgAg36Skfx3AMwIoAACSTc/o3yuLeyXAkwIoAABPBhqZplEE98/gkQFQAIByUcYizJ28dQDPDqAAAEgwWZlbB/AEAQoAgOzSKmrXTNteCfAcAQoAEB1ZpJZGIds/oQcKQAEAyoUVi5CcrXUATxagAAAyClmpWgfwfAEKACCdsDxMj5invRLgKQMUAGDyUCKXNIrR/vnxuAEKAFAujlgE6VkH8NwBCgAghSA36wCePkABAOQPDsXl+RKzVwI8g4ACAAwfOySPRkHZT4eHEVAAgHKBwyLIx35GTyWgAAByBpKxn9SzCSgAgITBoUCclom9EuAJBRQAYIBgIVs0isJ+djyqgAIAlIsUFkECtgKeWUABACQJZF/r4MkFFABAhuBQ5JV6LYjnF1AAgHLRQXpoFHYtgpXxIAMKAFAuNFgEGdf6eKIBBQCQFZBurZLnGlAAACmBQ6FWrrVcnm5AAQDKhQP5oFGctQjWzWMOKABAuVhgEaRYq+d5BxQAQBpAfrWGnnpAAQDkAA7FVsnVYnr2AQUAKDf+JYBGgdUiWFWbAKAAAOUGv0WQU60tdgNQAADzHgnVCtsTAAUAMOk5FExlU0ttZwAUAKDcgDfjG0VSi2DNbRGAAgCUG+0WQRK18tgrAAUATHRkUOuPHQMUAMAs51D0lD5dCPsGoAAApnhK6LQIrojdA1AAgHLD2/yWNV0XbCOAAgApY9siSJmuDvYTQAEA05rl4VK+dJnsKoACAJjTKbHSIrhe9haLAAoAUG48m9DSJK6aTQZQACBlMFsEORLXzm4DKABgHrM8PkqQLiL2HFAAAJM4JThaBFcTOw8oAEC5AWwGy4u4prYgQAGAlNFrESRFXFl7EaAAgInL8oAoI7rE2JFAAQDM2pRoaBFca+xLoAAA5UasKSsR4orboAAFAFKGq0WQBXHd7VSAAgBmKssjoBToBrAO9itQAADTNCX8WQTcCXYtUACAckPUHJX5cD/YvgAFAFLGp0WQ9nBX2McABQBMTZaHPDkPt4fdDFAAwLxMiXcWAfeJPQ1QAKDcmDQppTrcLTY3QAGAlAFpEeQ53DN2OUABAHOR5TFOksPNY68DFAAwEVMCnEXAXWTHAxQAKDcIzUK5DfeSrQ9QACBlBFoEiQ13lD0QUADA5GN5UJPVcGvZCQEFAMy8lIhmEXCP2Q8BBQDKjTrTTjLDnYaNERQASBlyFkEmw/2GHRIUADDbWB7FpDHcePZJQAEAUy0lhFkE3IF2S0ABgHLDzDyTvXAfYtsEBQBSxphFkLpwN2L/BAUATC+Why15C7elXRRQAMDcSolZFgH3p70UUACg3LgysaQr3KXYVEEBgJRBZRHkKtyr2F1BAQDzieVxSqLCTYs9FhQAMJlSgpRFwN2LnRYUACg3kMwk+Qncw7ZcUAAgZRRZBMkJ3Mn2XlAAwARieWCSmXBLYwcGBQDMnpSoZBFwb2MfBgUAyo0cU0dCAne4DRkUAEgZNhZBNgL3uZ0ZFAAwY1geiaQi3PDYn0EBANMlJQxZBNz52KVBAYByQ8VckYHA/W+7BgUAUsaJRZB+wFNg3wYFAEwRloceuQc8DnZvUADA/EiJOxYBPBf2cFAAoNzYMDmkHPB02MxBAYCUgWER5BvwjNjVQQEAcwLJBjwp9nZQAMCE4FCgkWnAI2OHBwUAyg0Gs6FRlLEI4Nmx1YMCAOVGgkWQYMATZM8HBQBMAmQX8BzZ+UEBADOAQ5FFagEPlP0fFAAot/Xb/RuFFYsAniyDABQAKLfpWwQZBTxfmAgoAGCvRzoBT5m5AAoA2OU5FErkEvC4mQ6gAEC5zd3+3iiOWATw3BkToABAuW3dIkgh4OnDvAAFALs58gd4BjE1UADAPs6h2CF5gIfR7AAFAMpt33bwRoHDIoCn0hABBQDKbdwWQc4AzyamCSgA2K+RMMATipmCAgB2ag4FC9kCPKomCygAUG6Dtkc3ihQWATyzRowRgwIA5bZmiyBJAJ5cswYUAOzIyBDg+cXEAQUAezGHooP0AB5kzB0UACi3BduFG4UGiwCeaAwgFAAot/laBFkB8FybRKAAYM9FSgA83eYRKADYbTkUDuQD8JhjKqEAQLlN1j7bKBZYBPC8YzyhAEC57dUiSAOAp96cAgUAuypyAODZN61AAcB+yqHxLwGATcA6mFkoAFBuG7WTNhr8FgGwGxheKABQbgO1COY9YE8wxUABwL6JSQ/YGcwyUACwY3JowJvxgC3CRAMFgHIbpb2y0Wi3CIC9wmgDBYByW6RFMNEBO4YZBwoAdkbMcsC+YdKBAoA9kUMj3BQHbCDmHSgAlNsK7YaNhrdFAOwkBh8oAJTbBC2CmQ3YT0xAUACw92FaA3YVcxAUAOx6HBrS5jRgezENQQGg3GZnv2s0ni0CYJ8xFkEBoNw2ZxFMZcBug/mIAoDdDfMYsOeYkrCFvSXAvjau737+fbfb3VsIoIe/fvneIqw+K/UrNuAEgC22M+m/XfoHsAsZmqAAUGsjswjmLmAvwvREAcD+hYkL2JEwQ+nAOwDYuQxagBW2Jq8EtJikXgmgBScANNmwpH/pH7BHYaSiAJCyVVkEkxWwU2G2ogBgh8JMBexXmLD05x0A7E1GKcD6G5dXAlrMWa8EsAonAKyzJUn/0j+AHczARQEgZTOyCGYngH3M5EUBwB6EqQnYzexm5i/leAcAu49hCdB8W/NKQIsp7JUAlnECwMJNR/qX/gHsb8YxCgAp241FMB0B7HLmMgoAdhnMRQB7nelMdd4BwP5iHAJsvel5JaDFjPZKAC/kBICXbivSv/QPYPczrFEASNlQLIL5B2APNLVRAIjYROwjJh+AndD4ZibeAeC57cMiGHgAG2yJXgloNMe9FcCjnAAg/Uv/APZG0xwFgOzNwn5hwgHYIY11FABStgmLYLYB2CfNdybmHQDsDkYaQK0N0ysBjaa8VwL4wgkA0r/0D2DnNOtRALAjYIYB2D9NfBQA7AWYXgB2UXOfoXkHAAwtgNLbqVcCYF1OAHwM4GMA6R/Avmr6owDg+ceUArC7ygAoAHjyMZ8A7LGSAEPzDgAYSwAjbbZeCYAjOQFQ+pH+Aey68gAKAGAOAdh7QQFA3ccEArADSwUMzTsAYPAADLwVeyUAXssJgKKP9A9gT5YNUAAAkwbAzgwKAJgxFgHA/gxD8w5AFmd8RgvA3Bu1VwIWJ4Sz63PrEMIJAEj/AHZsCOIEAMwSnnP6w8W3/8f7j1dWxjWi8r7tHAAUAJD+WSFTfvv/lTJdI3QAGI6vAMGTw0P6lyxX/E/iGmEbhyJOHu5umv4Fby8+WOUivAH8qrFhEcTKV/Exs2tEWY4CXs57wHXcXl22+8OdAID0z7HJcudjZtcIuzqMQwEAc4J10qF86Rphb4cheAkYjAeAlE3e14Fg5wQApH92630w7ANm1wi7PSgAYB6QkizlS9cIez4oAGASAGDnh1q8A4ABAEDoCPBKAJmcACD9E63Ft0F8w8Q1wiwABQDs+ACYCKAAgL0eAHMBFAAa8e/3Prs+twgAGBByggIA9jUAMClQAMCeDoB5AQoA2M0BMDVgXP49ANjEAeCR8fH53SdLwZScAAjEflgAMDQNTQUAbGQAmCamCQoA2K8BMFNAAcBGVuins1MDYLjIBigA6DYAYMqAAmAL80MBgAGKAgA2LwAwcVAAsH8V/UHsxQAYPfoMCgBqDACYQaAAMNHOZecFwCQySVEASHny7VkAmEcmKQoAEc+/L/0DYDBJ/ygAqCsAYEKBAsBce5a9FQBzyjxFASBlL7BbAWCemqcoAKTsCHYrAMxT8xQFgJR9wW4FgHlqnqIAkLI72K0AME/NU9a1twQ8ukd8fvfJVgUA5ikKAEHbVsc9y241vb9++b7MP8v57D/gBCa/Rt/9/LtrbJ6ap2zJV4Aot2vYrQAwT81T2nECwOG9Y7OPLmxVAJin5ikKABHblq0KAPPUPEUBIGLbslUBYJ6apygAVN+2jt+57FMAmKfmKQoAQ+5cL9y/7FAAYJ6iADDt/gUAmKfU5NeAAgCAAgAAACgAAACAAgAAACgAAACAAgAAACgAAACAAgAAACgAAACAAgAAACgAAACAAgAAAAoAAACgAAAAAAoAAACgAAAAAAoAAACgAAAAAAoAAACgAAAAAAoAAACgAAAAAAoAwG632+0+v/s0xJ/pGrlGAAoAAACgAAAAAAoAwFPW/TaI75a4RgAKAEBKvpQsXSMABQAAAFAAAIo5/oNhHy27RgAKAEBKvpQsXSOAUewtAcDfMuLZ9blY6RoBzMoJAMDyvChZukYAw3ECAPBcanz0k2aZ0jUCUAAAJk+ZuEYAc/AVIAAAUAAAAAAFAAAAUAAAAAAFAAAAUAAAAAAFAAAAUAAAAAAFAAAAUAAAAAAFAAAAUAAAAEABAAAAFAAAAEABAAAAFAAAAEABAAAAFAAAAEABAAAAFAAAAEABAAAAFAAAAEABAAAABQAAAFAAAAAABQAAAFAAAAAABQAAAFAAAAAABQAAAFAAAACAo+wtAbC9s+vzFf+0+99+s6Rs6fT9+zVvYAsKbMsJAAAABHECAMCETv/141P/r/uffrU+gAIAAJPn/m//M5oAoAAAwMzR/9H/ihoAKAAAMHn0VwOAZF4CBiA3/a/+5wDU5wQAgOjo/7c/0FEAMD0nAABI/1v8yQAKAABUzOg6AKAAAAAACgAAbG6bj+cdAgAKAACkpH8dAFAAACAr/QMoAAAQl/5VDkABAAAAFAAAaKnjJ/EOAQAFAABEcAAFAACkfwAFAABGT/9KCKAAAIDYDaAAAID0D6AAAID0D6AAAAAACgAA2Xz8D6AAACD9A6AAACD9A6AAACD9A6AAACD9L3T/06+uEaAAAEBE+gdQAABA+gdQAABgxvTv+z+AAgAAACgAAPAaPv4HUAAAkP4BUAAAkP578PE/oAAAgPQPoAAAwFzpH0ABAICg9O/jf0ABAADpH2ASe0sAAKI/kMMJAABt+ZX/AAoAANI/AAoAANJ/Dz7+BxQAAJD+ARQAAJD+ARQAAJD+ARQAAKR/6R9AAQBA+pf+ARQAAJD+ARQAAIbhV/4DKAAASP+1+PgfQAEAQPoHUAAAQPoHUAAAQPoHUAAAkP6lf4Ax7C0BwOrxNyFxSv8ACgBAeu7/9j8jfUr/AAoAwMzR/9H/ynwxdIiP/6V/AAUAoE/enawG+Bd+AQzNS8AAG+XdOXKzr/4DjM4JAMB2YXf0owDpH2ACTgAAtg67gx4FSP8ACgCA9J/SAaR/AAUAAHVI+gdQAADk3blStfQPoAAASP9Z2Vr6B1AAAIjoACoKgAIAII6nhGxf/gFQAABIidrSP4ACACCFpwRu6R9AAQAgJXZL/wAKAAAp4Vv6B1AAACTvlH8S6R9AAQBAEJf+ARQAAKbrAEO0DukfQAEA0AFS0j8ACgCADhCU/n38D6AAAOgA0j8ACgCADiD9A6AAAOgA0j8ACgBAYgeQ/gEUAIBoQwTNtVK79A+gAAAwhpzf1yn9AygAAKzQAfzKfwAFAIDdbqiPnBeHeF/+AUABABjSgigv/QOgAAAMHD1fFeilfwAUAIDhvTDWS/8AKAAAk2TQg+Fe+gdAAQBI6QDSPwAKAMCEhv7lntI/gAIAIJKu0AGGaAXSP4ACACCYrtAB/Au/AFAAAF7dAQZ9H8BX/wFQAABSQqr0D4ACACCqWlIAFAAAgdViAigAAIitlhFAAQBAeLWAAAoAgAiLpQNQAAAEWQBQAAB0ACsGgAIAINFaKwAUAAC51ioBoAAASLfWBwAFAEDGtTIAKAAAkq41AUABAJB3rQaAAgCA1GsdABQAAGRfABQAAHQAPz6AAgCgA6SGYOkfQAEA0AH8yAAoAAACsR8WAAUAQCz2YwKgAAAIx35AABQAABHZjwaAAgAgKAOAAgCgA/iJAFAAACRm6R9AAQBAbpb+ARQAAKRn6R9AAQAgJkNL/wAKAAApSVr6B1AAAEjJ09I/gAIAQEqqlv4BFAAAZGsAFAAApusAKgqAAgBASsiW/gEUAABSorb0D6AAAJASuKV/AAUAgJTYLf0DKAAApIRv6R9AAQAgJYJL/wAKAACCOAAKAADTdQCtA0ABACClA0j/AAoAACkdQPoHUAAAAAAFAIDNtf543sf/AAoAwDBO37/XAaR/9xvAC+0tASCTDeaf/1jtj/rjT4kWII0TAIDR/PFnrT8HgKE4AQAYtgMsPgoQ/QGCOQEAOrj/eGUR1qkBr43yC/4reBaAuTgBABi/BnzxzIGA0A+AAgAwbRMAgKf5ChAAACgAAI356jN4CgAFAAAAUACASfn4E/c/gAIAAAAoAMCkfAiKOx9AAQAAABQAYFI+CsU9D6AAAPIQuNsBFABAKgL3OYACAAAAKADAYHw4ijscQAEAJCRwbwOsaW8JgII56fSHC0uB6A/QghMAQGYCdzKgAABITuAeBmbkK0BA9fzk60CI/gAKAKAGgOgPoAAAagCI/gAKADBlxlIGEPoBFABA9gIAnuO3AAEAgAIAAAAoAAAAgAIAAAAoAAAAgAIAAAAoAAAAgAIAAAAoAAAAgAIAAAAoAAAAgAIAAAAKAAAAoAAAAAAKAAAAoAAAAAAKAAAAoAAAAAAKAAAAoAAAAAAKAAAAoAAAAAAKAAAAKAAAAIACAAAAKAAAAIACAAAAKAAAAIACAJs7/eHCIgBgLqAAAAAACgAAAKAAAAAACgAAAKAAQDHe9wLAREABAAAAFAAAAEABgNE58wXALEABAAAAFACYlA9+AEwBUAAAAAAFACbl4x8A+z8oAAAAgAIAk/IhEICdHxQAMAkAsOeDAgDmAQB2e1AAnnd7dWmVAQCgSH52AgD/4WMhAPs8JFAAwGwAsMODAgAmBAD2dlAAwJwAwK4OCgCYFgDYz2EMe0sAz8yM+49XlgJA9IeZOAEA8wPA7g0KAGCKANi3YUa+AgQvnSW+DgQg+oMCAGoAAKI/jOTk4e5mg7/m7cUHa81M1AAA0R9auL26bP1XOAGAo+aNJgAg98NYFABYcwLpAwASPygAYD4BAFTh14ACAIACAAAAKAAAAIACAAAAKABf2eAXmgIAwNC2ycxOAAAAIIgCAAAACgAAAKAAAAAACgAAAKAA/D+/CAgAALqnZScAAAAQRAEAAAAFAAAAUAAAAAAF4KW8BwwAAH1zshMAAAAIogAAAIACAAAAKADH8xoAAAB0TMhOAAAAIIgCAAAACgAAAKAAAAAACsDreA8YAAB6ZWMnAAAAEEQBAAAABaAx3wICAIAuqdgJAAAABFEAAABAAQAAABSAFXkNAACAZL3ysBMAAAAIogAAAIACsAnfAgIAIFPHJOwEAAAAgigAAACgAAAAAArA6rwGAABAmr4Z2AkAAAAEUQAAAEAB2JBvAQEAkKN7+nUCAAAAQRQAAABQALblW0AAACSokHudAAAAQJAqBcAhAAAAcyuSeJ0AAABAEAUAAAAUgB58CwgAgFnVybpOAAAAIIgCAAAACkAnvgUEAMB8SqVcJwAAABCkXAFwCAAAwEyq5VsnAAAAEKRiAXAIAADAHAomWycAAAAQRAEAAAAFoDffAgIAYHQ1M60TAAAACFK3ADgEAABgXGXTrBMAAAAIUroAOAQAAGBElXOsEwAAAAhSvQA4BAAAYCzFE6wTAAAACDJAAXAIAADAKOpnVycAAAAQZIwC4BAAAACpNagAAAAAWQXAIQAAAPJqUAEAAACyCoBDAAAAJNWgAgAAAGQVAIcAAADIqEEFAAAAyCoADgEAAJBOgwoAAACQVQAcAgAAIJcGFQAAACCrADgEAABAIg0qADoAAACyaFYBAAAAsgqAQwAAAKTQoAIAAABkFQCHAAAAyJ9BBUAHAABA8swqAAAAQFYBcAgAAIDMGVQAdAAAAKTNrAIAAABkFQCHAAAAyJlBBUAHAABAwswqAAAAQFYBcAgAAIBsGVQAdAAAAKTKrAIAAABkFQCHAAAAyJNBBUAHAABAkswqADoAAAAyZFYBAAAAsgqAQwAAAKTHoAKgAwAAIDdmFQAdAAAAiTGrAAAAAFkFwCEAAACy4hvXFQAA6T/nh33j6gIAIP0rAAAAgAKg5AEAIBkqAK40AAAyoQLgegMAIA0qAK46AAByoALg2gMAIAEqAO4AAABkPwUAAABQABRBAACkPgXA3QAAIO/JewqAewIAQNJTANwZAADIeAqA+wMAAOlOAXCXAAAg1ykA7hUAACQ6BcAdAwCALKcAuG8AAJDiFAB3DwAA8psC4B4CAEByUwDcSQAAMhsKgPsJAEBaQwFwVwEAyGkKAO4tAAAJTQHAHQYAIJspAO4zAACkMgXA3QYAgDymALjnAACQxLo7ebi7sQpHenvxwSIAAIj+Q3AC4C4EAJC7FADciwAAEpcCgDsSAEDWUgBwXwIASFkKgLsTAAD5qhi/BagVvxoIAED0L8gJgPsVAECaUgBw1wIAyFEz8hWgLfg6EACA6F+EEwD3MQCA1KQA4G4GAJCXZuQrQFvzdSAAANG/IycA7m8AAOlIAcBdDgAgF83IV4B68nUgAED0Z2NOANz3AABSUBAnACU4CgAARH+24QTAkwAAIPMEcQJQi6MAAED0pyknAJ4NAAAJJ4gTgKIcBQAAoj8tOAHwtAAAyDNBnABU5ygAABD9UQDUAAAA0Z8lfAXIswQAILEEcQIwGEcBAIDojwKgBgAAiP4oAGoAAIDojwKgBgAAiP4KAGoAAIDorwCgBgAAiP4KAGoAACD6owCgBgAAoj8KAGoAACD6owCgBgAAoj8KAGoAACD6owCgCQAAcj8KAGoAACD6owCgBgAAoj8KAJoAAMj9KABWAU0AAOR+FADUAABA9EcBQBMAAOR+FAA0AQBA7kcBQBkAAIR+FAA0AQBA7kcBQBkAAIR+FAA0AQCQ+0EBQB8AAIkfFACUAQAQ+kEBQB8AAIkfFABUAgAQ91EAQDEAAEEfBQA0BADke1AAAACAQbyxBAAAoAAAAAAKAAAAoAAAAAAKAAAAoAAAAAAKAAAAoAAAAAAKAAAAoAAAAAAKAAAAoAAAAIACAAAAKAAAAIACAAAAKAAAAIACAAAAKAAAAIACAAAAKAAAAIACAAAAKAAAAIACAAAACgAAAKAAAAAACgAAAKAAAAAACgAAAKAAAAAACgAAANDAvwHucJvs9DZ2IQAAAABJRU5ErkJggg==" id="brandLogo" alt="HavenDue logo: a house with a calendar and green check" />
       <div>
         <h1>HavenDue</h1>
         <p data-i18n="tagline">Home &amp; life deadlines, remembered.</p>
-        <p class="header-date" id="headerDate" dir="auto"></p>
       </div>
-      <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="menuOverlay" aria-expanded="false"><span id="menuBtnIcon"></span><span data-i18n="menu">Menu</span></button>
     </div>
+    <div class="header-date-row"><p class="header-date" id="headerDate" dir="auto"></p></div>
     <div id="nextUp"></div>
     <div class="stats" id="stats"></div>
   </div>
@@ -2107,89 +2296,120 @@
 
 <!-- Menu: guide, language, alerts, data, Premium -->
 <div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
-  <div class="sheet">
-    <div class="grab"></div>
+  <div class="sheet menu-drawer">
+    <div class="menu-stars" aria-hidden="true"></div>
     <div id="menuMain">
       <div class="menu-head">
         <h2 id="menuTitle" data-i18n="menu">Menu</h2>
         <button class="menu-close" type="button" data-menu-close id="menuCloseBtn"></button>
       </div>
       <p class="pi-user" id="piUser" dir="ltr" hidden></p>
-      <div class="menu-section">
-        <button class="menu-row" type="button" data-menu-help id="helpRowBtn">
+      <nav class="menu-list" aria-label="Menu">
+      <div class="menu-item">
+        <button class="menu-acc" type="button" data-menu-acc aria-expanded="false" aria-controls="subLanguage"><span class="txt"><b data-i18n="language"></b></span><span class="chev acc-chev"></span></button>
+        <div class="menu-sub" id="subLanguage" hidden>
+          <div class="lang-row" id="langRow" role="group" aria-label="Language"></div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button class="menu-acc" type="button" data-menu-help id="helpRowBtn">
           <span class="ic" id="helpRowIcon"></span>
           <span class="txt"><b data-i18n="helpGuide">Help &amp; guide</b><span data-i18n="helpSub">How everything in HavenDue works</span></span>
           <span class="chev" id="helpRowChev"></span>
         </button>
-        <button class="menu-row" type="button" data-menu-year id="yearRowBtn">
+      </div>
+      <div class="menu-item">
+        <button class="menu-acc" type="button" data-menu-year id="yearRowBtn">
           <span class="ic" id="yearRowIcon"></span>
           <span class="txt"><b data-i18n="yearHeading">Yearly overview</b><span data-i18n="menuYearSub">Every deadline, month by month</span></span>
           <span class="chev" id="yearRowChev"></span>
         </button>
       </div>
-      <div class="menu-section">
-        <h3 data-i18n="appearance">Appearance</h3>
-        <div class="lang-row" id="appearanceRow" role="group" aria-label="Appearance"></div>
-      </div>
-      <div class="menu-section">
-        <h3 data-i18n="soundHeading">Sound</h3>
-        <div class="lang-row" id="soundRow" role="group" aria-label="Sound"></div>
-        <div class="lang-row" id="soundPickRow" role="group" aria-label="Click sound style" style="margin-top:8px"></div>
-      </div>
-      <div class="menu-section">
-        <h3 data-i18n="fontSize">Font size</h3>
-        <div class="lang-row" id="fontRow" role="group" aria-label="Font size"></div>
-      </div>
-      <div class="menu-section">
-        <h3 data-i18n="dailyRem">Daily expense reminder</h3>
-        <div class="lang-row" id="dailyRemRow" role="group" aria-label="Daily reminder"></div>
-        <label style="display:block;margin-top:10px"><span data-i18n="dailyRemTime">Remind me at</span>
-          <input type="time" id="dailyRemTime" class="menu-select" value="20:00" /></label>
-      </div>
-      <div class="menu-section">
-        <h3 data-i18n="pinLock">App PIN lock</h3>
-        <input type="password" id="pinInput" class="menu-select" inputmode="numeric"
-          maxlength="4" autocomplete="off" />
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <button class="btn btn-teal" type="button" id="pinSetBtn"></button>
-          <button class="btn btn-ghost" type="button" id="pinRemoveBtn"></button>
+      <div class="menu-item">
+        <button class="menu-acc" type="button" data-menu-acc aria-expanded="false" aria-controls="subAppearance"><span class="txt"><b data-i18n="appearance"></b></span><span class="chev acc-chev"></span></button>
+        <div class="menu-sub" id="subAppearance" hidden>
+          <div class="lang-row" id="appearanceRow" role="group" aria-label="Appearance"></div>
         </div>
       </div>
-      <div class="menu-section">
-        <h3 data-i18n="language">Language</h3>
-        <div class="lang-row" id="langRow" role="group" aria-label="Language"></div>
+      <div class="menu-item">
+        <button class="menu-acc" type="button" data-menu-acc aria-expanded="false" aria-controls="subSound"><span class="txt"><b data-i18n="soundHeading"></b></span><span class="chev acc-chev"></span></button>
+        <div class="menu-sub" id="subSound" hidden>
+          <div class="lang-row" id="soundRow" role="group" aria-label="Sound"></div>
+          <div class="lang-row" id="soundPickRow" role="group" aria-label="Click sound style" style="margin-top:8px"></div>
+        </div>
       </div>
-      <div class="menu-section">
-        <h3><label for="calendarSelect" data-i18n="calendar">Calendar</label></h3>
-        <select class="menu-select" id="calendarSelect"></select>
-        <p class="card-note" data-i18n="calendarNote"></p>
+      <div class="menu-item">
+        <button class="menu-acc" type="button" data-menu-acc aria-expanded="false" aria-controls="subFont"><span class="txt"><b data-i18n="fontSize"></b></span><span class="chev acc-chev"></span></button>
+        <div class="menu-sub" id="subFont" hidden>
+          <div class="lang-row" id="fontRow" role="group" aria-label="Font size"></div>
+        </div>
       </div>
-      <div class="menu-section">
-        <h3 data-i18n="notifHeading">Alerts &amp; notifications</h3>
-        <div class="usage" id="notifCard"></div>
+      <div class="menu-item">
+        <button class="menu-acc" type="button" data-menu-acc aria-expanded="false" aria-controls="subDaily"><span class="txt"><b data-i18n="dailyRem"></b></span><span class="chev acc-chev"></span></button>
+        <div class="menu-sub" id="subDaily" hidden>
+          <div class="lang-row" id="dailyRemRow" role="group" aria-label="Daily reminder"></div>
+          <label style="display:block;margin-top:10px"><span data-i18n="dailyRemTime">Remind me at</span>
+            <input type="time" id="dailyRemTime" class="menu-select" value="20:00" /></label>
+        </div>
       </div>
-      <div class="menu-section">
-        <h3 data-i18n="dataHeading">Your data</h3>
-        <div class="usage" id="dataCard"></div>
+      <div class="menu-item">
+        <button class="menu-acc" type="button" data-menu-acc aria-expanded="false" aria-controls="subPin"><span class="txt"><b data-i18n="pinLock"></b></span><span class="chev acc-chev"></span></button>
+        <div class="menu-sub" id="subPin" hidden>
+          <input type="password" id="pinInput" class="menu-select" inputmode="numeric"
+            maxlength="4" autocomplete="off" />
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn btn-teal" type="button" id="pinSetBtn"></button>
+            <button class="btn btn-ghost" type="button" id="pinRemoveBtn"></button>
+          </div>
+        </div>
       </div>
-      <div class="menu-section">
-        <h3 data-i18n="yourPlan">Your plan</h3>
-        <div class="usage" id="usageCard"></div>
+      <div class="menu-item">
+        <button class="menu-acc" type="button" data-menu-acc aria-expanded="false" aria-controls="subCalendar"><span class="txt"><b data-i18n="calendar"></b></span><span class="chev acc-chev"></span></button>
+        <div class="menu-sub" id="subCalendar" hidden>
+          <select class="menu-select" id="calendarSelect" aria-label="Calendar"></select>
+          <p class="card-note" data-i18n="calendarNote"></p>
+        </div>
       </div>
-      <p class="menu-foot">HavenDue · v1.5.2</p>
+      <div class="menu-item">
+        <button class="menu-acc" type="button" data-menu-acc aria-expanded="false" aria-controls="subNotif"><span class="txt"><b data-i18n="notifHeading"></b></span><span class="chev acc-chev"></span></button>
+        <div class="menu-sub" id="subNotif" hidden>
+          <div class="usage" id="notifCard"></div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button class="menu-acc" type="button" data-menu-acc aria-expanded="false" aria-controls="subData"><span class="txt"><b data-i18n="dataHeading"></b></span><span class="chev acc-chev"></span></button>
+        <div class="menu-sub" id="subData" hidden>
+          <div class="usage" id="dataCard"></div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button class="menu-acc" type="button" data-menu-acc aria-expanded="false" aria-controls="subPlan"><span class="txt"><b data-i18n="yourPlan"></b></span><span class="chev acc-chev"></span></button>
+        <div class="menu-sub" id="subPlan" hidden>
+          <div class="usage" id="usageCard"></div>
+        </div>
+      </div>
+      </nav>
+      <p class="menu-foot">HavenDue · v1.5.3</p>
     </div>
-    <div id="menuGuide" hidden>
+    <input type="file" id="importFile" accept=".json,application/json" hidden />
+  </div>
+</div>
+
+<!-- Guide: its own full page, opened from the menu -->
+<div class="overlay" id="guideOverlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="sheet guide-page">
+    <div class="menu-stars" aria-hidden="true"></div>
+    <div id="menuGuide">
       <div class="menu-head">
         <button class="menu-back" type="button" data-menu-back id="guideBackBtn"></button>
         <h2 id="guideTitle" data-i18n="helpGuide">Help &amp; guide</h2>
-        <button class="menu-close" type="button" data-menu-close id="guideCloseBtn"></button>
+        <button class="menu-close" type="button" data-guide-close id="guideCloseBtn"></button>
       </div>
       <p class="guide-intro" data-i18n="guideIntro"></p>
       <h3 class="tour-replay-title" data-i18n="tourReplayTitle">Replay a guide</h3>
       <div class="tour-replay-grid" id="tourReplayGrid"></div>
       <div class="guide-list" id="guideList"></div>
     </div>
-    <input type="file" id="importFile" accept=".json,application/json" hidden />
   </div>
 </div>
 
@@ -2457,6 +2677,7 @@ en:{
   pitchText:"Keep every deadline in one calm place — no counting, no worrying.",
   pitchUnlimited:"Unlimited reminders", pitchTemplates:"All {n} ready-made templates", pitchYearItem:"Complete yearly overview",
   previewPremium:"Preview Premium",
+  piPayBtn:"Buy Premium with Pi", piPaySoon:"Buy Premium with Pi — coming soon",
   pitchFine:"Pi payment for Premium is coming soon. For now, preview unlocks everything on this device so you can try it.",
   premiumOnTitle:"Premium is on",
   premiumOnText:"Unlimited reminders, all templates and the yearly overview are unlocked on this device.",
@@ -2518,6 +2739,7 @@ fa:{
   pitchText:"همه موعدها را در یک جای آرام نگه دارید؛ بدون شمردن و نگرانی.",
   pitchUnlimited:"یادآور نامحدود", pitchTemplates:"همه {n} قالب آماده", pitchYearItem:"نمای کامل سالانه",
   previewPremium:"پیش‌نمایش پریمیوم",
+  piPayBtn:"خرید Premium با Pi", piPaySoon:"خرید Premium با Pi — به‌زودی",
   pitchFine:"پرداخت پریمیوم با Pi به‌زودی می‌آید. فعلاً پیش‌نمایش همه‌چیز را روی این دستگاه باز می‌کند تا امتحانش کنید.",
   premiumOnTitle:"پریمیوم فعال است",
   premiumOnText:"یادآور نامحدود، همه قالب‌ها و نمای سالانه روی این دستگاه باز است.",
@@ -2579,6 +2801,7 @@ nl:{
   pitchText:"Houd elke deadline op één rustige plek — geen getel, geen zorgen.",
   pitchUnlimited:"Onbeperkt herinneringen", pitchTemplates:"Alle {n} kant-en-klare sjablonen", pitchYearItem:"Volledig jaaroverzicht",
   previewPremium:"Premium uitproberen",
+  piPayBtn:"Premium kopen met Pi", piPaySoon:"Premium kopen met Pi — binnenkort",
   pitchFine:"Betalen voor Premium met Pi komt eraan. Voor nu ontgrendelt de preview alles op dit apparaat, zodat je het kunt proberen.",
   premiumOnTitle:"Premium staat aan",
   premiumOnText:"Onbeperkt herinneringen, alle sjablonen en het jaaroverzicht zijn ontgrendeld op dit apparaat.",
@@ -2640,6 +2863,7 @@ es:{
   pitchText:"Guarda cada fecha en un solo lugar tranquilo, sin contar ni preocuparte.",
   pitchUnlimited:"Recordatorios ilimitados", pitchTemplates:"Todas las {n} plantillas listas.", pitchYearItem:"Resumen anual completo",
   previewPremium:"Probar Premium",
+  piPayBtn:"Comprar Premium con Pi", piPaySoon:"Comprar Premium con Pi — próximamente",
   pitchFine:"El pago de Premium con Pi llegará pronto. Por ahora, la prueba desbloquea todo en este dispositivo para que lo pruebes.",
   premiumOnTitle:"Premium está activo",
   premiumOnText:"Recordatorios ilimitados, todas las plantillas y el resumen anual están desbloqueados en este dispositivo.",
@@ -2705,6 +2929,7 @@ ar:{
   pitchText:"احتفظ بكل المواعيد في مكان واحد هادئ — دون عدّ أو قلق.",
   pitchUnlimited:"تذكيرات غير محدودة", pitchTemplates:"جميع القوالب الجاهزة ({n})", pitchYearItem:"نظرة سنوية كاملة",
   previewPremium:"معاينة بريميوم",
+  piPayBtn:"شراء Premium بـ Pi", piPaySoon:"شراء Premium بـ Pi — قريبًا",
   pitchFine:"الدفع مقابل بريميوم بـ Pi قادم قريبًا. حاليًا تفتح المعاينة كل شيء على هذا الجهاز لتجربته.",
   premiumOnTitle:"بريميوم مفعّل",
   premiumOnText:"التذكيرات غير المحدودة وكل القوالب والنظرة السنوية مفتوحة على هذا الجهاز.",
@@ -2767,6 +2992,7 @@ tr:{
   pitchText:"Her tarihi tek bir sakin yerde tutun — saymak yok, endişe yok.",
   pitchUnlimited:"Sınırsız hatırlatma", pitchTemplates:"{n} hazır şablonun tamamı", pitchYearItem:"Tam yıllık genel bakış",
   previewPremium:"Premium önizleme",
+  piPayBtn:"Pi ile Premium al", piPaySoon:"Pi ile Premium al — yakında",
   pitchFine:"Premium için Pi ile ödeme yakında geliyor. Şimdilik önizleme, denemeniz için bu cihazdaki her şeyi açar.",
   premiumOnTitle:"Premium açık",
   premiumOnText:"Sınırsız hatırlatma, tüm şablonlar ve yıllık genel bakış bu cihazda açık.",
@@ -3239,7 +3465,7 @@ en:{
   moneyEntriesCount:{one:"{n} entry",other:"{n} entries"}, moneyShowMore:"Show more",
   moneyNoPeriodEntries:"No entries in this period yet.",
   moneyAddAnother:"Add another item",
-  moneyGuideBtn:"User guide", moneyGuideBtnSub:"Step by step, with an example", moneyGuideTitle:"Income & expenses — user guide", moneyGuideSub:"Follow the steps with this example: you earned 12,000,000 this month.", mg1T:"Choose the period", mg1:"At the top, pick Today, This week or This month. The whole page — list, totals and report — follows the period you chose. The annual view is Premium.", mg2T:"Register your income", mg2:"Tap + Income, type the amount (separators appear by themselves), choose a category such as Salary, set the date — Jalali or Gregorian, your choice — and save.", mg3T:"Register expenses one by one", mg3:"Tap − Expense and add each cost the same way: amount, category, date and a short note. Add as many as you like, whenever you like — today, or all of the month at once.", mg4T:"Totals add up by themselves", mg4:"You only enter items; HavenDue does the maths under the list: total income, total expenses, and the balance left over.", mg5T:"See where the money went", mg5:"Below the totals, the category report shows your biggest spending first, with amounts and percentages for the chosen period.", mg6T:"Fix mistakes easily", mg6:"Every item has an ✕ to delete it and a pencil to edit it; totals update at once. “Add another item” takes you straight back to the form.", mg7T:"Premium: annual view & spending cap", mg7:"With Premium you also get the annual view and a monthly spending cap, so next month stays under your limit and you can save the rest.", moneyGuideDone:"Got it, let me try",
+  moneyGuideBtn:"User guide", moneyGuideBtnSub:"Step by step, with an example", moneyGuideTitle:"Income & expenses — user guide", moneyGuideSub:"Follow the steps with this example: you earned 12,000,000 this month.", mg1T:"Choose the period", mg1:"At the top, pick Today, This week or This month. The whole page — list, totals and report — follows the period you chose. The annual view is Premium.", mg2T:"Register your income", mg2:"Tap + Income, type the amount (separators appear by themselves), choose a category such as Salary, set the date — Jalali or Gregorian, your choice — and save.", mg3T:"Register expenses one by one", mg3:"Tap − Expense and add each cost the same way: amount, category, date and a short note. Add as many as you like, whenever you like — today, or all of the month at once.", mg4T:"Totals add up by themselves", mg4:"You only enter items; HavenDue does the maths under the list: total income, total expenses, and the balance left over.", mg5T:"See where the money went", mg5:"Below the totals, the category report shows your biggest spending first, with amounts and percentages for the chosen period.", mg6T:"Fix mistakes easily", mg6:"Every item has an ✕ to delete it and a pencil to edit it; totals update at once. “Add another item” takes you straight back to the form.", mg7T:"Premium: annual view & spending cap", mg7:"With Premium you also get the annual view and a monthly spending cap, so next month stays under your limit and you can save the rest.", mg8T:"Optional daily reminder", mg8:"Want a daily nudge? In the Menu, turn on the Daily expense reminder and set its time; if you have not logged an expense by then, HavenDue reminds you. It is completely optional — leave it off if you do not want it.", moneyGuideDone:"Got it, let me try",
   moneyCat_salary:"Salary", moneyCat_food:"Food", moneyCat_home:"Home",
   moneyCat_transport:"Transport", moneyCat_bills:"Bills",
   moneyCat_health:"Health", moneyCat_shopping:"Shopping",
@@ -3301,7 +3527,7 @@ fa:{
   moneyEntriesCount:"{n} مورد", moneyShowMore:"نمایش بیشتر",
   moneyNoPeriodEntries:"در این بازه هنوز موردی ثبت نشده است.",
   moneyAddAnother:"افزودن مورد جدید",
-  moneyGuideBtn:"راهنمای استفاده", moneyGuideBtnSub:"مرحله‌به‌مرحله، با مثال", moneyGuideTitle:"راهنمای دخل‌وخرج", moneyGuideSub:"با این مثال جلو بروید: این ماه ۱۲٬۰۰۰٬۰۰۰ تومان کار کرده‌اید.", mg1T:"بازه را انتخاب کنید", mg1:"بالای صفحه «امروز»، «این هفته» یا «این ماه» را انتخاب کنید. همهٔ صفحه — لیست، جمع‌ها و گزارش — با همان بازه حساب می‌شود. نمای سالانه در Premium است.", mg2T:"درآمدتان را ثبت کنید", mg2:"روی «+ درآمد» بزنید، مبلغ را بنویسید (جداکنندهٔ سه‌رقمی خودش می‌آید)، دسته‌بندی مثل «حقوق» را انتخاب کنید، تاریخ را با تقویم شمسی یا میلادی بگذارید و ثبت کنید.", mg3T:"هزینه‌ها را یکی‌یکی ثبت کنید", mg3:"روی «− هزینه» بزنید و هر خرج را همین‌طور وارد کنید: مبلغ، دسته‌بندی، تاریخ و یک یادداشت کوتاه. هر چند تا خواستید، هر وقت خواستید — همان لحظه یا همهٔ ماه را یک‌جا.", mg4T:"جمع‌ها خودکار حساب می‌شوند", mg4:"شما فقط موردها را وارد می‌کنید؛ HavenDue زیر لیست حساب می‌کند: جمع درآمدها، جمع هزینه‌ها و مانده‌ای که برایتان می‌ماند.", mg5T:"ببینید پولتان کجا رفته", mg5:"زیر جمع‌ها، گزارش دسته‌بندی بزرگ‌ترین خرج‌ها را اول نشان می‌دهد؛ با مبلغ و درصد هر دسته در بازهٔ انتخاب‌شده.", mg6T:"اشتباه‌ها را راحت اصلاح کنید", mg6:"کنار هر مورد ✕ برای حذف و مداد برای ویرایش هست و جمع‌ها همان لحظه درست می‌شوند. «افزودن مورد جدید» شما را مستقیم به فرم برمی‌گرداند.", mg7T:"Premium: نمای سالانه و سقف خرج", mg7:"در Premium نمای سالانه و سقف خرج ماهانه هم دارید؛ تا ماه بعد از سقفتان بالاتر نرود و بقیه را پس‌انداز کنید.", moneyGuideDone:"فهمیدم، امتحان می‌کنم",
+  moneyGuideBtn:"راهنمای استفاده", moneyGuideBtnSub:"مرحله‌به‌مرحله، با مثال", moneyGuideTitle:"راهنمای دخل‌وخرج", moneyGuideSub:"با این مثال جلو بروید: این ماه ۱۲٬۰۰۰٬۰۰۰ تومان کار کرده‌اید.", mg1T:"بازه را انتخاب کنید", mg1:"بالای صفحه «امروز»، «این هفته» یا «این ماه» را انتخاب کنید. همهٔ صفحه — لیست، جمع‌ها و گزارش — با همان بازه حساب می‌شود. نمای سالانه در Premium است.", mg2T:"درآمدتان را ثبت کنید", mg2:"روی «+ درآمد» بزنید، مبلغ را بنویسید (جداکنندهٔ سه‌رقمی خودش می‌آید)، دسته‌بندی مثل «حقوق» را انتخاب کنید، تاریخ را با تقویم شمسی یا میلادی بگذارید و ثبت کنید.", mg3T:"هزینه‌ها را یکی‌یکی ثبت کنید", mg3:"روی «− هزینه» بزنید و هر خرج را همین‌طور وارد کنید: مبلغ، دسته‌بندی، تاریخ و یک یادداشت کوتاه. هر چند تا خواستید، هر وقت خواستید — همان لحظه یا همهٔ ماه را یک‌جا.", mg4T:"جمع‌ها خودکار حساب می‌شوند", mg4:"شما فقط موردها را وارد می‌کنید؛ HavenDue زیر لیست حساب می‌کند: جمع درآمدها، جمع هزینه‌ها و مانده‌ای که برایتان می‌ماند.", mg5T:"ببینید پولتان کجا رفته", mg5:"زیر جمع‌ها، گزارش دسته‌بندی بزرگ‌ترین خرج‌ها را اول نشان می‌دهد؛ با مبلغ و درصد هر دسته در بازهٔ انتخاب‌شده.", mg6T:"اشتباه‌ها را راحت اصلاح کنید", mg6:"کنار هر مورد ✕ برای حذف و مداد برای ویرایش هست و جمع‌ها همان لحظه درست می‌شوند. «افزودن مورد جدید» شما را مستقیم به فرم برمی‌گرداند.", mg7T:"Premium: نمای سالانه و سقف خرج", mg7:"در Premium نمای سالانه و سقف خرج ماهانه هم دارید؛ تا ماه بعد از سقفتان بالاتر نرود و بقیه را پس‌انداز کنید.", mg8T:"یادآوری روزانه (اختیاری)", mg8:"اگر دوست دارید هر روز یادتان بیندازیم، در منو «یادآوری روزانهٔ ثبت خرج» را روشن کنید و ساعتش را تنظیم کنید؛ اگر تا آن ساعت خرجی ثبت نکرده باشید، HavenDue یادآوری می‌کند. کاملاً اختیاری است؛ اگر نمی‌خواهید، خاموش بماند.", moneyGuideDone:"فهمیدم، امتحان می‌کنم",
   moneyCat_salary:"حقوق و درآمد", moneyCat_food:"خوراک", moneyCat_home:"خانه",
   moneyCat_transport:"رفت‌وآمد", moneyCat_bills:"قبض‌ها",
   moneyCat_health:"سلامت", moneyCat_shopping:"خرید",
@@ -3363,7 +3589,7 @@ nl:{
   moneyEntriesCount:{one:"{n} boeking",other:"{n} boekingen"}, moneyShowMore:"Meer tonen",
   moneyNoPeriodEntries:"Nog geen boekingen in deze periode.",
   moneyAddAnother:"Nog een item toevoegen",
-  moneyGuideBtn:"Gebruikersgids", moneyGuideBtnSub:"Stap voor stap, met een voorbeeld", moneyGuideTitle:"Inkomsten & uitgaven — gids", moneyGuideSub:"Volg de stappen met dit voorbeeld: je verdiende deze maand 12.000.000.", mg1T:"Kies de periode", mg1:"Kies bovenaan Vandaag, Deze week of Deze maand. De hele pagina — lijst, totalen en rapport — volgt die periode. Het jaaroverzicht is Premium.", mg2T:"Boek je inkomen", mg2:"Tik op + Inkomsten, typ het bedrag (scheidingstekens verschijnen vanzelf), kies een categorie zoals Salaris, zet de datum — Jalali of Gregoriaans — en sla op.", mg3T:"Boek uitgaven één voor één", mg3:"Tik op − Uitgaven en voeg elke kost zo toe: bedrag, categorie, datum en een korte notitie. Zoveel je wilt, wanneer je wilt.", mg4T:"Totalen rekenen zichzelf", mg4:"Jij voert alleen items in; HavenDue rekent onder de lijst: totaal inkomen, totaal uitgaven en het saldo dat overblijft.", mg5T:"Zie waar het geld heen ging", mg5:"Onder de totalen toont het categorierapport je grootste uitgaven eerst, met bedragen en percentages.", mg6T:"Fouten makkelijk herstellen", mg6:"Elk item heeft een ✕ om te verwijderen en een potlood om te bewerken; totalen werken meteen bij.", mg7T:"Premium: jaaroverzicht & uitgavenlimiet", mg7:"Met Premium krijg je ook het jaaroverzicht en een maandelijkse uitgavenlimiet, zodat je de rest kunt sparen.", moneyGuideDone:"Begrepen, ik probeer het",
+  moneyGuideBtn:"Gebruikersgids", moneyGuideBtnSub:"Stap voor stap, met een voorbeeld", moneyGuideTitle:"Inkomsten & uitgaven — gids", moneyGuideSub:"Volg de stappen met dit voorbeeld: je verdiende deze maand 12.000.000.", mg1T:"Kies de periode", mg1:"Kies bovenaan Vandaag, Deze week of Deze maand. De hele pagina — lijst, totalen en rapport — volgt die periode. Het jaaroverzicht is Premium.", mg2T:"Boek je inkomen", mg2:"Tik op + Inkomsten, typ het bedrag (scheidingstekens verschijnen vanzelf), kies een categorie zoals Salaris, zet de datum — Jalali of Gregoriaans — en sla op.", mg3T:"Boek uitgaven één voor één", mg3:"Tik op − Uitgaven en voeg elke kost zo toe: bedrag, categorie, datum en een korte notitie. Zoveel je wilt, wanneer je wilt.", mg4T:"Totalen rekenen zichzelf", mg4:"Jij voert alleen items in; HavenDue rekent onder de lijst: totaal inkomen, totaal uitgaven en het saldo dat overblijft.", mg5T:"Zie waar het geld heen ging", mg5:"Onder de totalen toont het categorierapport je grootste uitgaven eerst, met bedragen en percentages.", mg6T:"Fouten makkelijk herstellen", mg6:"Elk item heeft een ✕ om te verwijderen en een potlood om te bewerken; totalen werken meteen bij.", mg7T:"Premium: jaaroverzicht & uitgavenlimiet", mg7:"Met Premium krijg je ook het jaaroverzicht en een maandelijkse uitgavenlimiet, zodat je de rest kunt sparen.", mg8T:"Optionele dagelijkse herinnering", mg8:"Wil je een dagelijks seintje? Zet in het menu de Dagelijkse uitgavenherinnering aan en kies de tijd; als je dan nog geen uitgave hebt genoteerd, herinnert HavenDue je eraan. Helemaal optioneel — laat hem uit als je dat niet wilt.", moneyGuideDone:"Begrepen, ik probeer het",
   moneyCat_salary:"Salaris", moneyCat_food:"Eten", moneyCat_home:"Huis",
   moneyCat_transport:"Vervoer", moneyCat_bills:"Rekeningen",
   moneyCat_health:"Gezondheid", moneyCat_shopping:"Winkelen",
@@ -3425,7 +3651,7 @@ es:{
   moneyEntriesCount:{one:"{n} movimiento",other:"{n} movimientos"}, moneyShowMore:"Mostrar más",
   moneyNoPeriodEntries:"Aún no hay movimientos en este periodo.",
   moneyAddAnother:"Añadir otro gasto",
-  moneyGuideBtn:"Guía de uso", moneyGuideBtnSub:"Paso a paso, con un ejemplo", moneyGuideTitle:"Ingresos y gastos — guía", moneyGuideSub:"Sigue los pasos con este ejemplo: este mes ganaste 12.000.000.", mg1T:"Elige el periodo", mg1:"Arriba elige Hoy, Esta semana o Este mes. Toda la página — lista, totales e informe — sigue ese periodo. La vista anual es Premium.", mg2T:"Registra tu ingreso", mg2:"Toca + Ingresos, escribe el importe (los separadores aparecen solos), elige una categoría como Salario, pon la fecha — jalalí o gregoriana — y guarda.", mg3T:"Registra gastos uno a uno", mg3:"Toca − Gastos y añade cada gasto igual: importe, categoría, fecha y una nota corta. Todos los que quieras, cuando quieras.", mg4T:"Los totales se calculan solos", mg4:"Tú solo introduces partidas; HavenDue calcula bajo la lista: ingresos totales, gastos totales y el saldo que queda.", mg5T:"Mira a dónde fue el dinero", mg5:"Bajo los totales, el informe por categorías muestra primero tus mayores gastos, con importes y porcentajes.", mg6T:"Corrige errores fácil", mg6:"Cada partida tiene una ✕ para borrarla y un lápiz para editarla; los totales se actualizan al instante.", mg7T:"Premium: vista anual y límite de gasto", mg7:"Con Premium también tienes la vista anual y un límite mensual de gasto para ahorrar el resto.", moneyGuideDone:"Entendido, lo pruebo",
+  moneyGuideBtn:"Guía de uso", moneyGuideBtnSub:"Paso a paso, con un ejemplo", moneyGuideTitle:"Ingresos y gastos — guía", moneyGuideSub:"Sigue los pasos con este ejemplo: este mes ganaste 12.000.000.", mg1T:"Elige el periodo", mg1:"Arriba elige Hoy, Esta semana o Este mes. Toda la página — lista, totales e informe — sigue ese periodo. La vista anual es Premium.", mg2T:"Registra tu ingreso", mg2:"Toca + Ingresos, escribe el importe (los separadores aparecen solos), elige una categoría como Salario, pon la fecha — jalalí o gregoriana — y guarda.", mg3T:"Registra gastos uno a uno", mg3:"Toca − Gastos y añade cada gasto igual: importe, categoría, fecha y una nota corta. Todos los que quieras, cuando quieras.", mg4T:"Los totales se calculan solos", mg4:"Tú solo introduces partidas; HavenDue calcula bajo la lista: ingresos totales, gastos totales y el saldo que queda.", mg5T:"Mira a dónde fue el dinero", mg5:"Bajo los totales, el informe por categorías muestra primero tus mayores gastos, con importes y porcentajes.", mg6T:"Corrige errores fácil", mg6:"Cada partida tiene una ✕ para borrarla y un lápiz para editarla; los totales se actualizan al instante.", mg7T:"Premium: vista anual y límite de gasto", mg7:"Con Premium también tienes la vista anual y un límite mensual de gasto para ahorrar el resto.", mg8T:"Recordatorio diario opcional", mg8:"¿Quieres un aviso diario? En el menú, activa el Recordatorio diario de gastos y ajusta su hora; si para entonces no registraste ningún gasto, HavenDue te lo recuerda. Es totalmente opcional: déjalo desactivado si no lo quieres.", moneyGuideDone:"Entendido, lo pruebo",
   moneyCat_salary:"Salario", moneyCat_food:"Comida", moneyCat_home:"Hogar",
   moneyCat_transport:"Transporte", moneyCat_bills:"Facturas",
   moneyCat_health:"Salud", moneyCat_shopping:"Compras",
@@ -3487,7 +3713,7 @@ ar:{
   moneyEntriesCount:{one:"سجل واحد",two:"سجلان",few:"{n} سجلات",many:"{n} سجلًا",other:"{n} سجل"}, moneyShowMore:"عرض المزيد",
   moneyNoPeriodEntries:"لا توجد سجلات في هذه الفترة بعد.",
   moneyAddAnother:"إضافة عنصر آخر",
-  moneyGuideBtn:"دليل الاستخدام", moneyGuideBtnSub:"خطوة بخطوة، مع مثال", moneyGuideTitle:"الدخل والمصروفات — الدليل", moneyGuideSub:"اتبع الخطوات مع هذا المثال: كسبت هذا الشهر 12,000,000.", mg1T:"اختر الفترة", mg1:"في الأعلى اختر اليوم أو هذا الأسبوع أو هذا الشهر. الصفحة كلها — القائمة والمجاميع والتقرير — تتبع الفترة المختارة. العرض السنوي في Premium.", mg2T:"سجّل دخلك", mg2:"اضغط + الدخل، اكتب المبلغ (تظهر الفواصل تلقائيًا)، اختر فئة مثل الراتب، حدّد التاريخ — جلالي أو ميلادي — واحفظ.", mg3T:"سجّل المصروفات واحدًا واحدًا", mg3:"اضغط − المصروفات وأضف كل مصروف بالطريقة نفسها: المبلغ والفئة والتاريخ وملاحظة قصيرة. بقدر ما تريد، متى تريد.", mg4T:"المجاميع تُحسب تلقائيًا", mg4:"أنت تُدخل العناصر فقط؛ وHavenDue يحسب أسفل القائمة: مجموع الدخل ومجموع المصروفات والرصيد المتبقي.", mg5T:"انظر أين ذهب المال", mg5:"أسفل المجاميع يعرض تقرير الفئات أكبر مصروفاتك أولًا، مع المبالغ والنسب.", mg6T:"صحّح الأخطاء بسهولة", mg6:"لكل عنصر ✕ لحذفه وقلم لتعديله؛ وتتحدث المجاميع فورًا.", mg7T:"Premium: العرض السنوي وحدّ الإنفاق", mg7:"مع Premium تحصل أيضًا على العرض السنوي وحدّ إنفاق شهري لتوفّر الباقي.", moneyGuideDone:"فهمت، سأجرّب",
+  moneyGuideBtn:"دليل الاستخدام", moneyGuideBtnSub:"خطوة بخطوة، مع مثال", moneyGuideTitle:"الدخل والمصروفات — الدليل", moneyGuideSub:"اتبع الخطوات مع هذا المثال: كسبت هذا الشهر 12,000,000.", mg1T:"اختر الفترة", mg1:"في الأعلى اختر اليوم أو هذا الأسبوع أو هذا الشهر. الصفحة كلها — القائمة والمجاميع والتقرير — تتبع الفترة المختارة. العرض السنوي في Premium.", mg2T:"سجّل دخلك", mg2:"اضغط + الدخل، اكتب المبلغ (تظهر الفواصل تلقائيًا)، اختر فئة مثل الراتب، حدّد التاريخ — جلالي أو ميلادي — واحفظ.", mg3T:"سجّل المصروفات واحدًا واحدًا", mg3:"اضغط − المصروفات وأضف كل مصروف بالطريقة نفسها: المبلغ والفئة والتاريخ وملاحظة قصيرة. بقدر ما تريد، متى تريد.", mg4T:"المجاميع تُحسب تلقائيًا", mg4:"أنت تُدخل العناصر فقط؛ وHavenDue يحسب أسفل القائمة: مجموع الدخل ومجموع المصروفات والرصيد المتبقي.", mg5T:"انظر أين ذهب المال", mg5:"أسفل المجاميع يعرض تقرير الفئات أكبر مصروفاتك أولًا، مع المبالغ والنسب.", mg6T:"صحّح الأخطاء بسهولة", mg6:"لكل عنصر ✕ لحذفه وقلم لتعديله؛ وتتحدث المجاميع فورًا.", mg7T:"Premium: العرض السنوي وحدّ الإنفاق", mg7:"مع Premium تحصل أيضًا على العرض السنوي وحدّ إنفاق شهري لتوفّر الباقي.", mg8T:"تذكير يومي اختياري", mg8:"هل تريد تنبيهًا يوميًا؟ في القائمة، فعّل التذكير اليومي بالمصروفات واضبط وقته؛ إذا لم تسجّل أي مصروف حتى ذلك الوقت، سيذكّرك HavenDue. إنه اختياري تمامًا — اتركه مغلقًا إن لم ترده.", moneyGuideDone:"فهمت، سأجرّب",
   moneyCat_salary:"الراتب", moneyCat_food:"الطعام", moneyCat_home:"المنزل",
   moneyCat_transport:"المواصلات", moneyCat_bills:"الفواتير",
   moneyCat_health:"الصحة", moneyCat_shopping:"التسوق",
@@ -3550,7 +3776,7 @@ tr:{
   moneyEntriesCount:"{n} kayıt", moneyShowMore:"Daha fazla göster",
   moneyNoPeriodEntries:"Bu dönemde henüz kayıt yok.",
   moneyAddAnother:"Yeni öğe ekle",
-  moneyGuideBtn:"Kullanım kılavuzu", moneyGuideBtnSub:"Adım adım, örnekle", moneyGuideTitle:"Gelir ve gider — kılavuz", moneyGuideSub:"Bu örnekle ilerleyin: bu ay 12.000.000 kazandınız.", mg1T:"Dönemi seçin", mg1:"Üstten Bugün, Bu hafta veya Bu ay seçin. Sayfanın tamamı — liste, toplamlar ve rapor — seçilen dönemi izler. Yıllık görünüm Premium’dadır.", mg2T:"Gelirinizi kaydedin", mg2:"+ Gelir’e dokunun, tutarı yazın (ayırıcılar kendiliğinden gelir), Maaş gibi bir kategori seçin, tarihi Celali veya Miladi koyun ve kaydedin.", mg3T:"Giderleri tek tek kaydedin", mg3:"− Gider’e dokunun ve her harcamayı aynı şekilde ekleyin: tutar, kategori, tarih ve kısa not. İstediğiniz kadar, istediğiniz zaman.", mg4T:"Toplamlar kendiliğinden hesaplanır", mg4:"Siz yalnızca kalemleri girersiniz; HavenDue listenin altında hesaplar: toplam gelir, toplam gider ve kalan bakiye.", mg5T:"Paranın nereye gittiğini görün", mg5:"Toplamların altında kategori raporu en büyük harcamalarınızı tutar ve yüzdelerle önce gösterir.", mg6T:"Hataları kolayca düzeltin", mg6:"Her kalemde silmek için ✕, düzenlemek için kalem vardır; toplamlar anında güncellenir.", mg7T:"Premium: yıllık görünüm ve harcama sınırı", mg7:"Premium ile yıllık görünüm ve aylık harcama sınırı da alırsınız; kalanını biriktirebilirsiniz.", moneyGuideDone:"Anladım, deniyorum",
+  moneyGuideBtn:"Kullanım kılavuzu", moneyGuideBtnSub:"Adım adım, örnekle", moneyGuideTitle:"Gelir ve gider — kılavuz", moneyGuideSub:"Bu örnekle ilerleyin: bu ay 12.000.000 kazandınız.", mg1T:"Dönemi seçin", mg1:"Üstten Bugün, Bu hafta veya Bu ay seçin. Sayfanın tamamı — liste, toplamlar ve rapor — seçilen dönemi izler. Yıllık görünüm Premium’dadır.", mg2T:"Gelirinizi kaydedin", mg2:"+ Gelir’e dokunun, tutarı yazın (ayırıcılar kendiliğinden gelir), Maaş gibi bir kategori seçin, tarihi Celali veya Miladi koyun ve kaydedin.", mg3T:"Giderleri tek tek kaydedin", mg3:"− Gider’e dokunun ve her harcamayı aynı şekilde ekleyin: tutar, kategori, tarih ve kısa not. İstediğiniz kadar, istediğiniz zaman.", mg4T:"Toplamlar kendiliğinden hesaplanır", mg4:"Siz yalnızca kalemleri girersiniz; HavenDue listenin altında hesaplar: toplam gelir, toplam gider ve kalan bakiye.", mg5T:"Paranın nereye gittiğini görün", mg5:"Toplamların altında kategori raporu en büyük harcamalarınızı tutar ve yüzdelerle önce gösterir.", mg6T:"Hataları kolayca düzeltin", mg6:"Her kalemde silmek için ✕, düzenlemek için kalem vardır; toplamlar anında güncellenir.", mg7T:"Premium: yıllık görünüm ve harcama sınırı", mg7:"Premium ile yıllık görünüm ve aylık harcama sınırı da alırsınız; kalanını biriktirebilirsiniz.", mg8T:"İsteğe bağlı günlük hatırlatma", mg8:"Günlük bir hatırlatma ister misiniz? Menüde Günlük gider hatırlatıcısını açıp saatini ayarlayın; o saate kadar gider kaydetmediyseniz HavenDue hatırlatır. Tamamen isteğe bağlıdır — istemiyorsanız kapalı kalsın.", moneyGuideDone:"Anladım, deniyorum",
   moneyCat_salary:"Maaş", moneyCat_food:"Yemek", moneyCat_home:"Ev",
   moneyCat_transport:"Ulaşım", moneyCat_bills:"Faturalar",
   moneyCat_health:"Sağlık", moneyCat_shopping:"Alışveriş",
@@ -8765,14 +8991,14 @@ function renderHome(){
   if (premium){
     $("usageCard").innerHTML =
       '<div class="row"><div>'+esc(t("usagePremium"))+'</div><span>'+esc(t("usageUnlimited", {n:used}))+'</span></div>' +
-      '<p style="margin:10px 0 0;color:var(--muted);font-weight:700">'+esc(t("premiumThanks"))+'</p>';
+      '<p style="margin:10px 0 0;color:var(--muted);font-weight:700">'+esc(t("premiumThanks"))+'</p>' + piPayBtnHTML();
   } else {
     var pct = Math.min(100, Math.round(used / FREE_LIMIT * 100));
     $("usageCard").innerHTML =
       '<div class="row"><div>'+esc(t("usageFree"))+'</div><span>'+esc(t("usageUsed", {used:used, limit:FREE_LIMIT}))+'</span></div>' +
       '<div class="bar'+(used >= FREE_LIMIT ? " full" : "")+'"><i style="width:'+pct+'%"></i></div>' +
       (used > FREE_LIMIT ? '<p class="over">'+esc(t("overLimit"))+'</p>' : '') +
-      '<button class="btn btn-teal" type="button" data-premium>'+ICONS.crown+esc(t("seePremium"))+'</button>';
+      '<button class="btn btn-teal" type="button" data-premium>'+ICONS.crown+esc(t("seePremium"))+'</button>' + piPayBtnHTML();
   }
 }
 
@@ -8814,7 +9040,15 @@ function renderTemplates(){
       .map(templateCard).join("");
 }
 
-function premiumPitchHTML(reasonKey, headingId){
+function piPayBtnHTML(){
+  /* Honest placeholder until the Pi backend is connected:
+     tapping explains payment is coming soon; nothing is
+     charged and no fake payment flow opens. */
+  return '<button class="btn btn-teal btn-block" type="button" data-pi-pay '+
+    'style="margin-top:12px">'+ICONS.wallet+esc(t("piPayBtn"))+
+    ' <span style="opacity:.75;font-weight:600">· '+esc(t("piPaySoon").split("— ")[1]||"")+'</span></button>';
+}
+function premiumPitchHTML(reasonKey, headingId, showPiPay){
   return '<div class="premium-card">' +
     '<h3'+(headingId ? ' id="'+headingId+'"' : '')+'>'+esc(t(reasonKey || "pitchTitle"))+'</h3>' +
     '<p>'+esc(t("pitchText"))+'</p>' +
@@ -8827,7 +9061,8 @@ function premiumPitchHTML(reasonKey, headingId){
       '<li>'+ICONS.invoice+esc(t("pitchInvoice"))+'</li>' +
       '<li>'+ICONS.camera+esc(t("pitchPhotos"))+'</li>' +
     '</ul>' +
-    '<button class="btn btn-primary btn-block" type="button" data-preview-premium>'+ICONS.sparkle+esc(t("previewPremium"))+'</button>' +
+    (showPiPay ? piPayBtnHTML() : "") +
+    '<button class="btn btn-primary btn-block" type="button" data-preview-premium style="margin-top:10px">'+ICONS.sparkle+esc(t("previewPremium"))+'</button>' +
     '<p class="fine" style="margin-top:12px">'+esc(t("pitchFine"))+'</p>' +
   '</div>';
 }
@@ -8937,6 +9172,7 @@ function renderHeaderDate(){
   if (el) el.textContent = fmtDateCal(todayISO(), "gregory");
 }
 function renderProSettings(){
+  applyFontSize();
   checkPinLock();
   var fr = $("fontRow");
   if (fr){
@@ -9063,15 +9299,9 @@ function proAdvancedHTML(fields, byCat){
     '<label><span>' + esc(t("catCapAmt")) + '</span><input type="text" id="capAmt" inputmode="decimal" /></label></div>' +
     '<button class="btn btn-teal" type="button" data-pro="cap-save" style="margin-top:12px">' +
       esc(t("catCapSave")) + '</button></div>';
-  /* wallets */
-  var walPi = 0;
-  moneyData.entries.forEach(function(e){
-    walPi += e.type === "income" ? e.amount : -e.amount;
-  });
-  html += '<div class="money-card" id="walletCard"><h3>' + esc(t("walletTitle")) + '</h3>' +
-    '<div class="pro-row"><span class="grow">' + esc(t("walletPi")) +
-    '</span><b dir="auto">' + esc(fmtMoney(Math.round(walPi * 1000) / 1000)) +
-    '</b></div></div>';
+  /* No Pi wallet/payment row in the money section: Pi payment
+     belongs only in the Premium purchase area (premium sheet
+     + menu plan). Entry wallet data is kept untouched. */
   /* debts / loans / splits */
   var owe = 0, owed = 0;
   var debtRows = (moneyData.debts || []).map(function(d){
@@ -9556,7 +9786,10 @@ function moneyGuideHTML(){
       chip("✕", "out") + chip("✎") + arrow + chip(t("moneyAddAnother"), "on")},
     {t:"mg7T", b:"mg7", mock:
       chip(t("moneyYear") + " · " + t("premium"), "on") + arrow +
-      chip(t("moneyBudget"))}
+      chip(t("moneyBudget"))},
+    {t:"mg8T", b:"mg8", mock:
+      chip(t("menu")) + arrow + chip(t("dailyRem")) + arrow +
+      chip(t("dailyRemTime") + " 20:00", "on")}
   ];
   return '<div class="mguide-steps">' + steps.map(function(st, i){
     return '<div class="mguide-step"><h3><span class="n">' +
@@ -11618,9 +11851,7 @@ function renderMenu(){
   $("guideCloseBtn").setAttribute("aria-label", t("menuClose"));
   $("guideBackBtn").innerHTML = ICONS.chevL;
   $("guideBackBtn").setAttribute("aria-label", t("menuBack"));
-  $("menuMain").hidden = menuView !== "main";
-  $("menuGuide").hidden = menuView !== "guide";
-  $("menuOverlay").setAttribute("aria-labelledby", menuView === "guide" ? "guideTitle" : "menuTitle");
+  document.querySelectorAll(".acc-chev").forEach(function(c){ c.innerHTML = ICONS.chevR; });
   var vars = {limit:FREE_LIMIT,
     freeTpl:TEMPLATES.filter(function(x){ return !x.premium; }).length,
     totalTpl:TEMPLATES.length};
@@ -11666,18 +11897,16 @@ function closeMenu(){
 }
 function showMenuView(view){
   menuView = view;
-  var sheet = $("menuOverlay").querySelector(".sheet");
-  withSheetHeight(sheet, function(){
+  if (view === "guide"){
     renderMenu();
-    animateIn($(view === "guide" ? "menuGuide" : "menuMain"),
-      view === "guide" ? "menu-enter-fwd" : "menu-enter-back", 620);
-    if (sheet) sheet.scrollTop = 0;
-  });
-  setTimeout(function(){
-    /* Entering the guide focuses Back; returning focuses the Help
-       row that opened it, like a standard submenu. */
-    $(view === "guide" ? "guideBackBtn" : "helpRowBtn").focus({preventScroll:true});
-  }, 160);
+    openSheet("guideOverlay");
+    var gs = $("guideOverlay").querySelector(".sheet");
+    if (gs) gs.scrollTop = 0;
+    setTimeout(function(){ $("guideBackBtn").focus({preventScroll:true}); }, 160);
+  } else {
+    closeSheet("guideOverlay");
+    setTimeout(function(){ $("helpRowBtn").focus({preventScroll:true}); }, 160);
+  }
 }
 /* ---------- welcome tour (coach marks) ----------
    Professional onboarding principles: one feature at a time with
@@ -13705,7 +13934,7 @@ $("categoryCloseBtn").addEventListener("click", function(){ closeSheet("category
 function fillPremiumSheet(){
   $("premiumSheetBody").innerHTML =
     '<div class="center" style="margin-bottom:18px"><img class="logo" src="'+$("brandLogo").src+'" alt="" /></div>' +
-    premiumPitchHTML(premiumReasonKey, "premiumSheetTitle") +
+    premiumPitchHTML(premiumReasonKey, "premiumSheetTitle", true) +
     '<button class="btn btn-ghost btn-block" type="button" data-close-premium data-autofocus style="margin-top:14px">'+esc(t("notNow"))+'</button>';
 }
 function openPremium(reasonKey, pending){
@@ -13918,11 +14147,19 @@ document.addEventListener("click", function(e){
   }
   if ((el = e.target.closest("[data-tour-replay]"))){
     var replayId = el.dataset.tourReplay || "welcome";
-    closeMenu();
+    closeSheet("guideOverlay"); closeMenu();
     setTimeout(function(){ startTour(replayId); }, 430);
     return;
   }
   if (e.target.closest("[data-menu-back]")){ showMenuView("main"); return; }
+  if (e.target.closest("[data-guide-close]")){ closeSheet("guideOverlay"); closeMenu(); return; }
+  if ((el = e.target.closest("[data-menu-acc]"))){
+    var sub = $(el.getAttribute("aria-controls"));
+    var open = el.getAttribute("aria-expanded") === "true";
+    el.setAttribute("aria-expanded", open ? "false" : "true");
+    if (sub) sub.hidden = open;
+    return;
+  }
   if ((el = e.target.closest("[data-appearance]"))){
     setAppearance(el.dataset.appearance);
     var appearanceChip = document.querySelector(
@@ -14451,6 +14688,7 @@ document.addEventListener("click", function(e){
     return;
   }
   if (e.target.closest("[data-premium]")){ closeMenu(); openPremium("pitchTitle"); return; }
+  if (e.target.closest("[data-pi-pay]")){ toast(t("pitchFine")); return; }
   if (e.target.closest("[data-preview-premium]")){ setPremium(true); return; }
   if (e.target.closest("[data-end-preview]")){ setPremium(false); return; }
   if (e.target.closest("[data-close-premium]")){ pendingPremiumAction = null; closeSheet("premiumOverlay"); return; }
@@ -14588,6 +14826,20 @@ function wreathSVG(){
         '<circle cx="' + (pt[0] - .5) + '" cy="' + (pt[1] - .5) +
         '" r=".5" fill="#f2a49e"/>';
     });
+  /* Snow settled ON the wreath: a cap resting along the top
+     arc, drawn last over the leaves so it sits on them. */
+  out += '<g class="wreath-snow">';
+  [[-64,2.6,1.5],[-46,3.4,1.9],[-28,4.0,2.2],[-10,4.3,2.4],[8,4.3,2.4],
+   [26,4.0,2.2],[44,3.4,1.9],[62,2.6,1.5]].forEach(function(d){
+    var rad = d[0] * Math.PI / 180;
+    var x = 20 + 15.2 * Math.sin(rad), y = 20 - 15.2 * Math.cos(rad) - 1.1;
+    out += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) +
+      '" rx="' + d[1] + '" ry="' + d[2] + '" fill="#ffffff" ' +
+      'transform="rotate(' + d[0] + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>';
+  });
+  out += '<ellipse cx="20" cy="2.2" rx="5.2" ry="1.7" fill="#ffffff"/>' +
+    '<circle cx="14.5" cy="3.4" r=".55" fill="#eaf4fb"/>' +
+    '<circle cx="25.5" cy="3.2" r=".55" fill="#eaf4fb"/></g>';
   out += '<path d="M20 35.2 15.8 32.6v4.6zM20 35.2l4.2-2.6v4.6z" fill="#c0392b"/>' +
     '<circle cx="20" cy="34.9" r="1.3" fill="#96281b"/></svg>';
   return out;
