@@ -862,11 +862,55 @@
   .qc-head h2{font-size:22px;overflow-wrap:anywhere}
   .qc-head p{margin:3px 0 0;color:var(--muted);font-weight:700;font-size:15px;overflow-wrap:anywhere}
   .qc-form{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
-  .qc-form input{flex:1 1 190px;min-width:0;border:2px solid var(--line);
+  .qc-input-wrap{flex:1 1 190px;min-width:0;position:relative;display:flex}
+  .qc-form input{width:100%;min-width:0;border:2px solid var(--line);
     background:var(--stat-bg);border-radius:15px;padding:13px 15px;
     font-size:17px;font-weight:700;color:var(--ink);min-height:54px}
   .qc-form input:focus{outline:none;border-color:var(--orange);
     box-shadow:0 0 0 4px rgba(232,124,42,.22)}
+  /* Voice mode: the example placeholder, the example chips and
+     any red example/error text below the box all disappear —
+     she is speaking, not typing. Inside the empty box a live
+     waveform + "Listening…" shows the capture is happening. */
+  .quick-capture.voice-mode .qc-examples,
+  .quick-capture.voice-mode .qc-error,
+  .quick-capture.voice-mode .qc-ai-row{display:none !important}
+  .qc-live{position:absolute;inset:2px;display:none;align-items:center;
+    gap:11px;padding:0 15px;border-radius:13px;background:var(--stat-bg);
+    pointer-events:none;overflow:hidden}
+  .qc-form.voice-active .qc-live{display:flex}
+  .qc-form.voice-active input{border-color:var(--red);
+    box-shadow:0 0 0 4px rgba(194,58,54,.18)}
+  .qc-form.voice-active.transcribing input{border-color:var(--orange);
+    box-shadow:0 0 0 4px rgba(232,124,42,.22)}
+  .qc-wave{display:flex;gap:3.5px;align-items:center;height:24px;flex:none}
+  .qc-wave i{display:block;width:4px;height:20px;border-radius:99px;
+    background:var(--red);transform-origin:center;
+    animation:qcWave 1s ease-in-out infinite}
+  .qc-wave i:nth-child(2){animation-delay:.12s}
+  .qc-wave i:nth-child(3){animation-delay:.24s}
+  .qc-wave i:nth-child(4){animation-delay:.36s}
+  .qc-wave i:nth-child(5){animation-delay:.48s}
+  @keyframes qcWave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+  .qc-form.transcribing .qc-wave i{background:var(--orange)}
+  .qc-live-text{font-weight:900;color:var(--red);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .qc-form.transcribing .qc-live-text{color:var(--accent-text)}
+  /* Browser voice types live into the box: shrink the overlay
+     to just the waveform so her words stay visible. */
+  .qc-live.has-text{inset-inline-start:auto;background:transparent}
+  .qc-live.has-text .qc-live-text{display:none}
+  .qc-form input.qc-invalid{border-color:var(--red);
+    box-shadow:0 0 0 4px rgba(194,58,54,.20);
+    animation:qcShake 420ms var(--ease-soft)}
+  @keyframes qcShake{0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-5px)}55%{transform:translateX(5px)}
+    80%{transform:translateX(-3px)}}
+  .qc-spinner{width:18px;height:18px;flex:none;border-radius:50%;
+    border:3px solid rgba(255,255,255,.45);border-top-color:#fff;
+    animation:qcSpin .8s linear infinite}
+  @keyframes qcSpin{to{transform:rotate(360deg)}}
+  .qc-form .btn.busy{opacity:1;cursor:default}
   .qc-form .btn{flex:0 1 auto;padding-inline:18px}
   .qc-mic{flex:none;width:54px;height:54px;min-height:54px;border-radius:15px;
     border:2px solid var(--line);background:var(--teal-soft);color:var(--teal-text);
@@ -892,7 +936,7 @@
     border-radius:999px;padding:8px 14px;font-weight:900;font-size:14px;min-height:44px}
   .qc-ai-toggle[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal-text)}
   .qc-form .btn:disabled,.qc-mic:disabled{opacity:.5;cursor:default}
-  @media(max-width:480px){.qc-form input{flex-basis:150px}
+  @media(max-width:480px){.qc-input-wrap{flex-basis:150px}
     .qc-form #qcCheckBtn{flex:1 1 100%}}
   .qc-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .qc-examples .chip{font-size:14.5px;padding:8px 13px;min-height:42px}
@@ -953,16 +997,20 @@
         </div>
       </div>
       <form class="qc-form" id="qcForm" novalidate>
-        <input type="text" id="qcInput" maxlength="160" autocomplete="off"
-          data-i18n-ph="qcPh" placeholder="e.g. Tomorrow 9am call Thomas" />
+        <span class="qc-input-wrap">
+          <input type="text" id="qcInput" maxlength="160" autocomplete="off"
+            data-i18n-ph="qcPh" placeholder="e.g. Tomorrow 9am call Thomas" />
+          <span class="qc-live" id="qcLive" aria-hidden="true"><span class="qc-wave"><i></i><i></i><i></i><i></i><i></i></span><span class="qc-live-text" id="qcLiveText"></span></span>
+        </span>
         <button class="qc-mic" type="button" id="qcMicBtn" aria-pressed="false"></button>
         <button class="btn btn-primary" type="submit" id="qcCheckBtn" data-i18n="qcCheck">Check</button>
       </form>
+      <div class="error qc-error" id="qcError" role="alert"></div>
+      <p class="qc-voice-status" id="qcVoiceStatus" role="status" aria-live="polite" hidden></p>
       <div class="qc-ai-row">
         <p class="qc-ai-status" id="qcAiStatus" role="status" aria-live="polite" hidden></p>
         <button class="qc-ai-toggle" type="button" id="qcAiToggle" aria-pressed="false"></button>
       </div>
-      <p class="qc-voice-status" id="qcVoiceStatus" role="status" aria-live="polite" hidden></p>
       <div class="qc-voice-consent" id="qcAiConsent" hidden>
         <p id="qcAiConsentText"></p>
         <div class="qc-btns">
@@ -978,7 +1026,6 @@
         </div>
       </div>
       <div class="qc-examples" id="qcExamples"></div>
-      <div class="error qc-error" id="qcError" role="alert"></div>
       <div class="qc-preview" id="qcPreview" hidden>
         <h3 data-i18n="qcPreview">Check this reminder</h3>
         <p class="qc-meta" id="qcMeta"></p>
@@ -1869,6 +1916,8 @@ en:{
   qcErrEmpty:"Type a sentence first — for example “Tomorrow 9am call Thomas”.",
   qcErrNoTitle:"We found a date but no title. Add what to remember, then check again.",
   qcVoice:"Say it with your voice", qcVoiceStop:"Stop listening",
+  qcListeningShort:"Listening…", qcTranscribingShort:"Writing it down…",
+  qcMicStarting:"Waiting for the microphone…", qcChecking:"Checking…",
   qcListening:"Listening… say your reminder, then tap stop or just pause.",
   qcVoiceUnsupported:"Voice input isn't available in this browser. You can still type your sentence above.",
   qcVoiceDenied:"Microphone permission was denied. Allow it in your browser settings, or type your sentence instead.",
@@ -1889,6 +1938,8 @@ fa:{
   qcErrEmpty:"اول یک جمله بنویسید؛ مثلاً «فردا ساعت ۹ به توماس زنگ بزنم».",
   qcErrNoTitle:"تاریخ را پیدا کردیم، اما عنوانی نبود. بنویسید چه چیزی را باید به یاد داشته باشید و دوباره بررسی کنید.",
   qcVoice:"با صدایتان بگویید", qcVoiceStop:"توقف گوش‌دادن",
+  qcListeningShort:"دارم گوش می‌دهم…", qcTranscribingShort:"دارم می‌نویسمش…",
+  qcMicStarting:"منتظر اجازه‌ی میکروفونم…", qcChecking:"در حال بررسی…",
   qcListening:"دارم گوش می‌دهم… یادآورتان را بگویید، بعد توقف را بزنید یا کمی مکث کنید.",
   qcVoiceUnsupported:"ورودی صوتی در این مرورگر در دسترس نیست. همچنان می‌توانید جمله‌تان را بالا بنویسید.",
   qcVoiceDenied:"اجازه‌ی میکروفون داده نشد. آن را در تنظیمات مرورگرتان فعال کنید، یا جمله‌تان را بنویسید.",
@@ -1909,6 +1960,8 @@ nl:{
   qcErrEmpty:"Typ eerst een zin — bijvoorbeeld “Morgen om 9 uur Thomas bellen”.",
   qcErrNoTitle:"We vonden een datum, maar geen titel. Schrijf erbij wat je wilt onthouden en controleer opnieuw.",
   qcVoice:"Zeg het met je stem", qcVoiceStop:"Stop met luisteren",
+  qcListeningShort:"Luisteren…", qcTranscribingShort:"Ik schrijf het op…",
+  qcMicStarting:"Wachten op de microfoon…", qcChecking:"Controleren…",
   qcListening:"Aan het luisteren… zeg je herinnering en tik dan op stoppen of pauzeer even.",
   qcVoiceUnsupported:"Spraakinvoer is niet beschikbaar in deze browser. Je kunt je zin hierboven nog steeds typen.",
   qcVoiceDenied:"Toegang tot de microfoon is geweigerd. Sta die toe in je browserinstellingen, of typ je zin.",
@@ -1929,6 +1982,8 @@ es:{
   qcErrEmpty:"Escribe primero una frase, por ejemplo «Mañana a las 9 llamar a Thomas».",
   qcErrNoTitle:"Encontramos una fecha, pero ningún título. Añade qué quieres recordar y vuelve a revisar.",
   qcVoice:"Dilo con tu voz", qcVoiceStop:"Dejar de escuchar",
+  qcListeningShort:"Escuchando…", qcTranscribingShort:"Lo estoy escribiendo…",
+  qcMicStarting:"Esperando el micrófono…", qcChecking:"Revisando…",
   qcListening:"Escuchando… di tu recordatorio y luego toca detener o haz una pausa.",
   qcVoiceUnsupported:"La entrada de voz no está disponible en este navegador. Aun así puedes escribir tu frase arriba.",
   qcVoiceDenied:"Se denegó el permiso del micrófono. Actívalo en los ajustes de tu navegador o escribe tu frase.",
@@ -1949,6 +2004,8 @@ ar:{
   qcErrEmpty:"اكتب جملة أولًا — مثل «غدًا الساعة ٩ أتصل بتوماس».",
   qcErrNoTitle:"وجدنا تاريخًا لكن دون عنوان. أضف ما تريد تذكّره ثم تحقق مرة أخرى.",
   qcVoice:"قله بصوتك", qcVoiceStop:"إيقاف الاستماع",
+  qcListeningShort:"أستمع…", qcTranscribingShort:"أكتبه الآن…",
+  qcMicStarting:"بانتظار الميكروفون…", qcChecking:"جارٍ التحقق…",
   qcListening:"أستمع… قل تذكيرك، ثم اضغط إيقاف أو توقف قليلًا.",
   qcVoiceUnsupported:"الإدخال الصوتي غير متاح في هذا المتصفح. ما زال بإمكانك كتابة جملتك أعلاه.",
   qcVoiceDenied:"رُفض إذن الميكروفون. اسمح به في إعدادات متصفحك، أو اكتب جملتك بدلًا من ذلك.",
@@ -1969,6 +2026,8 @@ tr:{
   qcErrEmpty:"Önce bir cümle yazın — örneğin “Yarın saat 9'da Thomas'ı ara”.",
   qcErrNoTitle:"Bir tarih bulduk ama başlık yoktu. Neyi hatırlamak istediğinizi ekleyip tekrar kontrol edin.",
   qcVoice:"Sesinizle söyleyin", qcVoiceStop:"Dinlemeyi durdur",
+  qcListeningShort:"Dinleniyor…", qcTranscribingShort:"Yazıya döküyorum…",
+  qcMicStarting:"Mikrofon bekleniyor…", qcChecking:"Kontrol ediliyor…",
   qcListening:"Dinleniyor… hatırlatmanızı söyleyin, sonra durdur düğmesine dokunun ya da biraz bekleyin.",
   qcVoiceUnsupported:"Bu tarayıcıda sesli giriş kullanılamıyor. Cümlenizi yukarıya yine de yazabilirsiniz.",
   qcVoiceDenied:"Mikrofon izni reddedildi. Tarayıcı ayarlarınızdan izin verin ya da cümlenizi yazın.",
@@ -5811,27 +5870,89 @@ function renderQcAiStatus(){
   el.textContent = st ? t(st.key, st.vars) : "";
   el.className = "qc-ai-status" + (st && st.tone ? " " + st.tone : "");
 }
+/* Voice mode, from the moment the mic is tapped: the example
+   placeholder inside the box, the example chips and any red
+   example/error text below it all disappear, and the empty box
+   itself shows a live waveform with "Listening…" so it is
+   obvious her voice is being captured. Modes: "consent" (a
+   consent panel is showing; box empty, no overlay), "starting"
+   (waiting for the browser's microphone permission),
+   "listening", "transcribing", null (typing again). */
+var qcLiveMode = null;
+var qcTypeTimer = null;
+function setQcLive(mode){
+  qcLiveMode = mode;
+  var form = $("qcForm"), box = $("quickCapture"), input = $("qcInput");
+  if (!form || !box || !input) return;
+  var overlay = mode === "starting" || mode === "listening" ||
+    mode === "transcribing";
+  form.classList.toggle("voice-active", overlay);
+  form.classList.toggle("transcribing", mode === "transcribing");
+  box.classList.toggle("voice-mode", !!mode);
+  input.placeholder = mode ? "" : t("qcPh");
+  input.readOnly = overlay || qcAiBusy;
+  if (mode){
+    showQcError("qcError", null);
+    input.classList.remove("qc-invalid");
+  }
+  var key = mode === "starting" ? "qcMicStarting"
+    : mode === "transcribing" ? "qcTranscribingShort"
+    : "qcListeningShort";
+  $("qcLiveText").textContent = overlay ? t(key) : "";
+  if (!overlay) $("qcLive").classList.remove("has-text");
+}
+/* The Check button must never look dead: while AI (or voice
+   transcription) is working it shows a spinner and
+   "Checking…", then a preview or an honest error appears. */
+function updateQcCheckBtn(){
+  var btn = $("qcCheckBtn");
+  if (!btn) return;
+  btn.disabled = qcAiBusy;
+  btn.classList.toggle("busy", qcAiBusy);
+  btn.setAttribute("aria-busy", qcAiBusy ? "true" : "false");
+  if (qcAiBusy)
+    btn.innerHTML = '<span class="qc-spinner" aria-hidden="true"></span>' +
+      '<span>' + esc(t("qcChecking")) + '</span>';
+  else btn.textContent = t("qcCheck");
+}
 function setQcAiBusy(busy){
   qcAiBusy = busy;
-  var check = $("qcCheckBtn"), mic = $("qcMicBtn");
-  if (check) check.disabled = busy;
+  var mic = $("qcMicBtn");
   if (mic) mic.disabled = busy && !qcRecording && !qcListening;
+  var input = $("qcInput");
+  if (input){
+    input.readOnly = busy || qcLiveMode === "starting" ||
+      qcLiveMode === "listening" || qcLiveMode === "transcribing";
+    input.setAttribute("aria-busy", busy ? "true" : "false");
+  }
+  updateQcCheckBtn();
   updateQcMicBtn();
 }
 function qcFetchJson(path, options, timeoutMs){
   return new Promise(function(resolve, reject){
-    var controller = null, timer = null;
+    var controller = null, settled = false;
     if (window.AbortController){
       controller = new AbortController();
       options.signal = controller.signal;
-      timer = setTimeout(function(){
-        try { controller.abort(); } catch(e){}
-      }, timeoutMs);
     }
+    /* Hard deadline whatever the browser supports: a blocked
+       origin (CORS), a dead network or a slow worker must end
+       in the on-device fallback, never in a silent hang. */
+    var timer = setTimeout(function(){
+      if (controller){ try { controller.abort(); } catch(e){} }
+      if (!settled){
+        settled = true;
+        var err = new Error("ai");
+        err.code = "timeout";
+        reject(err);
+      }
+    }, timeoutMs);
     fetch(QC_AI_URL + path, options).then(function(resp){
       return resp.json().catch(function(){ return null; })
         .then(function(data){
-          if (timer) clearTimeout(timer);
+          clearTimeout(timer);
+          if (settled) return;
+          settled = true;
           if (!resp.ok || !data || data.ok === false){
             var err = new Error("ai");
             err.code = (data && data.error) || ("http_" + resp.status);
@@ -5841,7 +5962,9 @@ function qcFetchJson(path, options, timeoutMs){
           resolve(data);
         });
     }).catch(function(e){
-      if (timer) clearTimeout(timer);
+      clearTimeout(timer);
+      if (settled) return;
+      settled = true;
       if (!e.code) e.code = "network";
       reject(e);
     });
@@ -5909,7 +6032,10 @@ function runQuickCaptureLocal(raw, statusKey){
   if (!parsed || !parsed.title){
     $("qcPreview").hidden = true;
     showQcError("qcError", "qcErrNoTitle");
-    $("qcInput").focus();
+    $("qcInput").classList.add("qc-invalid");
+    $("qcError").scrollIntoView({
+      behavior:reducedMotion() ? "auto" : "smooth", block:"nearest"});
+    $("qcInput").focus({preventScroll:true});
     return;
   }
   showQcPreview(parsed);
@@ -5926,7 +6052,7 @@ function runQuickCaptureAi(raw){
       "X-Device-Id":qcDeviceId()},
     body:JSON.stringify({text:raw, lang:lang,
       timezone:qcTimezone(), today:todayISO()})
-  }, 35000).then(function(data){
+  }, 20000).then(function(data){
     setQcAiBusy(false);
     var parsed = qcNormalizeAiReminder(data);
     if (!parsed){
@@ -5943,6 +6069,7 @@ function runQuickCaptureAi(raw){
 }
 function showQcAiConsent(pending){
   qcAiPending = pending;
+  if (pending === "voice") setQcLive("consent");
   $("qcAiConsent").hidden = false;
   $("qcAiUseBtn").focus({preventScroll:true});
   $("qcAiConsent").scrollIntoView({
@@ -5985,6 +6112,13 @@ function setQcVoiceStatus(key){
   el.className = "qc-voice-status" +
     (key === "qcListening" ? " listening" : key ? " warn" : "");
 }
+function showQcVoiceError(key){
+  setQcLive(null);
+  setQcVoiceStatus(key);
+  var el = $("qcVoiceStatus");
+  if (el) el.scrollIntoView({
+    behavior:reducedMotion() ? "auto" : "smooth", block:"nearest"});
+}
 function updateQcMicBtn(){
   var btn = $("qcMicBtn");
   if (!btn) return;
@@ -6013,6 +6147,19 @@ function toggleQcVoice(){
   if (qcRecording){ stopQcRecording(false); return; }
   if (qcListening){ stopQcVoice(false); return; }
   if (qcAiBusy) return;
+  if (qcLiveMode){
+    /* Already starting / waiting on a consent panel: show it
+       again instead of starting a second recording. */
+    $("quickCapture").scrollIntoView({
+      behavior:reducedMotion() ? "auto" : "smooth", block:"nearest"});
+    return;
+  }
+  /* Immediately: example placeholder, example chips and the red
+     example/error text below the box disappear, and the box
+     shows it is waiting for the microphone. */
+  setQcLive("starting");
+  setQcVoiceStatus(null);
+  showQcError("qcError", null);
   if (qcAiConsentState === "yes" && qcCanRecord() &&
       !qcPreferBrowserVoice){
     startQcRecording();
@@ -6026,16 +6173,79 @@ function toggleQcVoice(){
 }
 function startQcBrowserVoiceFlow(){
   if (!qcVoiceConsented){
-    if (!qcSpeechCtor()){ setQcVoiceStatus("qcVoiceUnsupported"); return; }
+    if (!qcSpeechCtor()){ showQcVoiceError("qcVoiceUnsupported"); return; }
+    setQcLive("consent");
     $("qcVoiceConsent").hidden = false;
+    $("qcVoiceConsent").scrollIntoView({
+      behavior:reducedMotion() ? "auto" : "smooth", block:"nearest"});
     $("qcVoiceUseBtn").focus({preventScroll:true});
     return;
   }
   startQcVoice();
 }
+var qcAudioCtx = null;
+var qcSilenceTimer = null;
+var qcHeardSpeech = false;
+var qcSilenceWatchRan = false;
+function stopQcSilenceWatch(){
+  if (qcSilenceTimer){ clearInterval(qcSilenceTimer); qcSilenceTimer = null; }
+  if (qcAudioCtx){
+    try { qcAudioCtx.close(); } catch(e){}
+    qcAudioCtx = null;
+  }
+}
+/* Watch the microphone level while recording: once she has
+   spoken and then pauses for ~2.2s, stop and transcribe — no
+   need to find the stop button. Fifteen seconds with no speech
+   at all also stops, with an honest "didn't hear anything". */
+function startQcSilenceWatch(stream){
+  stopQcSilenceWatch();
+  qcHeardSpeech = false;
+  qcSilenceWatchRan = false;
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    qcAudioCtx = new AC();
+    if (qcAudioCtx.resume) qcAudioCtx.resume();
+    var src = qcAudioCtx.createMediaStreamSource(stream);
+    var analyser = qcAudioCtx.createAnalyser();
+    analyser.fftSize = 512;
+    src.connect(analyser);
+    var data = new Uint8Array(analyser.fftSize);
+    var started = Date.now(), lastLoud = Date.now();
+    qcSilenceTimer = setInterval(function(){
+      if (!qcRecording) return;
+      if (qcAudioCtx && qcAudioCtx.state !== "running"){
+        started = Date.now();
+        lastLoud = Date.now();
+        return;
+      }
+      qcSilenceWatchRan = true;
+      analyser.getByteTimeDomainData(data);
+      var sum = 0, peak = 0;
+      for (var i = 0; i < data.length; i++){
+        var v = (data[i] - 128) / 128;
+        sum += v * v;
+        if (Math.abs(v) > peak) peak = Math.abs(v);
+      }
+      var rms = Math.sqrt(sum / data.length);
+      var now = Date.now();
+      if (rms > 0.025 || peak > 0.12){
+        qcHeardSpeech = true;
+        lastLoud = now;
+      } else if (qcHeardSpeech && now - lastLoud > 2200){
+        stopQcRecording(false);
+      } else if (!qcHeardSpeech && now - started > 15000){
+        stopQcRecording(false);
+      }
+    }, 150);
+  } catch(e){ stopQcSilenceWatch(); }
+}
 function startQcRecording(){
   qcVoiceLang = lang;
   qcRecordDiscard = false;
+  setQcLive("starting");
+  setQcVoiceStatus(null);
   navigator.mediaDevices.getUserMedia({audio:true})
     .then(function(stream){
       qcRecordStream = stream;
@@ -6056,7 +6266,7 @@ function startQcRecording(){
       } catch(e){
         stream.getTracks().forEach(function(tr){ tr.stop(); });
         qcPreferBrowserVoice = !!qcSpeechCtor();
-        setQcVoiceStatus("qcVoiceUnsupported");
+        showQcVoiceError("qcVoiceUnsupported");
         return;
       }
       qcRecorder = rec;
@@ -6065,6 +6275,7 @@ function startQcRecording(){
         if (e.data && e.data.size) qcRecordChunks.push(e.data);
       };
       rec.onstop = function(){
+        stopQcSilenceWatch();
         var discard = qcRecordDiscard;
         var type = rec.mimeType || mime || "audio/webm";
         var blob = new Blob(qcRecordChunks, {type:type});
@@ -6079,24 +6290,29 @@ function startQcRecording(){
           qcRecordStream = null;
         }
         updateQcMicBtn();
-        if (discard) return;
-        if (!blob.size || blob.size < 1000){
-          setQcVoiceStatus("qcVoiceNoSpeech");
+        if (discard){ setQcLive(null); return; }
+        if (!blob.size || blob.size < 1000 ||
+            (qcSilenceWatchRan && !qcHeardSpeech)){
+          showQcVoiceError("qcVoiceNoSpeech");
           return;
         }
         setQcVoiceStatus(null);
         transcribeQcAudio(blob);
       };
       rec.onerror = function(){
+        stopQcSilenceWatch();
         qcPreferBrowserVoice = !!qcSpeechCtor();
-        setQcVoiceStatus("qcVoiceError");
+        showQcVoiceError("qcVoiceError");
       };
       qcRecording = true;
+      $("qcInput").value = "";
+      setQcLive("listening");
       updateQcMicBtn();
       setQcVoiceStatus("qcListening");
       setQcAiStatus(null);
       showQcError("qcError", null);
       rec.start();
+      startQcSilenceWatch(stream);
       qcRecordTimer = setTimeout(function(){
         stopQcRecording(false);
       }, 30000);
@@ -6104,14 +6320,39 @@ function startQcRecording(){
     .catch(function(e){
       var name = e && e.name ? e.name : "";
       if (name === "NotAllowedError" || name === "SecurityError")
-        setQcVoiceStatus("qcVoiceDenied");
+        showQcVoiceError("qcVoiceDenied");
       else {
         qcPreferBrowserVoice = !!qcSpeechCtor();
-        setQcVoiceStatus("qcVoiceUnsupported");
+        showQcVoiceError("qcVoiceUnsupported");
       }
     });
 }
+function typeQcTranscript(text, done){
+  var input = $("qcInput");
+  setQcLive(null);
+  if (reducedMotion() || !text){
+    input.value = text;
+    if (done) done();
+    return;
+  }
+  input.value = "";
+  input.readOnly = true;
+  var i = 0;
+  var step = Math.max(1, Math.ceil(text.length / 45));
+  if (qcTypeTimer) clearInterval(qcTypeTimer);
+  qcTypeTimer = setInterval(function(){
+    i = Math.min(text.length, i + step);
+    input.value = text.slice(0, i);
+    if (i >= text.length){
+      clearInterval(qcTypeTimer);
+      qcTypeTimer = null;
+      input.readOnly = false;
+      if (done) done();
+    }
+  }, 24);
+}
 function transcribeQcAudio(blob){
+  setQcLive("transcribing");
   setQcAiBusy(true);
   setQcAiStatus("qcAiTranscribing");
   var ext = /mp4/.test(blob.type) ? "m4a"
@@ -6124,43 +6365,69 @@ function transcribeQcAudio(blob){
     method:"POST",
     headers:{"X-Device-Id":qcDeviceId()},
     body:form
-  }, 45000).then(function(data){
-    setQcAiBusy(false);
+  }, 35000).then(function(data){
     var transcript = typeof data.transcript === "string"
       ? data.transcript.trim().slice(0, 160) : "";
-    if (transcript) $("qcInput").value = transcript;
     qcQuotaStatus(data, "voice");
     var parsed = qcNormalizeAiReminder(data);
-    if (parsed){ showQcPreview(parsed); return; }
-    if (transcript){ runQuickCaptureLocal(transcript, null); return; }
+    if (transcript){
+      /* Her own words appear typed in the box first; only then
+         does the editable preview open below it. */
+      typeQcTranscript(transcript, function(){
+        setQcAiBusy(false);
+        if (parsed) showQcPreview(parsed);
+        else runQuickCaptureLocal(transcript, null);
+      });
+      return;
+    }
+    setQcAiBusy(false);
+    if (parsed){
+      setQcLive(null);
+      showQcPreview(parsed);
+      return;
+    }
     qcPreferBrowserVoice = !!qcSpeechCtor();
-    setQcAiStatus("qcAiVoiceFallback", null, "warn");
+    setQcLive(null);
+    setQcAiStatus(null);
+    showQcError("qcError", "qcAiVoiceFallback");
+    $("qcError").scrollIntoView({
+      behavior:reducedMotion() ? "auto" : "smooth", block:"nearest"});
   }).catch(function(e){
     setQcAiBusy(false);
     qcPreferBrowserVoice = !!qcSpeechCtor();
     qcLocalOnlyOnce = true;
-    setQcAiStatus(qcIsQuotaError(e)
-      ? "qcAiVoiceQuotaFallback" : "qcAiVoiceFallback", null, "warn");
+    /* Honest error right under the box — never a silent
+       nothing. The next mic tap uses browser voice, which
+       types live into the box. */
+    setQcLive(null);
+    setQcAiStatus(null);
+    showQcError("qcError", qcIsQuotaError(e)
+      ? "qcAiVoiceQuotaFallback" : "qcAiVoiceFallback");
+    $("qcError").scrollIntoView({
+      behavior:reducedMotion() ? "auto" : "smooth", block:"nearest"});
   });
 }
 function startQcVoice(){
   var Ctor = qcSpeechCtor();
-  if (!Ctor){ setQcVoiceStatus("qcVoiceUnsupported"); return; }
+  if (!Ctor){ showQcVoiceError("qcVoiceUnsupported"); return; }
   var rec;
   try { rec = new Ctor(); }
-  catch(e){ setQcVoiceStatus("qcVoiceUnsupported"); return; }
+  catch(e){ showQcVoiceError("qcVoiceUnsupported"); return; }
   qcRecognition = rec;
   qcVoiceLang = lang;
   qcVoiceGotSpeech = false;
   qcVoiceFailed = false;
-  var base = $("qcInput").value.trim();
   var finalText = "";
+  setQcLive("starting");
+  setQcVoiceStatus(null);
   rec.lang = QC_SPEECH_LANG[lang] || "en-US";
   rec.interimResults = true;
   rec.continuous = false;
   rec.maxAlternatives = 1;
   rec.onstart = function(){
     qcListening = true;
+    $("qcInput").value = "";
+    setQcLive("listening");
     updateQcMicBtn();
     setQcVoiceStatus("qcListening");
     showQcError("qcError", null);
@@ -6175,8 +6442,10 @@ function startQcVoice(){
     var spoken = (finalText + interim).trim();
     if (spoken){
       qcVoiceGotSpeech = true;
-      $("qcInput").value =
-        ((base ? base + " " : "") + spoken).slice(0, 160);
+      /* Typed live into the box as she speaks; the overlay
+         shrinks to the waveform so the words stay visible. */
+      $("qcInput").value = spoken.slice(0, 160);
+      $("qcLive").classList.add("has-text");
     }
   };
   rec.onerror = function(e){
@@ -6184,13 +6453,13 @@ function startQcVoice(){
     if (code === "aborted") return; /* user pressed stop */
     qcVoiceFailed = true;
     if (code === "not-allowed" || code === "service-not-allowed")
-      setQcVoiceStatus("qcVoiceDenied");
+      showQcVoiceError("qcVoiceDenied");
     else if (code === "no-speech")
-      setQcVoiceStatus("qcVoiceNoSpeech");
+      showQcVoiceError("qcVoiceNoSpeech");
     else if (code === "language-not-supported")
-      setQcVoiceStatus("qcVoiceUnsupported");
+      showQcVoiceError("qcVoiceUnsupported");
     else
-      setQcVoiceStatus("qcVoiceError");
+      showQcVoiceError("qcVoiceError");
   };
   rec.onend = function(){
     qcListening = false;
@@ -6198,16 +6467,19 @@ function startQcVoice(){
     updateQcMicBtn();
     if (!qcVoiceFailed && qcVoiceGotSpeech &&
         $("qcInput").value.trim()){
+      setQcLive(null);
       setQcVoiceStatus(null);
       runQuickCapture();
     } else if (!qcVoiceFailed && qcVoiceStatusKey === "qcListening"){
-      setQcVoiceStatus("qcVoiceNoSpeech");
+      showQcVoiceError("qcVoiceNoSpeech");
+    } else {
+      setQcLive(null);
     }
   };
   try { rec.start(); }
   catch(e){
     qcRecognition = null;
-    setQcVoiceStatus("qcVoiceError");
+    showQcVoiceError("qcVoiceError");
   }
 }
 function qcPrefill(){
@@ -6249,7 +6521,13 @@ function renderQuickCapture(){
   toggle.setAttribute("aria-pressed",
     qcAiConsentState === "yes" ? "true" : "false");
   renderQcAiStatus();
-  $("qcCheckBtn").disabled = qcAiBusy;
+  updateQcCheckBtn();
+  $("qcInput").placeholder = qcLiveMode ? "" : t("qcPh");
+  if (qcLiveMode && qcLiveMode !== "consent")
+    $("qcLiveText").textContent = t(
+      qcLiveMode === "starting" ? "qcMicStarting"
+      : qcLiveMode === "transcribing" ? "qcTranscribingShort"
+      : "qcListeningShort");
   if (qcRenderedLang !== lang){
     qcRenderedLang = lang;
     $("qcExamples").innerHTML =
@@ -6285,14 +6563,22 @@ function showQcError(id, key){
 function runQuickCapture(){
   if (qcAiBusy) return;
   var raw = $("qcInput").value.trim();
+  setQcVoiceStatus(null);
   showQcError("qcError", null);
   showQcError("qcPreviewError", null);
   if (!raw){
     $("qcPreview").hidden = true;
     showQcError("qcError", "qcErrEmpty");
-    $("qcInput").focus();
+    var input = $("qcInput");
+    input.classList.remove("qc-invalid");
+    void input.offsetWidth; /* restart the shake */
+    input.classList.add("qc-invalid");
+    $("qcError").scrollIntoView({
+      behavior:reducedMotion() ? "auto" : "smooth", block:"nearest"});
+    input.focus({preventScroll:true});
     return;
   }
+  $("qcInput").classList.remove("qc-invalid");
   if (qcLocalOnlyOnce){
     qcLocalOnlyOnce = false;
     runQuickCaptureLocal(raw, null);
@@ -6365,11 +6651,23 @@ function saveQuickCapture(){
 }
 $("qcForm").addEventListener("submit", function(e){
   e.preventDefault();
-  if (qcRecording) stopQcRecording(true);
-  if (qcListening){ qcVoiceGotSpeech = false; stopQcVoice(true); }
+  /* Tapping Check while speaking finishes the recording and
+     transcribes it into the preview — her words are never
+     thrown away, and the button always does something visible. */
+  if (qcRecording){ stopQcRecording(false); return; }
+  if (qcListening){ stopQcVoice(false); return; }
+  if (qcAiBusy || qcLiveMode){
+    $("quickCapture").scrollIntoView({
+      behavior:reducedMotion() ? "auto" : "smooth", block:"nearest"});
+    return;
+  }
   runQuickCapture();
 });
 $("qcMicBtn").addEventListener("click", toggleQcVoice);
+$("qcInput").addEventListener("input", function(){
+  $("qcInput").classList.remove("qc-invalid");
+  showQcError("qcError", null);
+});
 $("qcAiUseBtn").addEventListener("click", function(){
   var pending = qcAiPending;
   qcAiPending = null;
@@ -6377,6 +6675,7 @@ $("qcAiUseBtn").addEventListener("click", function(){
   $("qcAiConsent").hidden = true;
   setQcAiConsent("yes");
   if (pending === "voice"){
+    setQcLive("starting");
     if (qcCanRecord()) startQcRecording();
     else startQcBrowserVoiceFlow();
   } else if (pending === "text"){
@@ -6407,10 +6706,12 @@ $("qcAiToggle").addEventListener("click", function(){
 $("qcVoiceUseBtn").addEventListener("click", function(){
   qcVoiceConsented = true;
   $("qcVoiceConsent").hidden = true;
+  setQcLive("starting");
   startQcVoice();
 });
 $("qcVoiceNotNowBtn").addEventListener("click", function(){
   $("qcVoiceConsent").hidden = true;
+  setQcLive(null);
   $("qcInput").focus();
 });
 $("qcSaveBtn").addEventListener("click", saveQuickCapture);
