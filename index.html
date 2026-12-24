@@ -185,6 +185,17 @@
   .group-head .count{background:var(--teal-soft);color:var(--teal-text);border-radius:999px;font-size:13px;font-weight:900;padding:3px 10px}
   .group-head.g-red h3{color:var(--red)} .group-head.g-amber h3{color:var(--amber)} .group-head.g-green h3{color:var(--green)}
   .snooze-row{display:flex;flex-wrap:wrap;gap:9px}
+  .prep{margin:12px 0 2px;padding:12px 14px;background:var(--stat-bg);border:1.5px solid var(--line);border-radius:16px}
+  .prep-head{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:15px;margin-bottom:4px}
+  .prep-count{color:var(--muted);font-weight:600;white-space:nowrap}
+  .prep-item{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer;font-weight:600}
+  .prep-item input[type="checkbox"]{width:21px;height:21px;flex:none;accent-color:var(--teal-btn)}
+  .prep-item.done>span{text-decoration:line-through;color:var(--muted)}
+  .prep-del{margin-inline-start:auto;background:none;border:0;color:var(--red);font-size:19px;line-height:1;padding:4px 8px;cursor:pointer}
+  .prep-add-row{display:flex;gap:8px}
+  .prep-add-row input{flex:1;min-width:0}
+  .prep-field small{color:var(--muted);font-weight:600}
+  .prep-field .link-btn{justify-self:start}
   .snooze-row .btn{flex:1 1 140px;padding:11px 10px;font-size:15.5px}
   .cat.snoozed{background:var(--amber-bg);color:var(--amber)}
   .history-list{display:grid;gap:9px}
@@ -366,6 +377,52 @@
   .guide-item h3{font-size:18.5px;overflow-wrap:anywhere}
   .guide-item p{margin:4px 0 0;color:var(--muted);font-weight:650;overflow-wrap:anywhere}
   .guide-item p b{color:var(--ink)}
+  .tour-replay{margin-top:10px}
+  .tour-replay-title{margin:16px 0 0;font-size:15px}
+  .tour-replay-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .tour-replay-grid .btn{padding:8px 10px;font-size:13px;min-height:42px;
+    justify-content:center;text-align:center;overflow-wrap:anywhere}
+
+  /* ---------- Welcome tour (coach marks) ----------
+     One spotlight hole dims everything except the feature being
+     explained; the card sits beside it. The hole and card glide
+     between steps with the app's usual easing. */
+  .tour{position:fixed;inset:0;z-index:90}
+  .tour[hidden]{display:none}
+  .tour-hole{position:absolute;border-radius:18px;pointer-events:none;
+    box-shadow:0 0 0 9999px rgba(4,32,32,.13),0 0 0 1.5px var(--orange);
+    transition:left 480ms var(--ease),top 480ms var(--ease),
+      width 480ms var(--ease),height 480ms var(--ease),opacity 240ms var(--ease-soft)}
+  /* Small, very transparent frosted glass — a hint beside the
+     feature, never a page of its own. */
+  .tour-card{position:absolute;width:min(58vw,196px);color:var(--ink);
+    background:linear-gradient(165deg,rgba(255,255,255,.20),rgba(255,255,255,0) 46%),rgba(255,253,248,.15);
+    -webkit-backdrop-filter:blur(38px) saturate(1.9);
+    backdrop-filter:blur(38px) saturate(1.9);
+    border:.5px solid rgba(255,255,255,.5);border-radius:15px;padding:6px 9px 7px;
+    box-shadow:0 10px 26px rgba(11,79,79,.13),inset 0 1px 0 rgba(255,255,255,.5);outline:none;
+    transition:left 480ms var(--ease),top 480ms var(--ease),
+      background-color var(--dur-theme) var(--ease-soft),color var(--dur-theme) var(--ease-soft)}
+  :root[data-theme="dark"] .tour-card{
+    background:linear-gradient(165deg,rgba(190,230,220,.11),rgba(190,230,220,0) 46%),rgba(16,40,40,.15);
+    border-color:rgba(190,230,220,.24);
+    box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(220,245,238,.24)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .tour-card{background:var(--card)}
+  }
+  .tour-card:focus-visible{outline:3px solid rgba(232,124,42,.75);outline-offset:2px}
+  .tour-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .tour-count{color:color-mix(in srgb,var(--ink) 66%,transparent);font-weight:900;font-size:9px}
+  .tour-skip{background:none;border:0;color:var(--accent-text);font-weight:900;
+    font-size:10px;padding:2px 2px;min-height:26px}
+  .tour-card h2{font-size:12px;line-height:1.25;margin-top:0;overflow-wrap:anywhere}
+  .tour-card p{margin:2px 0 0;color:color-mix(in srgb,var(--ink) 86%,transparent);font-weight:650;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+  .tour-foot{display:flex;align-items:center;gap:5px;margin-top:6px}
+  .tour-dots{display:flex;gap:3.5px;flex:1}
+  .tour-dots i{width:4.5px;height:4.5px;border-radius:99px;background:var(--dashed);
+    transition:width 380ms var(--ease),background-color 380ms var(--ease-soft)}
+  .tour-dots i.on{width:13px;background:var(--orange)}
+  .tour-foot .btn{padding:3px 8px;font-size:10px;min-height:26px;border-radius:9px}
 
   /* ---------- Sheets / modals ----------
      One plain, smooth motion for every sheet — main menu,
@@ -1157,7 +1214,36 @@
     nav.tabs .inner{grid-template-columns:1fr 1fr 56px 1fr 1fr 1fr;padding-inline:6px}
     .tab{font-size:10.5px}html[lang="fa"] .tab,html[lang="ar"] .tab{font-size:11px}
     .fab{width:50px;height:56px}}
-  .money-how{background:var(--teal-soft);color:var(--teal-text);border-radius:var(--radius);padding:14px 18px;font-weight:750;margin:0 0 18px;overflow-wrap:anywhere}
+  .money-how{background:var(--teal-soft);color:var(--teal-text);border-radius:var(--radius);padding:16px 18px;font-weight:750;margin:0 0 18px;overflow-wrap:anywhere}
+  .money-how-title{margin:0 0 10px;font-weight:900;font-size:17px}
+  .money-how-steps{list-style:none;counter-reset:howstep;margin:0;padding:0;display:grid;gap:9px}
+  .money-how-steps li{counter-increment:howstep;position:relative;padding-inline-start:42px;line-height:1.55}
+  .money-how-steps li::before{content:counter(howstep);position:absolute;inset-inline-start:0;top:1px;
+    width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--teal-text);
+    display:grid;place-items:center;font-size:15px;font-weight:900}
+  html[lang="fa"] .money-how-steps li:nth-child(1)::before{content:"۱"}
+  html[lang="fa"] .money-how-steps li:nth-child(2)::before{content:"۲"}
+  html[lang="fa"] .money-how-steps li:nth-child(3)::before{content:"۳"}
+  html[lang="fa"] .money-how-steps li:nth-child(4)::before{content:"۴"}
+  html[lang="ar"] .money-how-steps li:nth-child(1)::before{content:"١"}
+  html[lang="ar"] .money-how-steps li:nth-child(2)::before{content:"٢"}
+  html[lang="ar"] .money-how-steps li:nth-child(3)::before{content:"٣"}
+  html[lang="ar"] .money-how-steps li:nth-child(4)::before{content:"٤"}
+  .money-how-note{margin:12px 0 0;line-height:1.55}
+  .guide-steps{list-style:none;counter-reset:howstep;margin:10px 0 4px;padding:0;display:grid;gap:8px}
+  .guide-steps li{counter-increment:howstep;position:relative;padding-inline-start:38px;
+    color:var(--muted);font-weight:700;line-height:1.55;overflow-wrap:anywhere}
+  .guide-steps li::before{content:counter(howstep);position:absolute;inset-inline-start:0;top:0;
+    width:27px;height:27px;border-radius:50%;background:var(--teal-soft);color:var(--teal-text);
+    display:grid;place-items:center;font-size:14px;font-weight:900}
+  html[lang="fa"] .guide-steps li:nth-child(1)::before{content:"۱"}
+  html[lang="fa"] .guide-steps li:nth-child(2)::before{content:"۲"}
+  html[lang="fa"] .guide-steps li:nth-child(3)::before{content:"۳"}
+  html[lang="fa"] .guide-steps li:nth-child(4)::before{content:"۴"}
+  html[lang="ar"] .guide-steps li:nth-child(1)::before{content:"١"}
+  html[lang="ar"] .guide-steps li:nth-child(2)::before{content:"٢"}
+  html[lang="ar"] .guide-steps li:nth-child(3)::before{content:"٣"}
+  html[lang="ar"] .guide-steps li:nth-child(4)::before{content:"٤"}
   .money-currency-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
     background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
     padding:14px 16px;margin:0 0 18px;box-shadow:var(--shadow)}
@@ -1684,7 +1770,16 @@
       <h2 data-i18n="moneyHeading">Income &amp; expenses</h2>
       <p data-i18n="moneySub">Log income and expenses in seconds and see today and this month at a glance.</p>
     </div>
-    <p class="money-how" data-i18n="moneyHow">How it works: 1) Choose Income or Expense. 2) Enter the amount and tap Add entry. 3) Today’s and this month’s totals update automatically. This is only for tracking — no payment is made here.</p>
+    <div class="money-how">
+      <p class="money-how-title" data-i18n="moneyHowTitle">How to add an entry</p>
+      <ol class="money-how-steps">
+        <li data-i18n="moneyHow1">If money came in, tap Income. If money went out, tap Expense.</li>
+        <li data-i18n="moneyHow2">Type the amount. If the currency is not right, change it in the Currency box.</li>
+        <li data-i18n="moneyHow3">Pick a category and date, and add a short note if you like.</li>
+        <li data-i18n="moneyHow4">Tap the button at the bottom to save it. Today’s and this month’s totals update right away.</li>
+      </ol>
+      <p class="money-how-note" data-i18n="moneyHowNote">This is just your own record — no payment is made here.</p>
+    </div>
     <div class="money-currency-row">
       <label><span data-i18n="moneyCurrency">Currency</span>
         <select id="budgetCurrency"></select>
@@ -1812,7 +1907,7 @@
         <h3 data-i18n="yourPlan">Your plan</h3>
         <div class="usage" id="usageCard"></div>
       </div>
-      <p class="menu-foot">HavenDue · v1.4.0</p>
+      <p class="menu-foot">HavenDue · v1.4.1</p>
     </div>
     <div id="menuGuide" hidden>
       <div class="menu-head">
@@ -1821,6 +1916,8 @@
         <button class="menu-close" type="button" data-menu-close id="guideCloseBtn"></button>
       </div>
       <p class="guide-intro" data-i18n="guideIntro"></p>
+      <h3 class="tour-replay-title" data-i18n="tourReplayTitle">Replay a guide</h3>
+      <div class="tour-replay-grid" id="tourReplayGrid"></div>
       <div class="guide-list" id="guideList"></div>
     </div>
     <input type="file" id="importFile" accept=".json,application/json" hidden />
@@ -1886,6 +1983,15 @@
       <label><span><span data-i18n="fNote">Note</span> <small data-i18n="fNoteOptional">(optional)</small></span>
         <textarea id="fNote" maxlength="240" placeholder="e.g. Policy number, where the papers are…" data-i18n-ph="fNotePh"></textarea>
       </label>
+      <div class="field-label prep-field"><span data-i18n="prepTitle">Get ready in time</span>
+        <small data-i18n="prepHint">Small steps to do before the day — tick them off as you go.</small>
+        <div id="prepFormList"></div>
+        <div class="prep-add-row">
+          <input type="text" id="prepAddInput" maxlength="80" placeholder="Add your own step…" data-i18n-ph="prepAddPh" autocomplete="off" />
+          <button class="btn btn-ghost" type="button" data-prep-add data-i18n="prepAdd">Add</button>
+        </div>
+        <button class="link-btn" type="button" data-prep-suggest data-i18n="prepSuggest">Suggest steps for me</button>
+      </div>
       <div class="photo-field" id="formPhotoField"></div>
       <div class="row-btns">
         <button class="btn btn-ghost" type="button" id="formCancel" data-i18n="cancel">Cancel</button>
@@ -1951,6 +2057,27 @@
 <input type="file" id="invoiceLogoFile" accept="image/*" hidden />
 <div id="invoicePrint" aria-hidden="true"></div>
 <input type="file" id="photoFile" accept="image/*" hidden />
+<!-- Welcome tour: coach marks spotlighting one feature at a time.
+     Shown once on first run; replayable from Menu → Help & guide. -->
+<div class="tour" id="tour" hidden>
+  <div class="tour-hole" id="tourHole" aria-hidden="true"></div>
+  <div class="tour-card" id="tourCard" role="dialog" aria-modal="true"
+       aria-labelledby="tourTitle" aria-describedby="tourText" tabindex="-1">
+    <div class="tour-top">
+      <span class="tour-count" id="tourCount"></span>
+      <button class="tour-skip" type="button" id="tourSkip"></button>
+    </div>
+    <div aria-live="polite">
+      <h2 id="tourTitle"></h2>
+      <p id="tourText"></p>
+    </div>
+    <div class="tour-foot">
+      <span class="tour-dots" id="tourDots" aria-hidden="true"></span>
+      <button class="btn btn-ghost" type="button" id="tourBack"></button>
+      <button class="btn btn-primary" type="button" id="tourNext"></button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:24px;text-align:center;font-weight:800">HavenDue needs JavaScript to remember your deadlines. Please enable it and reload.</p></noscript>
 
@@ -4382,6 +4509,742 @@ Object.keys(INVOICE_APPEND).forEach(function(l){
   });
 });
 
+/* ---------- preparation checklist (sample) ----------
+   Small steps to do before the due day, suggested from the
+   template / category / title (birthday, nails, appointment…),
+   ticked off on the card, edited in the form. Stored on the
+   reminder itself, so backup export/import carries them. */
+var PREP_STR = {
+en:{prepTitle:"Get ready in time", prepHint:"Small steps to do before the day — tick them off as you go.",
+  prepSuggest:"Suggest steps for me", prepAddPh:"Add your own step…", prepAdd:"Add",
+  prepDelete:"Delete step", prepProgress:"{done} of {total} done"},
+fa:{prepTitle:"آماده‌سازی قبل از موعد", prepHint:"کارهای کوچکی که قبل از آن روز باید انجام شوند؛ هر کدام را که انجام دادید تیک بزنید.",
+  prepSuggest:"پیشنهاد قدم‌ها", prepAddPh:"قدم خودتان را بنویسید…", prepAdd:"افزودن",
+  prepDelete:"حذف قدم", prepProgress:"{done} از {total} انجام شد"},
+nl:{prepTitle:"Op tijd klaar", prepHint:"Kleine stappen vóór de dag zelf — vink ze af als je ze gedaan hebt.",
+  prepSuggest:"Stel stappen voor", prepAddPh:"Voeg je eigen stap toe…", prepAdd:"Toevoegen",
+  prepDelete:"Stap verwijderen", prepProgress:"{done} van {total} klaar"},
+es:{prepTitle:"Prepárate a tiempo", prepHint:"Pasos pequeños antes del día: márcalos cuando los hagas.",
+  prepSuggest:"Sugerir pasos", prepAddPh:"Añade tu propio paso…", prepAdd:"Añadir",
+  prepDelete:"Eliminar paso", prepProgress:"{done} de {total} hechos"},
+ar:{prepTitle:"استعد في الوقت المناسب", prepHint:"خطوات صغيرة قبل اليوم نفسه — ضع علامة عليها عند إنجازها.",
+  prepSuggest:"اقترح خطوات", prepAddPh:"أضف خطوتك الخاصة…", prepAdd:"إضافة",
+  prepDelete:"حذف الخطوة", prepProgress:"أنجزت {done} من {total}"},
+tr:{prepTitle:"Zamanında hazırlanın", prepHint:"O günden önce küçük adımlar — yaptıkça işaretleyin.",
+  prepSuggest:"Adım öner", prepAddPh:"Kendi adımınızı ekleyin…", prepAdd:"Ekle",
+  prepDelete:"Adımı sil", prepProgress:"{total} adımdan {done} tanesi tamam"}
+};
+Object.keys(PREP_STR).forEach(function(l){
+  if (!STR[l]) STR[l] = {};
+  Object.keys(PREP_STR[l]).forEach(function(k){ STR[l][k] = PREP_STR[l][k]; });
+});
+
+/* ---------- strings for the welcome tour (coach marks) ---------- */
+var TOUR_STR = {
+en:{tourLabel:"Welcome tour", tourSkip:"Skip", tourBack:"Back", tourNext:"Next", tourDone:"Got it",
+  tourReplay:"Show the welcome tour again", tourStepOf:"{n} of {total}",
+  tour1T:"Add a reminder",
+  tour1:"This card is where everything starts. Type it, add it manually or pick a template — and set the alert a few days early, with small prep steps to tick off before the day.",
+  tour2T:"Say it, AI sorts it",
+  tour2:"Tap the microphone and just say it — “Tomorrow 9am call Thomas”. With your permission, AI turns your words into a reminder you can check before saving.",
+  tour3T:"Ready-made templates",
+  tour3:"Passports, insurance, warranties, birthdays… Tap a template, pick the date, and the prep steps are already suggested for you.",
+  tour4T:"Income & expenses",
+  tour4:"Log what comes in and goes out in seconds, see today and this month at a glance, and attach receipt photos.",
+  tour5T:"Premium",
+  tour5:"Unlimited reminders, every template, more AI and voice, document photos and the full yearly overview — all in one place."},
+fa:{tourLabel:"تور راهنمای خوش‌آمد", tourSkip:"رد کردن", tourBack:"قبلی", tourNext:"بعدی", tourDone:"فهمیدم",
+  tourReplay:"نمایش دوبارهٔ تور خوش‌آمد", tourStepOf:"{n} از {total}",
+  tour1T:"افزودن یادآور",
+  tour1:"همه‌چیز از این کارت شروع می‌شود. بنویسید، دستی اضافه کنید یا قالب انتخاب کنید؛ هشدار را هم چند روز زودتر بگذارید تا با قدم‌های آماده‌سازی، قبل از موعد آماده باشید.",
+  tour2T:"بگویید، هوش مصنوعی مرتبش می‌کند",
+  tour2:"روی میکروفون بزنید و فقط بگویید؛ مثلاً «فردا ساعت ۹ به توماس زنگ بزنم». با اجازهٔ شما، هوش مصنوعی حرف‌تان را به یادآور تبدیل می‌کند تا قبل از ذخیره بررسی‌اش کنید.",
+  tour3T:"قالب‌های آماده",
+  tour3:"پاسپورت، بیمه، گارانتی، تولد… روی یک قالب بزنید، تاریخ را انتخاب کنید؛ قدم‌های آماده‌سازی هم از قبل برایتان پیشنهاد شده‌اند.",
+  tour4T:"دخل‌وخرج",
+  tour4:"درآمد و خرج‌تان را در چند ثانیه ثبت کنید، امروز و این ماه را یک‌جا ببینید و عکس رسید هم ضمیمه کنید.",
+  tour5T:"پریمیوم",
+  tour5:"یادآور نامحدود، همهٔ قالب‌ها، هوش مصنوعی و صدای بیشتر، عکس سند و نمای کامل سالانه؛ همه در یک جا."},
+nl:{tourLabel:"Welkomsttour", tourSkip:"Overslaan", tourBack:"Terug", tourNext:"Volgende", tourDone:"Begrepen",
+  tourReplay:"Welkomsttour opnieuw tonen", tourStepOf:"{n} van {total}",
+  tour1T:"Een herinnering toevoegen",
+  tour1:"Hier begint alles. Typ hem, voeg hem handmatig toe of kies een sjabloon — en zet de waarschuwing een paar dagen eerder, met kleine voorbereidingsstappen om af te vinken.",
+  tour2T:"Zeg het, AI regelt het",
+  tour2:"Tik op de microfoon en zeg het gewoon — “Morgen 9 uur Thomas bellen”. Met jouw toestemming maakt AI er een herinnering van die je eerst kunt controleren.",
+  tour3T:"Kant-en-klare sjablonen",
+  tour3:"Paspoorten, verzekeringen, garanties, verjaardagen… Tik op een sjabloon, kies de datum, en de voorbereidingsstappen staan al voor je klaar.",
+  tour4T:"Inkomsten & uitgaven",
+  tour4:"Noteer in seconden wat er binnenkomt en uitgaat, zie vandaag en deze maand in één oogopslag en voeg bonfoto’s toe.",
+  tour5T:"Premium",
+  tour5:"Onbeperkt herinneringen, alle sjablonen, meer AI en spraak, documentfoto’s en het volledige jaaroverzicht — alles op één plek."},
+es:{tourLabel:"Visita de bienvenida", tourSkip:"Saltar", tourBack:"Atrás", tourNext:"Siguiente", tourDone:"Entendido",
+  tourReplay:"Mostrar de nuevo la visita de bienvenida", tourStepOf:"{n} de {total}",
+  tour1T:"Añade un recordatorio",
+  tour1:"Todo empieza en esta tarjeta. Escríbelo, añádelo a mano o elige una plantilla, y pon el aviso unos días antes con pequeños pasos de preparación para marcar.",
+  tour2T:"Dilo y la IA lo ordena",
+  tour2:"Toca el micrófono y dilo sin más: «Mañana a las 9 llamar a Thomas». Con tu permiso, la IA convierte tus palabras en un recordatorio que puedes revisar antes de guardar.",
+  tour3T:"Plantillas listas",
+  tour3:"Pasaportes, seguros, garantías, cumpleaños… Toca una plantilla, elige la fecha y los pasos de preparación ya vienen sugeridos.",
+  tour4T:"Ingresos y gastos",
+  tour4:"Registra en segundos lo que entra y lo que sale, ve hoy y este mes de un vistazo y adjunta fotos de recibos.",
+  tour5T:"Premium",
+  tour5:"Recordatorios ilimitados, todas las plantillas, más IA y voz, fotos de documentos y el resumen anual completo, todo en un sitio."},
+ar:{tourLabel:"جولة الترحيب", tourSkip:"تخطي", tourBack:"السابق", tourNext:"التالي", tourDone:"فهمت",
+  tourReplay:"إظهار جولة الترحيب مجددًا", tourStepOf:"{n} من {total}",
+  tour1T:"إضافة تذكير",
+  tour1:"كل شيء يبدأ من هذه البطاقة. اكتبه، أو أضفه يدويًا، أو اختر قالبًا — واضبط التنبيه قبل الموعد بأيام، مع خطوات تحضير صغيرة تضع علامة عليها قبل اليوم.",
+  tour2T:"قلها، والذكاء الاصطناعي يرتّبها",
+  tour2:"اضغط الميكروفون وقلها ببساطة: «غدًا الساعة ٩ أتصل بتوماس». وبإذنك، يحوّل الذكاء الاصطناعي كلامك إلى تذكير يمكنك مراجعته قبل الحفظ.",
+  tour3T:"قوالب جاهزة",
+  tour3:"جوازات سفر، تأمين، ضمانات، أعياد ميلاد… اضغط قالبًا، اختر التاريخ، وستجد خطوات التحضير مقترحة لك مسبقًا.",
+  tour4T:"الدخل والمصروفات",
+  tour4:"سجّل ما يدخل وما يخرج في ثوانٍ، وشاهد اليوم وهذا الشهر بنظرة واحدة، وأرفق صور الإيصالات.",
+  tour5T:"Premium",
+  tour5:"تذكيرات غير محدودة، كل القوالب، المزيد من الذكاء الاصطناعي والصوت، صور المستندات والنظرة السنوية الكاملة — كل ذلك في مكان واحد."},
+tr:{tourLabel:"Karşılama turu", tourSkip:"Atla", tourBack:"Geri", tourNext:"İleri", tourDone:"Anladım",
+  tourReplay:"Karşılama turunu yeniden göster", tourStepOf:"{n} / {total}",
+  tour1T:"Hatırlatma ekleyin",
+  tour1:"Her şey bu karttan başlar. Yazın, elle ekleyin ya da şablon seçin; uyarıyı da birkaç gün erkene kurun, gününden önce işaretleyeceğiniz küçük hazırlık adımlarıyla.",
+  tour2T:"Söyleyin, yapay zekâ düzenlesin",
+  tour2:"Mikrofona dokunup söylemeniz yeterli: “Yarın saat 9'da Thomas'ı ara”. İzninizle yapay zekâ sözlerinizi, kaydetmeden önce kontrol edebileceğiniz bir hatırlatmaya dönüştürür.",
+  tour3T:"Hazır şablonlar",
+  tour3:"Pasaportlar, sigortalar, garantiler, doğum günleri… Bir şablona dokunun, tarihi seçin; hazırlık adımları sizin için çoktan önerilmiş olur.",
+  tour4T:"Gelir ve giderler",
+  tour4:"Giren ve çıkan parayı saniyeler içinde kaydedin, bugünü ve bu ayı tek bakışta görün, fiş fotoğrafları ekleyin.",
+  tour5T:"Premium",
+  tour5:"Sınırsız hatırlatma, tüm şablonlar, daha fazla yapay zekâ ve ses, belge fotoğrafları ve tam yıllık genel bakış — hepsi tek yerde."}
+};
+Object.keys(TOUR_STR).forEach(function(l){
+  if (!STR[l]) STR[l] = {};
+  Object.keys(TOUR_STR[l]).forEach(function(k){ STR[l][k] = TOUR_STR[l][k]; });
+});
+/* ---------- strings for the AI + Budget coach tours ---------- */
+var TOUR2_STR = {
+en:{tourAiLabel:"AI guide", tourAiReplay:"Show the AI guide again",
+  tourAi1T:"Type it naturally",
+  tourAi1:"Write a sentence the way you'd say it — “Tomorrow 9am call Thomas”. The title, date and time are picked out for you.",
+  tourAi2T:"Or just say it",
+  tourAi2:"Tap the microphone and say your reminder out loud, without typing.",
+  tourAi3T:"AI is your choice",
+  tourAi3:"Only with your permission is your sentence sent to AI, and it isn't stored. Free: 10 text and 5 voice a day.",
+  tourAi4T:"Check before saving",
+  tourAi4:"Tap Check to see an editable preview. Nothing is saved until you confirm it.",
+  tourMoneyLabel:"Budget guide", tourMoneyReplay:"Show the Budget guide again",
+  tourMoney1T:"Your currency",
+  tourMoney1:"Pick your currency here. Changing it only changes the label, never your amounts.",
+  tourMoney2T:"Today & this month",
+  tourMoney2:"Your income, expenses and balance for today and this month, always at a glance.",
+  tourMoney3T:"Income or expense?",
+  tourMoney3:"Money came in? Tap Income. Money went out? Tap Expense.",
+  tourMoney4T:"Amount & category",
+  tourMoney4:"Enter the amount, category and date, and add a short note if you like.",
+  tourMoney5T:"Recent entries",
+  tourMoney5:"Search and filter here, or download a CSV file of your entries."},
+fa:{tourAiLabel:"راهنمای هوش مصنوعی", tourAiReplay:"نمایش دوبارهٔ راهنمای هوش مصنوعی",
+  tourAi1T:"طبیعی بنویسید",
+  tourAi1:"جمله را همان‌طور که می‌گویید بنویسید؛ مثلاً «فردا ساعت ۹ به توماس زنگ بزنم». عنوان و تاریخ و ساعت از آن خوانده می‌شود.",
+  tourAi2T:"یا فقط بگویید",
+  tourAi2:"روی میکروفون بزنید و یادآور را با صدای بلند بگویید، بدون تایپ‌کردن.",
+  tourAi3T:"هوش مصنوعی انتخاب شماست",
+  tourAi3:"فقط با اجازهٔ شما جمله‌تان برای هوش مصنوعی فرستاده می‌شود و ذخیره نمی‌شود. رایگان: روزی ۱۰ متن و ۵ صدا.",
+  tourAi4T:"قبل از ذخیره بررسی کنید",
+  tourAi4:"«بررسی کن» را بزنید تا پیش‌نمایشی قابل ویرایش ببینید. تا تأیید نکنید، چیزی ذخیره نمی‌شود.",
+  tourMoneyLabel:"راهنمای دخل‌وخرج", tourMoneyReplay:"نمایش دوبارهٔ راهنمای دخل‌وخرج",
+  tourMoney1T:"واحد پول",
+  tourMoney1:"واحد پولتان را اینجا انتخاب کنید. عوض‌کردنش فقط برچسب را عوض می‌کند، نه مبلغ‌ها را.",
+  tourMoney2T:"امروز و این ماه",
+  tourMoney2:"درآمد، خرج و ماندهٔ امروز و این ماه را همیشه یک‌جا می‌بینید.",
+  tourMoney3T:"درآمد یا خرج؟",
+  tourMoney3:"اگر پول آمده «درآمد» و اگر رفته «خرج» را بزنید.",
+  tourMoney4T:"مبلغ و دسته",
+  tourMoney4:"مبلغ، دسته و تاریخ را وارد کنید و اگر خواستید یادداشت کوتاهی هم بنویسید.",
+  tourMoney5T:"ثبت‌های اخیر",
+  tourMoney5:"اینجا جست‌وجو و فیلتر کنید یا فایل CSV ثبت‌هایتان را بگیرید."},
+nl:{tourAiLabel:"AI-gids", tourAiReplay:"AI-gids opnieuw tonen",
+  tourAi1T:"Typ het gewoon",
+  tourAi1:"Typ een zin zoals je hem zou zeggen — “Morgen om 9 uur Thomas bellen”. Titel, datum en tijd worden eruit gehaald.",
+  tourAi2T:"Of zeg het gewoon",
+  tourAi2:"Tik op de microfoon en spreek je herinnering in, zonder te typen.",
+  tourAi3T:"AI is jouw keuze",
+  tourAi3:"Alleen met jouw toestemming gaat je zin naar AI, en hij wordt niet bewaard. Gratis: 10 teksten en 5 stemopnames per dag.",
+  tourAi4T:"Controleer vóór het opslaan",
+  tourAi4:"Tik op Controleren voor een voorbeeld dat je kunt aanpassen. Er wordt niets opgeslagen tot je het bevestigt.",
+  tourMoneyLabel:"Budgetgids", tourMoneyReplay:"Budgetgids opnieuw tonen",
+  tourMoney1T:"Je valuta",
+  tourMoney1:"Kies hier je valuta. Wijzigen verandert alleen het label, nooit je bedragen.",
+  tourMoney2T:"Vandaag & deze maand",
+  tourMoney2:"Je inkomsten, uitgaven en saldo van vandaag en deze maand, altijd in één oogopslag.",
+  tourMoney3T:"Inkomst of uitgave?",
+  tourMoney3:"Geld binnen? Tik op Inkomsten. Geld eruit? Tik op Uitgaven.",
+  tourMoney4T:"Bedrag & categorie",
+  tourMoney4:"Vul bedrag, categorie en datum in, en voeg desgewenst een korte notitie toe.",
+  tourMoney5T:"Recente boekingen",
+  tourMoney5:"Zoek en filter hier, of download een CSV-bestand van je boekingen."},
+es:{tourAiLabel:"Guía de IA", tourAiReplay:"Mostrar de nuevo la guía de IA",
+  tourAi1T:"Escríbelo con naturalidad",
+  tourAi1:"Escribe una frase como la dirías: «Mañana a las 9 llamar a Thomas». Se detectan el título, la fecha y la hora.",
+  tourAi2T:"O dilo en voz alta",
+  tourAi2:"Toca el micrófono y di tu recordatorio sin escribir.",
+  tourAi3T:"La IA es tu elección",
+  tourAi3:"Solo con tu permiso se envía tu frase a la IA, y no se guarda. Gratis: 10 textos y 5 voces al día.",
+  tourAi4T:"Revisa antes de guardar",
+  tourAi4:"Toca Revisar para ver una vista previa editable. No se guarda nada hasta que lo confirmes.",
+  tourMoneyLabel:"Guía de presupuesto", tourMoneyReplay:"Mostrar de nuevo la guía de presupuesto",
+  tourMoney1T:"Tu moneda",
+  tourMoney1:"Elige aquí tu moneda. Cambiarla solo cambia la etiqueta, nunca tus importes.",
+  tourMoney2T:"Hoy y este mes",
+  tourMoney2:"Tus ingresos, gastos y saldo de hoy y de este mes, siempre de un vistazo.",
+  tourMoney3T:"¿Ingreso o gasto?",
+  tourMoney3:"Si entró dinero, toca Ingresos; si salió, toca Gastos.",
+  tourMoney4T:"Importe y categoría",
+  tourMoney4:"Escribe el importe, la categoría y la fecha, y añade una nota corta si quieres.",
+  tourMoney5T:"Movimientos recientes",
+  tourMoney5:"Busca y filtra aquí, o descarga un archivo CSV con tus movimientos."},
+ar:{tourAiLabel:"دليل الذكاء الاصطناعي", tourAiReplay:"إظهار دليل الذكاء الاصطناعي مجددًا",
+  tourAi1T:"اكتبه كما تقوله",
+  tourAi1:"اكتب جملة كما تقولها: «غدًا الساعة ٩ أتصل بتوماس». وسيُقرأ منها العنوان والتاريخ والوقت.",
+  tourAi2T:"أو قله بصوتك",
+  tourAi2:"اضغط الميكروفون وقل تذكيرك بصوت عالٍ دون كتابة.",
+  tourAi3T:"الذكاء الاصطناعي اختيارك",
+  tourAi3:"لا تُرسَل جملتك إلى الذكاء الاصطناعي إلا بإذنك، ولا تُحفَظ. مجانًا: ١٠ نصوص و٥ أصوات يوميًا.",
+  tourAi4T:"راجع قبل الحفظ",
+  tourAi4:"اضغط «تحقق» لترى معاينة قابلة للتحرير. لا يُحفَظ شيء حتى تؤكده.",
+  tourMoneyLabel:"دليل الدخل والمصروفات", tourMoneyReplay:"إظهار دليل الدخل والمصروفات مجددًا",
+  tourMoney1T:"عملتك",
+  tourMoney1:"اختر عملتك هنا. تغييرها يغيّر الاسم فقط، لا المبالغ أبدًا.",
+  tourMoney2T:"اليوم وهذا الشهر",
+  tourMoney2:"دخلك ومصروفاتك ورصيدك لليوم وهذا الشهر، دائمًا بنظرة واحدة.",
+  tourMoney3T:"دخل أم مصروف؟",
+  tourMoney3:"إن دخل مال اضغط «الدخل»، وإن خرج اضغط «المصروفات».",
+  tourMoney4T:"المبلغ والفئة",
+  tourMoney4:"أدخل المبلغ والفئة والتاريخ، وأضف ملاحظة قصيرة إن أردت.",
+  tourMoney5T:"القيود الأخيرة",
+  tourMoney5:"ابحث وصفِّ هنا، أو نزّل ملف CSV بقيودك."},
+tr:{tourAiLabel:"Yapay zekâ rehberi", tourAiReplay:"Yapay zekâ rehberini yeniden göster",
+  tourAi1T:"Doğalca yazın",
+  tourAi1:"Cümlenizi söylediğiniz gibi yazın: “Yarın saat 9'da Thomas'ı ara”. Başlık, tarih ve saat içinden okunur.",
+  tourAi2T:"Ya da söyleyin",
+  tourAi2:"Mikrofona dokunun ve hatırlatmanızı yazmadan sesli söyleyin.",
+  tourAi3T:"Yapay zekâ sizin seçiminiz",
+  tourAi3:"Cümleniz yalnızca izninizle yapay zekâya gönderilir ve saklanmaz. Ücretsiz: günde 10 metin, 5 ses.",
+  tourAi4T:"Kaydetmeden önce kontrol edin",
+  tourAi4:"Düzenlenebilir önizleme için Kontrol et düğmesine dokunun. Onaylayana kadar hiçbir şey kaydedilmez.",
+  tourMoneyLabel:"Bütçe rehberi", tourMoneyReplay:"Bütçe rehberini yeniden göster",
+  tourMoney1T:"Para biriminiz",
+  tourMoney1:"Para biriminizi buradan seçin. Değiştirmek yalnızca etiketi değiştirir, tutarları asla.",
+  tourMoney2T:"Bugün ve bu ay",
+  tourMoney2:"Bugünün ve bu ayın gelir, gider ve bakiyesi, her zaman tek bakışta.",
+  tourMoney3T:"Gelir mi gider mi?",
+  tourMoney3:"Para girdiyse Gelir, çıktıysa Gider düğmesine dokunun.",
+  tourMoney4T:"Tutar ve kategori",
+  tourMoney4:"Tutarı, kategoriyi ve tarihi girin; isterseniz kısa bir not da ekleyin.",
+  tourMoney5T:"Son kayıtlar",
+  tourMoney5:"Burada arama yapıp filtreleyin ya da kayıtlarınızı CSV olarak indirin."}
+};
+Object.keys(TOUR2_STR).forEach(function(l){
+  if (!STR[l]) STR[l] = {};
+  Object.keys(TOUR2_STR[l]).forEach(function(k){ STR[l][k] = TOUR2_STR[l][k]; });
+});
+
+/* ---------- strings for the section coach tours ----------
+   One tiny glass guide per section, in the same voice as the
+   welcome / AI / Budget tours: short, complete, native wording. */
+var TOUR3_STR = {
+en:{tourReplayTitle:"Replay a guide",
+  tourHomeLabel:"Reminders guide",
+  tourHome1T:"Your deadlines",
+  tourHome1:"Every reminder lives here, nearest first. Red is overdue, orange is due soon, green is safe.",
+  tourHome2T:"Search",
+  tourHome2:"Type a title, note or category to find a reminder fast.",
+  tourHome3T:"Filters",
+  tourHome3:"Narrow the list by time or room — overdue, today, this month, or one category.",
+  tourTplLabel:"Templates guide",
+  tourTpl1T:"Pick a template",
+  tourTpl1:"Tap one, choose the date, done — repeat, alert and prep steps are already set.",
+  tourTpl2T:"Premium templates",
+  tourTpl2:"Locked templates open with Premium. The free ones stay free, always.",
+  tourTpl3T:"Something else?",
+  tourTpl3:"No template fits? Add your own reminder with your own title and date.",
+  tourYearLabel:"Yearly overview guide",
+  tourYear1T:"Your whole year",
+  tourYear1:"Every deadline month by month. Use the arrows to move between years.",
+  tourYear2T:"Month by month",
+  tourYear2:"Each month shows what is due. Premium lists every reminder; free shows the count.",
+  tourYear3T:"Your calendar",
+  tourYear3:"Ten calendars to pick from in the Menu — Gregorian, Jalali, Hijri and more — and dates follow your choice everywhere.",
+  tourPremLabel:"Premium guide",
+  tourPrem1T:"What Premium adds",
+  tourPrem1:"Unlimited reminders, every template, the full year, more AI, photos and invoices.",
+  tourPrem2T:"Try it free",
+  tourPrem2:"Preview Premium on this device to try everything — no payment, nothing charged.",
+  tourPrem3T:"Pi payment soon",
+  tourPrem3:"Paying with Pi is coming. Until then the preview unlocks Premium here, for free.",
+  tourMenuLabel:"Menu & settings guide",
+  tourMenu1T:"Help & guide",
+  tourMenu1:"Step-by-step help for everything, plus replaying any of these little guides.",
+  tourMenu2T:"Language & appearance",
+  tourMenu2:"Six languages, light or dark. Your choice is remembered on this device.",
+  tourMenu3T:"Calendar",
+  tourMenu3:"Choose from ten calendars, Gregorian and Jalali included. Reminders keep their real day either way.",
+  tourMenu4T:"Alerts",
+  tourMenu4:"Turn on notifications so HavenDue can warn you before a deadline, not just in the app.",
+  tourDataLabel:"Backup & data guide",
+  tourData1T:"Your data stays yours",
+  tourData1:"Everything is stored on this device only. A backup file keeps it safe.",
+  tourData2T:"Export a backup",
+  tourData2:"Save one file with reminders, budget and invoices. Photos stay on the device.",
+  tourData3T:"Import & calendar",
+  tourData3:"Import brings a backup back — every reminder, even past the free limit. Or export to your calendar app.",
+  tourInvLabel:"Invoices guide",
+  tourInv1T:"Invoices",
+  tourInv1:"Make a tidy invoice, track who still has to pay, and print or save it as PDF.",
+  tourInv2T:"New invoice",
+  tourInv2:"Fill in your client and items — VAT and totals are worked out for you.",
+  tourInv3T:"Paid or waiting",
+  tourInv3:"Mark invoices paid with one tap. Free includes 3 a month; Premium is unlimited.",
+  tourPhotoLabel:"Photos guide",
+  tourPhoto1T:"Document photos",
+  tourPhoto1:"Attach a photo of the document or receipt, right where it belongs.",
+  tourPhoto2T:"Add a photo",
+  tourPhoto2:"Tap to pick or take a photo. Free includes 3 photos; Premium removes the limit.",
+  tourPhoto3T:"Private by design",
+  tourPhoto3:"Photos are compressed, stored only on this device, never uploaded, and not in backups.",
+  tourDoneLabel:"Done & history guide",
+  tourDone1T:"Done & history",
+  tourDone1:"Finished reminders rest here, out of your way but never lost.",
+  tourDone2T:"Restore or delete",
+  tourDone2:"Bring one back with Restore, or delete it for good.",
+  tourDone3T:"History",
+  tourDone3:"Repeating reminders leave a trail here each time they renew or complete."},
+fa:{tourReplayTitle:"نمایش دوبارهٔ راهنماها",
+  tourHomeLabel:"راهنمای یادآورها",
+  tourHome1T:"موعدهای شما",
+  tourHome1:"همهٔ یادآورها اینجا هستند، نزدیک‌ترین اول. قرمز یعنی گذشته، نارنجی یعنی نزدیک است و سبز یعنی خیالتان راحت باشد.",
+  tourHome2T:"جست‌وجو",
+  tourHome2:"عنوان، یادداشت یا دسته را بنویسید تا یادآور را سریع پیدا کنید.",
+  tourHome3T:"فیلترها",
+  tourHome3:"فهرست را بر اساس زمان یا بخش محدود کنید؛ گذشته، امروز، این ماه یا یک دستهٔ خاص.",
+  tourTplLabel:"راهنمای قالب‌ها",
+  tourTpl1T:"یک قالب انتخاب کنید",
+  tourTpl1:"روی قالب بزنید، تاریخ را انتخاب کنید، تمام شد؛ تکرار، هشدار و قدم‌های آماده‌سازی از قبل تنظیم شده‌اند.",
+  tourTpl2T:"قالب‌های پریمیوم",
+  tourTpl2:"قالب‌های قفل‌دار با پریمیوم باز می‌شوند. قالب‌های رایگان همیشه رایگان می‌مانند.",
+  tourTpl3T:"چیز دیگری می‌خواهید؟",
+  tourTpl3:"اگر قالبی مناسب نیست، یادآور خودتان را با عنوان و تاریخ دلخواه اضافه کنید.",
+  tourYearLabel:"راهنمای نمای سالانه",
+  tourYear1T:"کل سال شما",
+  tourYear1:"همهٔ موعدها ماه‌به‌ماه اینجا هستند. با پیکان‌ها بین سال‌ها جابه‌جا شوید.",
+  tourYear2T:"ماه‌به‌ماه",
+  tourYear2:"هر ماه نشان می‌دهد چه چیزی سررسید دارد. پریمیوم همهٔ یادآورها را فهرست می‌کند و نسخهٔ رایگان تعدادشان را نشان می‌دهد.",
+  tourYear3T:"تقویم شما",
+  tourYear3:"در منو از میان ده تقویم انتخاب کنید؛ میلادی، شمسی، قمری و بیشتر. تاریخ‌ها همه‌جا بر همان اساس می‌شوند.",
+  tourPremLabel:"راهنمای پریمیوم",
+  tourPrem1T:"پریمیوم چه اضافه می‌کند",
+  tourPrem1:"یادآور نامحدود، همهٔ قالب‌ها، نمای کامل سال، هوش مصنوعی بیشتر، عکس و فاکتور.",
+  tourPrem2T:"رایگان امتحان کنید",
+  tourPrem2:"پیش‌نمایش پریمیوم را روی همین دستگاه فعال کنید تا همه‌چیز را امتحان کنید؛ بدون پرداخت و بدون هیچ هزینه‌ای.",
+  tourPrem3T:"پرداخت با Pi به‌زودی",
+  tourPrem3:"پرداخت با Pi در راه است. تا آن زمان پیش‌نمایش، پریمیوم را اینجا رایگان باز می‌کند.",
+  tourMenuLabel:"راهنمای منو و تنظیمات",
+  tourMenu1T:"راهنما",
+  tourMenu1:"راهنمای قدم‌به‌قدم همهٔ بخش‌ها، به‌علاوهٔ نمایش دوبارهٔ هرکدام از این راهنماهای کوچک.",
+  tourMenu2T:"زبان و ظاهر",
+  tourMenu2:"شش زبان، روشن یا تیره. انتخابتان روی همین دستگاه به خاطر سپرده می‌شود.",
+  tourMenu3T:"تقویم",
+  tourMenu3:"از میان ده تقویم، از جمله میلادی و شمسی، انتخاب کنید. یادآورها در هر حالت روز واقعی خودشان را حفظ می‌کنند.",
+  tourMenu4T:"هشدارها",
+  tourMenu4:"نوتیفیکیشن را روشن کنید تا HavenDue پیش از موعد هم خبرتان کند، نه فقط داخل اپ.",
+  tourDataLabel:"راهنمای پشتیبان و داده‌ها",
+  tourData1T:"داده‌هایتان مال خودتان است",
+  tourData1:"همه‌چیز فقط روی همین دستگاه ذخیره می‌شود. فایل پشتیبان آن را امن نگه می‌دارد.",
+  tourData2T:"گرفتن پشتیبان",
+  tourData2:"یک فایل با یادآورها، دخل‌وخرج و فاکتورها ذخیره کنید. عکس‌ها روی دستگاه می‌مانند.",
+  tourData3T:"واردکردن و تقویم",
+  tourData3:"با واردکردن، پشتیبان برمی‌گردد؛ همهٔ یادآورها، حتی بیشتر از حد رایگان. یا آن‌ها را به اپ تقویمتان بفرستید.",
+  tourInvLabel:"راهنمای فاکتورها",
+  tourInv1T:"فاکتورها",
+  tourInv1:"فاکتور مرتب بسازید، ببینید چه کسی هنوز باید پرداخت کند و آن را چاپ یا PDF کنید.",
+  tourInv2T:"فاکتور جدید",
+  tourInv2:"مشتری و اقلام را وارد کنید؛ مالیات بر ارزش افزوده و جمع‌ها خودکار حساب می‌شوند.",
+  tourInv3T:"پرداخت‌شده یا در انتظار",
+  tourInv3:"با یک ضربه فاکتور را پرداخت‌شده علامت بزنید. رایگان ماهی ۳ فاکتور دارد و پریمیوم نامحدود است.",
+  tourPhotoLabel:"راهنمای عکس‌ها",
+  tourPhoto1T:"عکس سند",
+  tourPhoto1:"عکس سند یا رسید را همان‌جا که به آن مربوط است ضمیمه کنید.",
+  tourPhoto2T:"افزودن عکس",
+  tourPhoto2:"بزنید تا عکس انتخاب کنید یا بگیرید. رایگان ۳ عکس دارد و پریمیوم این حد را برمی‌دارد.",
+  tourPhoto3T:"خصوصی، از اساس",
+  tourPhoto3:"عکس‌ها فشرده می‌شوند، فقط روی همین دستگاه می‌مانند، هرگز آپلود نمی‌شوند و در پشتیبان هم نیستند.",
+  tourDoneLabel:"راهنمای انجام‌شده‌ها و سابقه",
+  tourDone1T:"انجام‌شده‌ها و سابقه",
+  tourDone1:"یادآورهای تمام‌شده اینجا استراحت می‌کنند؛ دور از دست‌وپا، اما هرگز گم نمی‌شوند.",
+  tourDone2T:"برگرداندن یا حذف",
+  tourDone2:"با «برگردان» یکی را برگردانید یا برای همیشه حذفش کنید.",
+  tourDone3T:"سابقه",
+  tourDone3:"یادآورهای تکرارشونده هر بار که تمدید یا کامل می‌شوند، اینجا ردّی از خودشان می‌گذارند."},
+nl:{tourReplayTitle:"Een gids opnieuw tonen",
+  tourHomeLabel:"Gids herinneringen",
+  tourHome1T:"Je deadlines",
+  tourHome1:"Elke herinnering staat hier, de dichtstbijzijnde eerst. Rood is te laat, oranje is binnenkort, groen is veilig.",
+  tourHome2T:"Zoeken",
+  tourHome2:"Typ een titel, notitie of categorie om een herinnering snel te vinden.",
+  tourHome3T:"Filters",
+  tourHome3:"Beperk de lijst op tijd of ruimte — te laat, vandaag, deze maand of één categorie.",
+  tourTplLabel:"Sjablonengids",
+  tourTpl1T:"Kies een sjabloon",
+  tourTpl1:"Tik erop, kies de datum, klaar — herhaling, waarschuwing en voorbereidingsstappen staan al goed.",
+  tourTpl2T:"Premium-sjablonen",
+  tourTpl2:"Vergrendelde sjablonen openen met Premium. De gratis blijven altijd gratis.",
+  tourTpl3T:"Iets anders?",
+  tourTpl3:"Past geen sjabloon? Voeg je eigen herinnering toe met je eigen titel en datum.",
+  tourYearLabel:"Gids jaaroverzicht",
+  tourYear1T:"Je hele jaar",
+  tourYear1:"Elke deadline maand voor maand. Met de pijlen ga je tussen jaren heen en weer.",
+  tourYear2T:"Maand voor maand",
+  tourYear2:"Elke maand laat zien wat er vervalt. Premium toont elke herinnering; gratis toont het aantal.",
+  tourYear3T:"Je kalender",
+  tourYear3:"Kies in het Menu uit tien kalenders — Gregoriaans, Jalali, Hijri en meer — en datums volgen je keuze overal.",
+  tourPremLabel:"Premium-gids",
+  tourPrem1T:"Wat Premium toevoegt",
+  tourPrem1:"Onbeperkt herinneringen, alle sjablonen, het volledige jaar, meer AI, foto's en facturen.",
+  tourPrem2T:"Probeer het gratis",
+  tourPrem2:"Bekijk Premium op dit apparaat om alles te proberen — geen betaling, niets wordt afgeschreven.",
+  tourPrem3T:"Pi-betaling binnenkort",
+  tourPrem3:"Betalen met Pi komt eraan. Tot dan ontgrendelt de preview Premium hier gratis.",
+  tourMenuLabel:"Gids menu & instellingen",
+  tourMenu1T:"Help & gids",
+  tourMenu1:"Stap-voor-stap hulp voor alles, plus het opnieuw tonen van deze kleine gidsen.",
+  tourMenu2T:"Taal & weergave",
+  tourMenu2:"Zes talen, licht of donker. Je keuze wordt op dit apparaat onthouden.",
+  tourMenu3T:"Kalender",
+  tourMenu3:"Kies uit tien kalenders, waaronder Gregoriaans en Jalali. Herinneringen houden hoe dan ook hun echte dag.",
+  tourMenu4T:"Waarschuwingen",
+  tourMenu4:"Zet meldingen aan, zodat HavenDue je vóór een deadline waarschuwt, niet alleen in de app.",
+  tourDataLabel:"Gids back-up & gegevens",
+  tourData1T:"Je gegevens blijven van jou",
+  tourData1:"Alles wordt alleen op dit apparaat bewaard. Een back-upbestand houdt het veilig.",
+  tourData2T:"Back-up exporteren",
+  tourData2:"Bewaar één bestand met herinneringen, budget en facturen. Foto's blijven op het apparaat.",
+  tourData3T:"Importeren & kalender",
+  tourData3:"Importeren zet een back-up terug — elke herinnering, ook boven de gratis limiet. Of exporteer naar je agenda-app.",
+  tourInvLabel:"Facturengids",
+  tourInv1T:"Facturen",
+  tourInv1:"Maak een nette factuur, zie wie nog moet betalen en print hem of bewaar als pdf.",
+  tourInv2T:"Nieuwe factuur",
+  tourInv2:"Vul je klant en regels in — btw en totalen worden voor je uitgerekend.",
+  tourInv3T:"Betaald of wachtend",
+  tourInv3:"Markeer facturen met één tik als betaald. Gratis: 3 per maand; Premium is onbeperkt.",
+  tourPhotoLabel:"Fotogids",
+  tourPhoto1T:"Documentfoto's",
+  tourPhoto1:"Voeg een foto van het document of de bon toe, precies waar hij hoort.",
+  tourPhoto2T:"Foto toevoegen",
+  tourPhoto2:"Tik om een foto te kiezen of te maken. Gratis: 3 foto's; Premium haalt de limiet weg.",
+  tourPhoto3T:"Privé van opzet",
+  tourPhoto3:"Foto's worden verkleind, alleen op dit apparaat bewaard, nooit geüpload en zitten niet in back-ups.",
+  tourDoneLabel:"Gids gedaan & geschiedenis",
+  tourDone1T:"Gedaan & geschiedenis",
+  tourDone1:"Afgeronde herinneringen rusten hier, uit de weg maar nooit kwijt.",
+  tourDone2T:"Herstellen of verwijderen",
+  tourDone2:"Haal er een terug met Herstellen, of verwijder hem voorgoed.",
+  tourDone3T:"Geschiedenis",
+  tourDone3:"Herhalende herinneringen laten hier een spoor achter, telkens als ze verlengen of afronden."},
+es:{tourReplayTitle:"Repetir una guía",
+  tourHomeLabel:"Guía de recordatorios",
+  tourHome1T:"Tus vencimientos",
+  tourHome1:"Cada recordatorio vive aquí, el más cercano primero. Rojo es vencido, naranja es pronto y verde es seguro.",
+  tourHome2T:"Buscar",
+  tourHome2:"Escribe un título, una nota o una categoría para encontrar un recordatorio al instante.",
+  tourHome3T:"Filtros",
+  tourHome3:"Acota la lista por tiempo o estancia: vencidos, hoy, este mes o una categoría.",
+  tourTplLabel:"Guía de plantillas",
+  tourTpl1T:"Elige una plantilla",
+  tourTpl1:"Tócala, elige la fecha y listo: repetición, aviso y pasos de preparación ya vienen puestos.",
+  tourTpl2T:"Plantillas Premium",
+  tourTpl2:"Las plantillas bloqueadas se abren con Premium. Las gratuitas seguirán siendo gratuitas siempre.",
+  tourTpl3T:"¿Otra cosa?",
+  tourTpl3:"¿Ninguna plantilla encaja? Añade tu propio recordatorio con tu título y tu fecha.",
+  tourYearLabel:"Guía del resumen anual",
+  tourYear1T:"Todo tu año",
+  tourYear1:"Cada vencimiento mes a mes. Usa las flechas para moverte entre años.",
+  tourYear2T:"Mes a mes",
+  tourYear2:"Cada mes muestra lo que vence. Premium lista cada recordatorio; la versión gratuita muestra el número.",
+  tourYear3T:"Tu calendario",
+  tourYear3:"Elige entre diez calendarios en el Menú —gregoriano, jalalí, hégira y más— y las fechas seguirán tu elección en todas partes.",
+  tourPremLabel:"Guía Premium",
+  tourPrem1T:"Qué añade Premium",
+  tourPrem1:"Recordatorios ilimitados, todas las plantillas, el año completo, más IA, fotos y facturas.",
+  tourPrem2T:"Pruébalo gratis",
+  tourPrem2:"Previsualiza Premium en este dispositivo para probarlo todo, sin pagar y sin cargos.",
+  tourPrem3T:"Pago con Pi, pronto",
+  tourPrem3:"Pagar con Pi está en camino. Hasta entonces, la vista previa desbloquea Premium aquí gratis.",
+  tourMenuLabel:"Guía de menú y ajustes",
+  tourMenu1T:"Ayuda y guía",
+  tourMenu1:"Ayuda paso a paso para todo, y la opción de repetir cualquiera de estas guías.",
+  tourMenu2T:"Idioma y apariencia",
+  tourMenu2:"Seis idiomas, claro u oscuro. Tu elección se recuerda en este dispositivo.",
+  tourMenu3T:"Calendario",
+  tourMenu3:"Elige entre diez calendarios, incluidos el gregoriano y el jalalí. Los recordatorios conservan su día real en todos los casos.",
+  tourMenu4T:"Avisos",
+  tourMenu4:"Activa las notificaciones para que HavenDue te avise antes de un vencimiento, no solo en la app.",
+  tourDataLabel:"Guía de copia y datos",
+  tourData1T:"Tus datos son tuyos",
+  tourData1:"Todo se guarda solo en este dispositivo. Un archivo de copia lo mantiene a salvo.",
+  tourData2T:"Exportar una copia",
+  tourData2:"Guarda un archivo con recordatorios, presupuesto y facturas. Las fotos se quedan en el dispositivo.",
+  tourData3T:"Importar y calendario",
+  tourData3:"Importar restaura una copia: cada recordatorio, incluso por encima del límite gratuito. O expórtalos a tu app de calendario.",
+  tourInvLabel:"Guía de facturas",
+  tourInv1T:"Facturas",
+  tourInv1:"Crea una factura ordenada, sigue quién falta por pagar e imprímela o guárdala en PDF.",
+  tourInv2T:"Nueva factura",
+  tourInv2:"Completa tu cliente y los conceptos: el IVA y los totales se calculan por ti.",
+  tourInv3T:"Pagada o en espera",
+  tourInv3:"Marca las facturas como pagadas con un toque. Gratis incluye 3 al mes; Premium es ilimitado.",
+  tourPhotoLabel:"Guía de fotos",
+  tourPhoto1T:"Fotos de documentos",
+  tourPhoto1:"Adjunta una foto del documento o del recibo, justo donde pertenece.",
+  tourPhoto2T:"Añadir una foto",
+  tourPhoto2:"Toca para elegir o hacer una foto. Gratis incluye 3 fotos; Premium elimina el límite.",
+  tourPhoto3T:"Privado por diseño",
+  tourPhoto3:"Las fotos se comprimen, se guardan solo en este dispositivo, nunca se suben y no van en las copias.",
+  tourDoneLabel:"Guía de hechos e historial",
+  tourDone1T:"Hechos e historial",
+  tourDone1:"Los recordatorios terminados descansan aquí, sin estorbar pero nunca perdidos.",
+  tourDone2T:"Restaurar o eliminar",
+  tourDone2:"Recupera uno con Restaurar o elimínalo para siempre.",
+  tourDone3T:"Historial",
+  tourDone3:"Los recordatorios recurrentes dejan aquí una huella cada vez que se renuevan o se completan."},
+ar:{tourReplayTitle:"إعادة عرض دليل",
+  tourHomeLabel:"دليل التذكيرات",
+  tourHome1T:"مواعيدك النهائية",
+  tourHome1:"كل تذكير يعيش هنا، والأقرب أولًا. الأحمر متأخر، والبرتقالي قريب، والأخضر آمن.",
+  tourHome2T:"البحث",
+  tourHome2:"اكتب عنوانًا أو ملاحظة أو فئة لتجد التذكير بسرعة.",
+  tourHome3T:"عوامل التصفية",
+  tourHome3:"ضيّق القائمة حسب الوقت أو الغرفة: المتأخرة، اليوم، هذا الشهر، أو فئة واحدة.",
+  tourTplLabel:"دليل القوالب",
+  tourTpl1T:"اختر قالبًا",
+  tourTpl1:"اضغطه واختر التاريخ وانتهى؛ التكرار والتنبيه وخطوات التحضير مضبوطة مسبقًا.",
+  tourTpl2T:"قوالب Premium",
+  tourTpl2:"القوالب المقفلة تُفتح مع Premium. والمجانية تبقى مجانية دائمًا.",
+  tourTpl3T:"شيء آخر؟",
+  tourTpl3:"لا يناسبك أي قالب؟ أضف تذكيرك الخاص بعنوانك وتاريخك.",
+  tourYearLabel:"دليل النظرة السنوية",
+  tourYear1T:"عامك كله",
+  tourYear1:"كل المواعيد شهرًا بشهر. استخدم الأسهم للتنقل بين السنوات.",
+  tourYear2T:"شهرًا بشهر",
+  tourYear2:"كل شهر يُظهر ما يستحق. Premium يسرد كل تذكير، والمجاني يُظهر العدد.",
+  tourYear3T:"تقويمك",
+  tourYear3:"اختر من عشرة تقاويم في القائمة — الميلادي والجلالي والهجري وغيرها — وستتبع التواريخ اختيارك في كل مكان.",
+  tourPremLabel:"دليل Premium",
+  tourPrem1T:"ما يضيفه Premium",
+  tourPrem1:"تذكيرات غير محدودة، كل القوالب، العام الكامل، ذكاء اصطناعي أكثر، صور وفواتير.",
+  tourPrem2T:"جرّبه مجانًا",
+  tourPrem2:"عاين Premium على هذا الجهاز لتجربة كل شيء، دون دفع ودون أي خصم.",
+  tourPrem3T:"الدفع بـ Pi قريبًا",
+  tourPrem3:"الدفع بـ Pi في الطريق. وحتى ذلك الحين تفتح المعاينة Premium هنا مجانًا.",
+  tourMenuLabel:"دليل القائمة والإعدادات",
+  tourMenu1T:"المساعدة والدليل",
+  tourMenu1:"مساعدة خطوة بخطوة لكل شيء، مع إعادة عرض أيٍّ من هذه الأدلة الصغيرة.",
+  tourMenu2T:"اللغة والمظهر",
+  tourMenu2:"ست لغات، فاتح أو داكن. يُحفَظ اختيارك على هذا الجهاز.",
+  tourMenu3T:"التقويم",
+  tourMenu3:"اختر من عشرة تقاويم، منها الميلادي والجلالي. تحتفظ التذكيرات بيومها الحقيقي في كل الحالات.",
+  tourMenu4T:"التنبيهات",
+  tourMenu4:"فعّل الإشعارات لينبّهك HavenDue قبل الموعد، لا داخل التطبيق فقط.",
+  tourDataLabel:"دليل النسخ الاحتياطي والبيانات",
+  tourData1T:"بياناتك تبقى لك",
+  tourData1:"كل شيء يُحفَظ على هذا الجهاز فقط. وملف النسخة الاحتياطية يحفظه بأمان.",
+  tourData2T:"تصدير نسخة احتياطية",
+  tourData2:"احفظ ملفًا واحدًا فيه التذكيرات والميزانية والفواتير. الصور تبقى على الجهاز.",
+  tourData3T:"الاستيراد والتقويم",
+  tourData3:"الاستيراد يعيد النسخة الاحتياطية: كل تذكير، حتى فوق الحد المجاني. أو صدّرها إلى تطبيق تقويمك.",
+  tourInvLabel:"دليل الفواتير",
+  tourInv1T:"الفواتير",
+  tourInv1:"أنشئ فاتورة مرتبة، وتابع من لم يدفع بعد، واطبعها أو احفظها PDF.",
+  tourInv2T:"فاتورة جديدة",
+  tourInv2:"املأ بيانات عميلك والبنود؛ تُحسَب ضريبة القيمة المضافة والمجاميع عنك.",
+  tourInv3T:"مدفوعة أم بانتظار الدفع",
+  tourInv3:"علّم الفواتير مدفوعة بضغطة واحدة. المجاني يشمل ٣ شهريًا، وPremium غير محدود.",
+  tourPhotoLabel:"دليل الصور",
+  tourPhoto1T:"صور المستندات",
+  tourPhoto1:"أرفق صورة المستند أو الإيصال في مكانها الصحيح تمامًا.",
+  tourPhoto2T:"إضافة صورة",
+  tourPhoto2:"اضغط لاختيار صورة أو التقاطها. المجاني يشمل ٣ صور، وPremium يزيل الحد.",
+  tourPhoto3T:"خصوصية بالتصميم",
+  tourPhoto3:"تُضغَط الصور وتُحفَظ على هذا الجهاز فقط، ولا تُرفَع أبدًا، وليست في النسخ الاحتياطية.",
+  tourDoneLabel:"دليل المنجزة والسجل",
+  tourDone1T:"المنجزة والسجل",
+  tourDone1:"التذكيرات المنتهية تستريح هنا، بعيدًا عن طريقك لكنها لا تضيع أبدًا.",
+  tourDone2T:"استعادة أو حذف",
+  tourDone2:"أعد واحدًا بزر الاستعادة، أو احذفه نهائيًا.",
+  tourDone3T:"السجل",
+  tourDone3:"تترك التذكيرات المتكررة أثرًا هنا في كل مرة تتجدد أو تكتمل."},
+tr:{tourReplayTitle:"Bir rehberi yeniden göster",
+  tourHomeLabel:"Hatırlatma rehberi",
+  tourHome1T:"Son tarihleriniz",
+  tourHome1:"Her hatırlatma burada, en yakını önce. Kırmızı gecikmiş, turuncu yaklaşmış, yeşil güvenli demek.",
+  tourHome2T:"Ara",
+  tourHome2:"Bir hatırlatmayı hızlıca bulmak için başlık, not veya kategori yazın.",
+  tourHome3T:"Filtreler",
+  tourHome3:"Listeyi zamana veya odaya göre daraltın: gecikenler, bugün, bu ay veya tek bir kategori.",
+  tourTplLabel:"Şablon rehberi",
+  tourTpl1T:"Bir şablon seçin",
+  tourTpl1:"Dokunun, tarihi seçin, bitti; tekrar, uyarı ve hazırlık adımları çoktan ayarlı.",
+  tourTpl2T:"Premium şablonlar",
+  tourTpl2:"Kilitli şablonlar Premium ile açılır. Ücretsiz olanlar her zaman ücretsiz kalır.",
+  tourTpl3T:"Başka bir şey mi?",
+  tourTpl3:"Hiçbir şablon uymuyor mu? Kendi başlığınız ve tarihinizle hatırlatmanızı ekleyin.",
+  tourYearLabel:"Yıllık genel bakış rehberi",
+  tourYear1T:"Tüm yılınız",
+  tourYear1:"Her son tarih ay ay burada. Yıllar arasında oklarla gezinin.",
+  tourYear2T:"Ay ay",
+  tourYear2:"Her ay neyin vadesi geldiğini gösterir. Premium her hatırlatmayı listeler; ücretsiz sürüm sayıyı gösterir.",
+  tourYear3T:"Takviminiz",
+  tourYear3:"Menüden on takvim arasından seçin — Miladi, Celali, Hicri ve daha fazlası — tarihler her yerde seçiminize uysun.",
+  tourPremLabel:"Premium rehberi",
+  tourPrem1T:"Premium ne ekler",
+  tourPrem1:"Sınırsız hatırlatma, tüm şablonlar, tam yıl, daha fazla yapay zekâ, fotoğraflar ve faturalar.",
+  tourPrem2T:"Ücretsiz deneyin",
+  tourPrem2:"Her şeyi denemek için Premium'u bu cihazda önizleyin; ödeme yok, ücret alınmaz.",
+  tourPrem3T:"Pi ödemesi yakında",
+  tourPrem3:"Pi ile ödeme yolda. O zamana kadar önizleme, Premium'u burada ücretsiz açar.",
+  tourMenuLabel:"Menü ve ayarlar rehberi",
+  tourMenu1T:"Yardım ve rehber",
+  tourMenu1:"Her şey için adım adım yardım ve bu küçük rehberleri yeniden gösterme seçeneği.",
+  tourMenu2T:"Dil ve görünüm",
+  tourMenu2:"Altı dil, açık veya koyu. Seçiminiz bu cihazda hatırlanır.",
+  tourMenu3T:"Takvim",
+  tourMenu3:"Miladi ve Celali dahil on takvim arasından seçin. Hatırlatmalar her durumda gerçek gününü korur.",
+  tourMenu4T:"Uyarılar",
+  tourMenu4:"Bildirimleri açın; HavenDue sizi son tarihten önce uyarsın, yalnızca uygulama içinde değil.",
+  tourDataLabel:"Yedek ve veri rehberi",
+  tourData1T:"Verileriniz sizde kalır",
+  tourData1:"Her şey yalnızca bu cihazda saklanır. Bir yedek dosyası onu güvende tutar.",
+  tourData2T:"Yedek dışa aktarın",
+  tourData2:"Hatırlatmalar, bütçe ve faturalarla tek dosya kaydedin. Fotoğraflar cihazda kalır.",
+  tourData3T:"İçe aktarma ve takvim",
+  tourData3:"İçe aktarma yedeği geri getirir; ücretsiz sınırın üzerindekiler dahil her hatırlatma. Ya da takvim uygulamanıza aktarın.",
+  tourInvLabel:"Fatura rehberi",
+  tourInv1T:"Faturalar",
+  tourInv1:"Düzenli bir fatura oluşturun, kimin hâlâ ödeme yapacağını izleyin, yazdırın veya PDF kaydedin.",
+  tourInv2T:"Yeni fatura",
+  tourInv2:"Müşterinizi ve kalemleri doldurun; KDV ve toplamlar sizin için hesaplanır.",
+  tourInv3T:"Ödendi mi, bekliyor mu",
+  tourInv3:"Faturaları tek dokunuşla ödendi işaretleyin. Ücretsiz sürümde ayda 3, Premium'da sınırsız.",
+  tourPhotoLabel:"Fotoğraf rehberi",
+  tourPhoto1T:"Belge fotoğrafları",
+  tourPhoto1:"Belgenin veya fişin fotoğrafını tam ait olduğu yere ekleyin.",
+  tourPhoto2T:"Fotoğraf ekleyin",
+  tourPhoto2:"Fotoğraf seçmek veya çekmek için dokunun. Ücretsiz sürümde 3 fotoğraf; Premium sınırı kaldırır.",
+  tourPhoto3T:"Tasarımı gereği özel",
+  tourPhoto3:"Fotoğraflar sıkıştırılır, yalnızca bu cihazda saklanır, asla yüklenmez ve yedeklerde yer almaz.",
+  tourDoneLabel:"Tamamlananlar ve geçmiş rehberi",
+  tourDone1T:"Tamamlananlar ve geçmiş",
+  tourDone1:"Biten hatırlatmalar burada dinlenir; yolunuzdan çekilir ama asla kaybolmaz.",
+  tourDone2T:"Geri yükleyin veya silin",
+  tourDone2:"Birini Geri yükle ile geri getirin veya kalıcı olarak silin.",
+  tourDone3T:"Geçmiş",
+  tourDone3:"Tekrarlayan hatırlatmalar her yenilendiğinde veya tamamlandığında burada iz bırakır."}
+};
+Object.keys(TOUR3_STR).forEach(function(l){
+  if (!STR[l]) STR[l] = {};
+  Object.keys(TOUR3_STR[l]).forEach(function(k){ STR[l][k] = TOUR3_STR[l][k]; });
+});
+
+var PREP_STEPS = {
+documents:{
+  en:["Take a new photo","Gather your documents","Book an appointment","Set the fee money aside"],
+  fa:["عکس جدید بگیرید","مدارکتان را آماده کنید","نوبت بگیرید","هزینه‌اش را کنار بگذارید"],
+  nl:["Maak een nieuwe foto","Verzamel je documenten","Maak een afspraak","Leg het geld voor de kosten apart"],
+  es:["Hazte una foto nueva","Reúne tus documentos","Pide una cita","Aparta el dinero de la tasa"],
+  ar:["التقط صورة جديدة","جهّز مستنداتك","احجز موعدًا","ضع مبلغ الرسوم جانبًا"],
+  tr:["Yeni bir fotoğraf çektirin","Belgelerinizi hazırlayın","Randevu alın","Ücret için para ayırın"]},
+insurance:{
+  en:["Check what your cover includes","Compare the price with other offers","Find your policy number","Renew and pay before it ends"],
+  fa:["ببینید بیمه‌تان چه چیزهایی را پوشش می‌دهد","قیمت را با پیشنهادهای دیگر مقایسه کنید","شماره بیمه‌نامه را پیدا کنید","پیش از پایانش تمدید و پرداخت کنید"],
+  nl:["Controleer wat je verzekering dekt","Vergelijk de prijs met andere aanbiedingen","Zoek je polisnummer op","Verleng en betaal voordat hij afloopt"],
+  es:["Revisa qué cubre tu seguro","Compara el precio con otras ofertas","Busca tu número de póliza","Renueva y paga antes de que venza"],
+  ar:["تحقق مما يغطيه تأمينك","قارن السعر بعروض أخرى","ابحث عن رقم وثيقتك","جدّد وادفع قبل انتهائه"],
+  tr:["Sigortanızın neleri kapsadığını kontrol edin","Fiyatı diğer tekliflerle karşılaştırın","Poliçe numaranızı bulun","Bitmeden yenileyip ödeyin"]},
+car:{
+  en:["Book the inspection or service","Gather the car papers","Check tyres, lights and fluids","Set the money aside"],
+  fa:["برای معاینه فنی یا سرویس وقت بگیرید","مدارک ماشین را آماده کنید","لاستیک‌ها، چراغ‌ها و مایع‌ها را بررسی کنید","هزینه‌اش را کنار بگذارید"],
+  nl:["Boek de keuring of onderhoudsbeurt","Verzamel de autopapieren","Controleer banden, lichten en vloeistoffen","Leg het geld apart"],
+  es:["Reserva la inspección o la revisión","Reúne los papeles del coche","Revisa neumáticos, luces y líquidos","Aparta el dinero"],
+  ar:["احجز الفحص أو الصيانة","جهّز أوراق السيارة","افحص الإطارات والأضواء والسوائل","ضع المبلغ جانبًا"],
+  tr:["Muayene veya bakım randevusu alın","Araç belgelerini hazırlayın","Lastikleri, farları ve sıvıları kontrol edin","Parayı ayırın"]},
+birthday:{
+  en:["Plan the party or outing","Buy the gift","Order the cake","Invite the guests"],
+  fa:["برای مهمانی یا گردش برنامه‌ریزی کنید","کادو بخرید","کیک سفارش بدهید","مهمان‌ها را دعوت کنید"],
+  nl:["Plan het feest of uitje","Koop het cadeau","Bestel de taart","Nodig de gasten uit"],
+  es:["Planifica la fiesta o la salida","Compra el regalo","Encarga la tarta","Invita a los invitados"],
+  ar:["خطط للحفلة أو النزهة","اشترِ الهدية","اطلب الكعكة","ادعُ الضيوف"],
+  tr:["Partiyi veya geziyi planlayın","Hediyeyi alın","Pastayı sipariş edin","Misafirleri davet edin"]},
+appointment:{
+  en:["Book the appointment","Check the time and place","Prepare what you need to bring","Set the money aside"],
+  fa:["وقت بگیرید","ساعت و محل را بررسی کنید","چیزهایی را که باید ببرید آماده کنید","هزینه‌اش را کنار بگذارید"],
+  nl:["Maak de afspraak","Controleer tijd en plaats","Leg klaar wat je moet meenemen","Leg het geld apart"],
+  es:["Pide la cita","Revisa la hora y el lugar","Prepara lo que debes llevar","Aparta el dinero"],
+  ar:["احجز الموعد","تحقق من الوقت والمكان","جهّز ما تحتاج إلى إحضاره","ضع المبلغ جانبًا"],
+  tr:["Randevuyu alın","Saat ve yeri kontrol edin","Götürmeniz gerekenleri hazırlayın","Parayı ayırın"]},
+generic:{
+  en:["Check what needs doing","Book or arrange it in time","Gather the papers you need","Set the money aside"],
+  fa:["ببینید چه کارهایی لازم است","به‌موقع وقت بگیرید یا هماهنگ کنید","مدارک لازم را آماده کنید","هزینه‌اش را کنار بگذارید"],
+  nl:["Kijk wat er moet gebeuren","Boek of regel het op tijd","Verzamel de papieren die je nodig hebt","Leg het geld apart"],
+  es:["Revisa qué hay que hacer","Resérvalo o prepáralo a tiempo","Reúne los papeles necesarios","Aparta el dinero"],
+  ar:["تحقق مما يجب فعله","احجز أو رتّب الأمر في الوقت المناسب","جهّز الأوراق اللازمة","ضع المبلغ جانبًا"],
+  tr:["Ne yapılması gerektiğini kontrol edin","Zamanında randevu alın veya ayarlayın","Gerekli belgeleri hazırlayın","Parayı ayırın"]}
+};
+var PREP_TPL_KEY = {passport:"documents", idCard:"documents", documentRenewal:"documents",
+  insurance:"insurance", homeInsurance:"insurance", carInsurance:"insurance",
+  warranty:"insurance", carInspection:"car"};
+var PREP_KEYWORDS = {
+  birthday:["birthday","تولد","verjaardag","cumpleaños","cumpleanos","عيد ميلاد","doğum","dogum"],
+  appointment:["nail","ناخن","nagel","uña","unas","أظافر","tırnak","tirnak",
+    "appointment","نوبت","afspraak","cita","موعد","randevu",
+    "dentist","دندان","tandarts","dentista","أسنان","diş","doktor","doctor","پزشک","arts","médico","طبيب"]};
+function prepKeywordKey(title){
+  var s = String(title || "").toLowerCase();
+  for (var key in PREP_KEYWORDS)
+    for (var i = 0; i < PREP_KEYWORDS[key].length; i++)
+      if (s.indexOf(PREP_KEYWORDS[key][i]) >= 0) return key;
+  return null;
+}
+function prepKeyFor(title, category, templateId){
+  return prepKeywordKey(title) || PREP_TPL_KEY[templateId] ||
+    (PREP_STEPS[category] ? category : "generic");
+}
+function prepSuggestions(title, category, templateId){
+  var set = PREP_STEPS[prepKeyFor(title, category, templateId)];
+  return (set[lang] || set.en).map(function(text){ return {text:text, done:false}; });
+}
+var formPrep = [];
+function renderPrepForm(){
+  var box = $("prepFormList");
+  if (!box) return;
+  box.innerHTML = formPrep.map(function(step, i){
+    return '<div class="prep-item' + (step.done ? " done" : "") + '">' +
+      '<input type="checkbox" data-prep-form-toggle="' + i + '"' + (step.done ? " checked" : "") +
+      ' aria-label="' + esc(step.text) + '" /><span>' + esc(step.text) + '</span>' +
+      '<button class="prep-del" type="button" data-prep-del="' + i +
+      '" aria-label="' + esc(t("prepDelete")) + '">×</button></div>';
+  }).join("");
+}
+function prepHTML(r){
+  var steps = r.prep || [];
+  if (!steps.length) return "";
+  var done = steps.filter(function(s){ return s.done; }).length;
+  return '<div class="prep"><div class="prep-head"><span>' + esc(t("prepTitle")) +
+    '</span><span class="prep-count">' +
+    esc(t("prepProgress", {done:fmtNum(done), total:fmtNum(steps.length)})) + '</span></div>' +
+    steps.map(function(step, i){
+      return '<label class="prep-item' + (step.done ? " done" : "") + '">' +
+        '<input type="checkbox" data-prep-toggle="' + esc(r.id) + ':' + i + '"' +
+        (step.done ? " checked" : "") + ' /><span>' + esc(step.text) + '</span></label>';
+    }).join("") + '</div>';
+}
+
 
 /* ---------- strings for the Budget currency + clearer steps ----------
    Currency starts from the language (fa تومان, nl/es EUR,
@@ -4394,42 +5257,72 @@ en:{moneyCurrency:"Currency",
   moneyStep3:"Save it — today’s and this month’s totals update by themselves.",
   moneyAddIncome:"Add income", moneyAddExpense:"Add expense",
   currencyToman:"Iranian toman",
-  moneyHow:"Three easy steps: 1) Choose Income or Expense. 2) Type the amount (pick your currency in the Currency box first if needed). 3) Tap Add — today’s and this month’s totals update by themselves. This is only for tracking; no payment is made here."},
+  moneyHowTitle:"How to add an entry",
+  moneyHow1:"If money came in, tap «Income». If money went out, tap «Expense».",
+  moneyHow2:"Type the amount. If the currency is not right, change it in the «Currency» box.",
+  moneyHow3:"Pick a category and date, and add a short note if you like — for example «Paint for a job» or «Fuel».",
+  moneyHow4:"Tap the button at the bottom to save it. Today’s and this month’s totals update right away.",
+  moneyHowNote:"This is just your own record — no payment is made here."},
 fa:{moneyCurrency:"واحد پول",
   moneyCurrencyHint:"مبلغ‌ها با این واحد نشان داده می‌شوند. از روی زبان‌تان شروع می‌شود؛ عوض‌کردنش فقط برچسب را عوض می‌کند و مبلغ‌ها همان می‌مانند و چیزی تبدیل نمی‌شود.",
   moneyStep1:"درآمد است یا هزینه؟", moneyStep2:"چقدر است و برای چیست؟",
   moneyStep3:"ثبتش کنید؛ جمع امروز و این ماه خودشان به‌روز می‌شوند.",
   moneyAddIncome:"ثبت درآمد", moneyAddExpense:"ثبت هزینه",
   currencyToman:"تومان",
-  moneyHow:"سه قدم ساده: ۱) درآمد یا هزینه را انتخاب کنید. ۲) مبلغ را بنویسید (اگر لازم بود اول واحد پول را در باکس «واحد پول» انتخاب کنید). ۳) «ثبت» را بزنید؛ جمع امروز و این ماه خودشان به‌روز می‌شوند. اینجا فقط ثبت می‌کنید؛ هیچ پرداختی انجام نمی‌شود."},
+  moneyHowTitle:"چطور ثبت کنم؟",
+  moneyHow1:"اگر پول گرفته‌اید، «درآمد» را بزنید؛ اگر پول خرج کرده‌اید، «هزینه» را بزنید.",
+  moneyHow2:"مبلغ را بنویسید. اگر واحد پول درست نیست، از باکس «واحد پول» عوضش کنید.",
+  moneyHow3:"دسته‌بندی و تاریخ را مشخص کنید و اگر خواستید یک یادداشت کوتاه هم بنویسید؛ مثلاً «رنگ پروژه» یا «بنزین».",
+  moneyHow4:"در پایان، دکمهٔ ثبت را بزنید؛ جمع امروز و این ماه همان لحظه حساب می‌شود.",
+  moneyHowNote:"اینجا فقط دخل‌وخرجتان را یادداشت می‌کنید؛ هیچ پرداختی انجام نمی‌شود."},
 nl:{moneyCurrency:"Valuta",
   moneyCurrencyHint:"Bedragen worden in deze valuta getoond. Hij start vanuit je taal; wijzigen verandert alleen het label — je bedragen blijven hetzelfde, er wordt niets omgerekend.",
   moneyStep1:"Inkomsten of uitgaven?", moneyStep2:"Hoeveel, en waarvoor?",
   moneyStep3:"Sla op — de totalen van vandaag en deze maand werken zichzelf bij.",
   moneyAddIncome:"Inkomsten toevoegen", moneyAddExpense:"Uitgave toevoegen",
   currencyToman:"Iraanse toman",
-  moneyHow:"Drie makkelijke stappen: 1) Kies Inkomsten of Uitgaven. 2) Vul het bedrag in (kies eerst je valuta in het valutavak als dat nodig is). 3) Tik op Toevoegen — de totalen van vandaag en deze maand werken zichzelf bij. Dit is alleen om bij te houden; hier wordt niets betaald."},
+  moneyHowTitle:"Zo boek je iets",
+  moneyHow1:"Geld ontvangen? Tik op «Inkomsten». Geld uitgegeven? Tik op «Uitgaven».",
+  moneyHow2:"Vul het bedrag in. Klopt de valuta niet, wijzig die dan in het vak «Valuta».",
+  moneyHow3:"Kies een categorie en datum en schrijf er gerust een korte notitie bij, bijvoorbeeld «Verf voor een klus» of «Brandstof».",
+  moneyHow4:"Tik onderaan op de knop om op te slaan. De totalen van vandaag en deze maand worden meteen bijgewerkt.",
+  moneyHowNote:"Dit is alleen je eigen administratie — hier wordt niets betaald."},
 es:{moneyCurrency:"Moneda",
   moneyCurrencyHint:"Los importes se muestran en esta moneda. Empieza según tu idioma; cambiarla solo cambia la etiqueta: tus importes quedan igual, no se convierte nada.",
   moneyStep1:"¿Ingreso o gasto?", moneyStep2:"¿Cuánto, y para qué?",
   moneyStep3:"Guárdalo: los totales de hoy y de este mes se actualizan solos.",
   moneyAddIncome:"Añadir ingreso", moneyAddExpense:"Añadir gasto",
   currencyToman:"tomán iraní",
-  moneyHow:"Tres pasos fáciles: 1) Elige Ingresos o Gastos. 2) Escribe el importe (elige antes tu moneda en el cuadro Moneda si hace falta). 3) Toca Añadir: los totales de hoy y de este mes se actualizan solos. Esto es solo para llevar la cuenta; aquí no se paga nada."},
+  moneyHowTitle:"Cómo añadir un movimiento",
+  moneyHow1:"Si recibiste dinero, toca «Ingresos». Si gastaste dinero, toca «Gastos».",
+  moneyHow2:"Escribe el importe. Si la moneda no es la correcta, cámbiala en el cuadro «Moneda».",
+  moneyHow3:"Elige una categoría y una fecha, y añade una nota corta si quieres, por ejemplo «Pintura para un trabajo» o «Combustible».",
+  moneyHow4:"Toca el botón de abajo para guardarlo. Los totales de hoy y de este mes se actualizan al momento.",
+  moneyHowNote:"Esto es solo tu propio registro: aquí no se paga nada."},
 ar:{moneyCurrency:"العملة",
   moneyCurrencyHint:"تُعرض المبالغ بهذه العملة. تبدأ من لغتك؛ وتغييرها يغيّر التسمية فقط — تبقى مبالغك كما هي ولا يُحوَّل شيء.",
   moneyStep1:"دخل أم مصروف؟", moneyStep2:"كم، ولماذا؟",
   moneyStep3:"احفظه — يُحسب مجموع اليوم وهذا الشهر تلقائيًا.",
   moneyAddIncome:"إضافة دخل", moneyAddExpense:"إضافة مصروف",
   currencyToman:"تومان إيراني",
-  moneyHow:"ثلاث خطوات سهلة: ١) اختر الدخل أو المصروفات. ٢) اكتب المبلغ (واختر عملتك في مربع العملة أولًا إذا لزم). ٣) اضغط «إضافة» — يُحسب مجموع اليوم وهذا الشهر تلقائيًا. هذا للتسجيل فقط؛ لا يتم أي دفع هنا."},
+  moneyHowTitle:"كيف تضيف سجلًا؟",
+  moneyHow1:"إذا قبضت مالًا، اضغط «الدخل». وإذا صرفت مالًا، اضغط «المصروفات».",
+  moneyHow2:"اكتب المبلغ. وإذا لم تكن العملة صحيحة، غيّرها في مربع «العملة».",
+  moneyHow3:"اختر الفئة والتاريخ، وأضف ملاحظة قصيرة إن أردت، مثل «دهان لعمل» أو «وقود».",
+  moneyHow4:"اضغط الزر في الأسفل لحفظه. يُحسب مجموع اليوم وهذا الشهر فورًا.",
+  moneyHowNote:"هذا سجلّك الخاص فقط؛ لا يتم أي دفع هنا."},
 tr:{moneyCurrency:"Para birimi",
   moneyCurrencyHint:"Tutarlar bu para birimiyle gösterilir. Dilinizden başlar; değiştirmek yalnızca etiketi değiştirir — tutarlarınız aynı kalır, hiçbir şey çevrilmez.",
   moneyStep1:"Gelir mi gider mi?", moneyStep2:"Ne kadar ve ne için?",
   moneyStep3:"Kaydedin — bugünün ve bu ayın toplamları kendiliğinden güncellenir.",
   moneyAddIncome:"Gelir ekle", moneyAddExpense:"Gider ekle",
   currencyToman:"İran tümeni",
-  moneyHow:"Üç kolay adım: 1) Gelir veya Gider seçin. 2) Tutarı yazın (gerekirse önce Para birimi kutusundan para biriminizi seçin). 3) Ekle’ye dokunun — bugünün ve bu ayın toplamları kendiliğinden güncellenir. Burası yalnızca kayıt içindir; burada ödeme yapılmaz."}
+  moneyHowTitle:"Kayıt nasıl eklenir?",
+  moneyHow1:"Para aldıysanız «Gelir»e dokunun. Para harcadıysanız «Gider»e dokunun.",
+  moneyHow2:"Tutarı yazın. Para birimi doğru değilse «Para birimi» kutusundan değiştirin.",
+  moneyHow3:"Bir kategori ve tarih seçin; isterseniz «İş için boya» veya «Yakıt» gibi kısa bir not da ekleyin.",
+  moneyHow4:"Kaydetmek için alttaki düğmeye dokunun. Bugünün ve bu ayın toplamları hemen güncellenir.",
+  moneyHowNote:"Bu yalnızca kendi kaydınızdır; burada ödeme yapılmaz."}
 };
 Object.keys(CURRENCY_STR).forEach(function(l){
   if (!STR[l]) STR[l] = {};
@@ -4868,8 +5761,7 @@ function displayNote(r){
 /* CAL-ENGINE-START */
 function calLocale(cal){ return locale() + "-u-ca-" + cal; }
 function ordinalFromISO(iso){
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return null;
-  var p = String(iso).split("-");
+  var p = String(iso || "").split("-");
   return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000);
 }
 function isoFromOrdinal(ord){
@@ -5646,6 +6538,16 @@ function cleanText(v, max){
   return typeof v === "string"
     ? v.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, " ").slice(0, max) : "";
 }
+function sanitizePrep(list){
+  if (!Array.isArray(list)) return [];
+  var out = [];
+  list.slice(0, 12).forEach(function(step){
+    if (!step || typeof step !== "object") return;
+    var text = cleanText(step.text, 80).trim();
+    if (text) out.push({text:text, done:step.done === true});
+  });
+  return out;
+}
 function sanitize(list, opts){
   if (!Array.isArray(list)) return [];
   var seen = {}, out = [];
@@ -5688,6 +6590,7 @@ function sanitize(list, opts){
       snoozeUntil:parseDate(r.snoozeUntil) ? toISO(parseDate(r.snoozeUntil)) : null,
       photoId:typeof r.photoId === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(r.photoId)
         ? r.photoId : null,
+      prep:sanitizePrep(r.prep),
       history:hist,
       createdAt:typeof r.createdAt === "string" && r.createdAt.length <= 35 && !isNaN(Date.parse(r.createdAt)) ? r.createdAt : null,
       completedAt:typeof r.completedAt === "string" && r.completedAt.length <= 35 && !isNaN(Date.parse(r.completedAt)) ? r.completedAt : null
@@ -6493,9 +7396,16 @@ function deleteViewedPhoto(){
     });
 }
 
-/* Amounts as people type them: Latin, Persian or Arabic digits,
-   thousand separators ( , ٬ ' space ) and a decimal point or
-   comma. Anything else is rejected, never guessed. */
+/* Amounts as people type them, in every language HavenDue
+   speaks: Latin, Persian or Arabic digits; thousand separators
+   ( , . ٬ ' space ) and a decimal point or comma. Dutch,
+   Spanish and Turkish write 1.250,50 where English writes
+   1,250.50 and Persian ۱٬۲۵۰٫۵۰ — all three must mean the
+   same amount, so when both separators appear the last one
+   is the decimal separator, and a lone separator followed by
+   exactly three digits in groups is a thousand separator
+   (2.000 and 2,000 are both two thousand, never two).
+   Anything else is rejected, never guessed. */
 function parseMoneyAmount(text, decimals){
   var maxDec = decimals != null ? decimals : 2;
   var v = qcNormalizeDigits(String(text || ""))
@@ -6782,7 +7692,9 @@ function matchesStatus(r){
 /* Search ignores accents and Arabic/Persian letter variants, so
    "cafe", "كتاب" and "کتاب" all find what the user meant. */
 function normalizeSearch(v){
-  var out = String(v || "").toLowerCase()
+  /* Persian/Arabic digits search like Latin ones, so ۲۰۰۰ and
+     2000 find the same entry. */
+  var out = qcNormalizeDigits(String(v || "")).toLowerCase()
     .replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه")
     .replace(/ı/g, "i");
   try { out = out.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch(e){}
@@ -6861,6 +7773,7 @@ function reminderCard(r){
     '</div>' +
     (displayNote(r) ? '<p class="note">'+esc(displayNote(r))+'</p>' : '') +
     (r.photoId ? photoThumbHTML("reminder", r) : '') +
+    prepHTML(r) +
     '<div class="actions">' +
       '<button class="btn btn-teal" type="button" data-done="'+esc(r.id)+'">'+ICONS.check+esc(t("doneBtn"))+'</button>' +
       '<button class="btn btn-ghost icon-btn" type="button" data-edit="'+esc(r.id)+'" aria-label="'+esc(t("editAria", {title:displayTitle(r)}))+'">'+ICONS.pencil+'</button>' +
@@ -7368,7 +8281,8 @@ function renderMoneyList(){
     if (moneyFilter !== "all" && e.type !== moneyFilter) return false;
     if (!q) return true;
     var hay = normalizeSearch((e.note || "") + " " +
-      moneyCatName(e.category) + " " + e.amount + " " + e.date);
+      moneyCatName(e.category) + " " + e.amount + " " +
+      fmtMoney(e.amount) + " " + e.date);
     return hay.indexOf(q) >= 0;
   });
   wrap.innerHTML = shown.length
@@ -7414,10 +8328,13 @@ function exportMoneyCSV(){
     return;
   }
   var cell = function(v){
+    var isText = typeof v === "string";
     v = String(v == null ? "" : v);
-    /* Spreadsheet formula injection: a note or category that
-       starts with = + - @ must stay text in Excel/Sheets. */
-    if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
+    /* A note or category starting with = + - @ would run as a
+       formula when the CSV is opened in Excel/Sheets; the
+       leading apostrophe keeps it plain text there. Numeric
+       amounts (negative expenses) stay numbers. */
+    if (isText && /^[=+\-@\t\r]/.test(v)) v = "'" + v;
     return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
   };
   var rows = [["Date","Type","Category","Note","Amount","Currency"]];
@@ -7845,12 +8762,6 @@ function openInvoiceForm(editId){
   renderInvoiceForm();
   openSheet("invoiceOverlay");
 }
-function parseInvoiceQty(text){
-  var v = qcNormalizeDigits(String(text == null ? "" : text)).trim()
-    .replace(/\u066b/g, ".").replace(",", ".");
-  if (!/^\d+(\.\d{1,2})?$/.test(v)) return NaN;
-  return parseFloat(v);
-}
 function parseInvoicePrice(text, currency){
   var decimals = currencyDecimals(currency || "EUR");
   var v = qcNormalizeDigits(String(text || "")).trim()
@@ -7858,6 +8769,14 @@ function parseInvoicePrice(text, currency){
   if (new RegExp("^0([.,]0{1," + Math.max(decimals,1) + "})?$").test(v))
     return 0;
   return parseMoneyAmount(text, decimals);
+}
+/* Quantities as people type them: Persian/Arabic digits and a
+   decimal comma or point (1,5 hours, ۲٫۵ ساعت). */
+function parseInvoiceQty(text){
+  var v = qcNormalizeDigits(String(text == null ? "" : text)).trim()
+    .replace(/\u066b/g, ".").replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(v)) return NaN;
+  return parseFloat(v);
 }
 function draftInvoiceForDoc(){
   var d = invoiceDraft;
@@ -8102,7 +9021,7 @@ function updateInvoiceDraftPreview(){
   invoiceDraft.items.forEach(function(it, i){
     var cell = document.querySelector('[data-inv-line-total="' + i + '"]');
     if (!cell) return;
-    var qty = parseFloat(String(it.qty).replace(",", ".")) || 0;
+    var qty = parseInvoiceQty(it.qty) || 0;
     var price = parseInvoicePrice(it.unitPrice, doc.currency) || 0;
     cell.textContent = fmtInvMoney(
       roundCurrency(qty * price, doc.currency), doc.currency);
@@ -9292,6 +10211,11 @@ function showTab(id, scrollMode){
     ? Math.max(0, document.querySelector("main").getBoundingClientRect().top + window.scrollY - 6)
     : 0;
   window.scrollTo({top:top, behavior:reducedMotion() ? "auto" : "smooth"});
+  if (!changed) return;
+  if (id === "money") maybeStartMoneyTour();
+  else if (id === "templates" || id === "year" || id === "premium")
+    maybeStartSectionTour(id, 750, function(){ return activeTab === id; });
+  else if (id === "home"){ maybeStartHomeTour(); maybeStartDoneTour(); }
 }
 /* ---------- menu + guide ---------- */
 var menuView = "main"; /* "main" | "guide" */
@@ -9330,18 +10254,47 @@ function renderMenu(){
   var vars = {limit:FREE_LIMIT,
     freeTpl:TEMPLATES.filter(function(x){ return !x.premium; }).length,
     totalTpl:TEMPLATES.length};
+  /* One small replay button per guide, labelled with the
+     guide's own name in the current language. */
+  var replayGrid = $("tourReplayGrid");
+  if (replayGrid && typeof TOURS === "object" && TOURS)
+    replayGrid.innerHTML = TOUR_REPLAY_ORDER.map(function(id){
+      return '<button class="btn btn-ghost" type="button" data-tour-replay="' +
+        id + '">' + esc(t(TOURS[id].labelKey)) + '</button>';
+    }).join("");
   $("guideList").innerHTML = GUIDE_ITEMS.map(function(item){
+    /* The Budget guide opens with the same four steps as the
+       Budget tab, one per line, then the details below. */
+    var steps = item.textKey === "gMoney"
+      ? '<ol class="guide-steps">' +
+        ["moneyHow1","moneyHow2","moneyHow3","moneyHow4"].map(function(k){
+          return '<li>' + esc(t(k)) + '</li>';
+        }).join("") + '</ol>'
+      : "";
     return '<div class="guide-item"><span class="ic">'+ICONS[item.icon]+'</span>' +
-      '<div><h3>'+esc(t(item.titleKey))+'</h3><p>'+esc(t(item.textKey, vars))+'</p></div></div>';
+      '<div><h3>'+esc(t(item.titleKey))+'</h3>' + steps +
+      '<p>'+esc(t(item.textKey, vars))+'</p></div></div>';
   }).join("");
 }
 function openMenu(){
   menuView = "main";
   menuReturnFocus = document.activeElement;
   renderMenu();
+  var menuSheet = $("menuOverlay").querySelector(".sheet");
+  if (menuSheet) menuSheet.scrollTop = 0;
   openSheet("menuOverlay");
   $("menuBtn").setAttribute("aria-expanded", "true");
   setTimeout(function(){ $("menuCloseBtn").focus({preventScroll:true}); }, 160);
+  /* First menu visit teaches the menu itself; the next one
+     teaches backup & data. Never both at once. */
+  if (!tourSeen("menu"))
+    maybeStartSectionTour("menu", 800, function(){
+      return $("menuOverlay").classList.contains("open") && menuView === "main";
+    });
+  else if (!tourSeen("backup"))
+    maybeStartSectionTour("backup", 800, function(){
+      return $("menuOverlay").classList.contains("open") && menuView === "main";
+    });
 }
 function closeMenu(){
   if (!$("menuOverlay").classList.contains("open")) return;
@@ -9364,6 +10317,363 @@ function showMenuView(view){
     $(view === "guide" ? "guideBackBtn" : "helpRowBtn").focus({preventScroll:true});
   }, 160);
 }
+/* ---------- welcome tour (coach marks) ----------
+   Professional onboarding principles: one feature at a time with
+   a spotlight, short copy, always skippable, progress shown,
+   shown once and remembered, replayable from Menu → Help.
+   Focus is trapped in the card; Escape or tapping the dimmed
+   area dismisses; arrow keys move (flipped in RTL). */
+var TOUR_KEY = "havendue.tour.v1";
+/* One small glass card, a tour per section: welcome on first
+   run, then each section teaches itself the first time it is
+   entered (a tab, the menu, the invoice block scrolling into
+   view, the first photo tap, the first finished reminder).
+   Each is remembered separately and replayable from the guide.
+   A step may list fallback selectors; the first VISIBLE match
+   wins, so the same tour works in a sheet or on the page. */
+var TOURS = {
+  welcome:{key:TOUR_KEY, labelKey:"tourLabel", tab:"home", steps:[
+    {sel:"#quickCapture", titleKey:"tour1T", textKey:"tour1"},
+    {sel:"#qcForm", titleKey:"tour2T", textKey:"tour2"},
+    {sel:"#tab-templates", titleKey:"tour3T", textKey:"tour3"},
+    {sel:"#tab-money", titleKey:"tour4T", textKey:"tour4"},
+    {sel:"#tab-premium", titleKey:"tour5T", textKey:"tour5"}
+  ]},
+  home:{key:"havendue.tour.home.v1", labelKey:"tourHomeLabel", tab:"home", steps:[
+    {sels:["#reminderList .card","#deadlinesHead","#quickCapture"], titleKey:"tourHome1T", textKey:"tourHome1"},
+    {sels:["#searchBox","#quickCapture"], titleKey:"tourHome2T", textKey:"tourHome2"},
+    {sels:["#filterBar","#quickCapture"], titleKey:"tourHome3T", textKey:"tourHome3"}
+  ]},
+  ai:{key:"havendue.tour.ai.v1", labelKey:"tourAiLabel", tab:"home", steps:[
+    {sel:"#qcForm", titleKey:"tourAi1T", textKey:"tourAi1"},
+    {sel:"#qcMicBtn", titleKey:"tourAi2T", textKey:"tourAi2"},
+    {sel:"#qcAiToggle", titleKey:"tourAi3T", textKey:"tourAi3"},
+    {sel:"#qcCheckBtn", titleKey:"tourAi4T", textKey:"tourAi4"}
+  ]},
+  templates:{key:"havendue.tour.templates.v1", labelKey:"tourTplLabel", tab:"templates", steps:[
+    {sels:["#allTemplates .tpl","#allTemplates"], titleKey:"tourTpl1T", textKey:"tourTpl1"},
+    {sels:["#allTemplates .tpl.locked","#allTemplates"], titleKey:"tourTpl2T", textKey:"tourTpl2"},
+    {sel:"#customAddBtn", titleKey:"tourTpl3T", textKey:"tourTpl3"}
+  ]},
+  money:{key:"havendue.tour.money.v1", labelKey:"tourMoneyLabel", tab:"money", steps:[
+    {sel:".money-currency-row", titleKey:"tourMoney1T", textKey:"tourMoney1"},
+    {sel:"#moneySummary", titleKey:"tourMoney2T", textKey:"tourMoney2"},
+    {sel:"#moneyTypeGroup", titleKey:"tourMoney3T", textKey:"tourMoney3"},
+    {sel:".money-fields", titleKey:"tourMoney4T", textKey:"tourMoney4"},
+    {sel:".money-tools", titleKey:"tourMoney5T", textKey:"tourMoney5"}
+  ]},
+  invoices:{key:"havendue.tour.invoices.v1", labelKey:"tourInvLabel", tab:"money", steps:[
+    {sels:["#invoiceSection .section-head","#invoiceSection"], titleKey:"tourInv1T", textKey:"tourInv1"},
+    {sels:["[data-inv-new]","#invoiceSection"], titleKey:"tourInv2T", textKey:"tourInv2"},
+    {sels:[".inv-quota","#invoiceSection"], titleKey:"tourInv3T", textKey:"tourInv3"}
+  ]},
+  photos:{key:"havendue.tour.photos.v1", labelKey:"tourPhotoLabel", tab:"money", steps:[
+    {sels:["#formPhotoField","#moneyPhotoField"], titleKey:"tourPhoto1T", textKey:"tourPhoto1"},
+    {sels:["[data-photo-pick]","[data-photo-locked]","#formPhotoField","#moneyPhotoField"],
+      titleKey:"tourPhoto2T", textKey:"tourPhoto2"},
+    {sels:[".photo-privacy","#formPhotoField","#moneyPhotoField"],
+      titleKey:"tourPhoto3T", textKey:"tourPhoto3"}
+  ]},
+  year:{key:"havendue.tour.year.v1", labelKey:"tourYearLabel", tab:"year", steps:[
+    {sels:[".year-bar","#yearContent"], titleKey:"tourYear1T", textKey:"tourYear1"},
+    {sels:["#yearContent .months","#yearContent"], titleKey:"tourYear2T", textKey:"tourYear2"},
+    {sel:"#menuBtn", titleKey:"tourYear3T", textKey:"tourYear3"}
+  ]},
+  premium:{key:"havendue.tour.premium.v1", labelKey:"tourPremLabel", tab:"premium", steps:[
+    {sels:["#premiumContent .premium-card","#premiumContent"], titleKey:"tourPrem1T", textKey:"tourPrem1"},
+    {sels:["[data-preview-premium]","[data-end-preview]","#premiumContent .premium-card"],
+      titleKey:"tourPrem2T", textKey:"tourPrem2"},
+    {sels:["#premiumContent .premium-card .fine","#premiumContent .premium-card"],
+      titleKey:"tourPrem3T", textKey:"tourPrem3"}
+  ]},
+  menu:{key:"havendue.tour.menu.v1", labelKey:"tourMenuLabel", open:"menu", steps:[
+    {sel:"#helpRowBtn", titleKey:"tourMenu1T", textKey:"tourMenu1"},
+    {sels:["#langRow","#appearanceRow"], titleKey:"tourMenu2T", textKey:"tourMenu2"},
+    {sel:"#calendarSelect", titleKey:"tourMenu3T", textKey:"tourMenu3"},
+    {sel:"#notifCard", titleKey:"tourMenu4T", textKey:"tourMenu4"}
+  ]},
+  backup:{key:"havendue.tour.backup.v1", labelKey:"tourDataLabel", open:"menu", steps:[
+    {sel:"#dataCard", titleKey:"tourData1T", textKey:"tourData1"},
+    {sels:["[data-export-backup]","#dataCard"], titleKey:"tourData2T", textKey:"tourData2"},
+    {sels:["[data-import-backup]","#dataCard"], titleKey:"tourData3T", textKey:"tourData3"}
+  ]},
+  done:{key:"havendue.tour.done.v1", labelKey:"tourDoneLabel", tab:"home", steps:[
+    {sels:["#doneToggle","#quickTemplates"], titleKey:"tourDone1T", textKey:"tourDone1"},
+    {sels:["#doneList","#donePanel","#quickTemplates"], titleKey:"tourDone2T", textKey:"tourDone2",
+      onShow:function(){ if (!doneOpen){ doneOpen = true; syncDoneToggle(); } }},
+    {sels:["#historyBox","#donePanel","#quickTemplates"], titleKey:"tourDone3T", textKey:"tourDone3"}
+  ]}
+};
+var TOUR_REPLAY_ORDER = ["welcome","home","ai","templates","money",
+  "invoices","photos","year","premium","menu","backup","done"];
+var tourId = "welcome";
+function tourDef(){ return TOURS[tourId] || TOURS.welcome; }
+function tourSteps(){ return tourDef().steps; }
+function tourSeen(id){
+  try { return !!localStorage.getItem(TOURS[id].key); } catch(e){ return false; }
+}
+var tourStep = -1;
+var tourReturnFocus = null;
+function tourOpen(){ return tourStep >= 0 && !$("tour").hidden; }
+function tourBackgroundInert(on){
+  /* A sheet under the tour (menu, form) keeps the background
+     inert after the tour ends; only un-inert when no sheet is
+     open, or keyboard focus could escape behind the sheet. */
+  if (!on && typeof sheetStack !== "undefined" && sheetStack.length) return;
+  ["header.hero","main","#mainNav"].forEach(function(sel){
+    var el = document.querySelector(sel);
+    if (el) try { el.inert = on; } catch(e){}
+  });
+}
+function tourTarget(step){
+  var sels = step.sels || [step.sel], fallback = null;
+  for (var i = 0; i < sels.length; i++){
+    var nodes = document.querySelectorAll(sels[i]);
+    for (var j = 0; j < nodes.length; j++){
+      if (!fallback) fallback = nodes[j];
+      var r = nodes[j].getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && !nodes[j].closest("[hidden]"))
+        return nodes[j];
+    }
+  }
+  return fallback;
+}
+function startTour(id){
+  if (tourOpen()) return;
+  tourId = TOURS[id] ? id : "welcome";
+  tourReturnFocus = document.activeElement;
+  if (tourDef().open === "menu"){
+    if (!$("menuOverlay").classList.contains("open")) openMenu();
+    else if (menuView !== "main") showMenuView("main");
+  } else {
+    showTab(tourDef().tab, "none");
+  }
+  if (tourId === "welcome") window.scrollTo(0, 0);
+  tourStep = 0;
+  $("tour").hidden = false;
+  document.body.classList.add("no-scroll");
+  tourBackgroundInert(true);
+  renderTourStep();
+}
+function endTour(){
+  if (!tourOpen()) return;
+  tourStep = -1;
+  $("tour").hidden = true;
+  document.body.classList.remove("no-scroll");
+  tourBackgroundInert(false);
+  try { localStorage.setItem(tourDef().key, "done"); } catch(e){}
+  var back = tourReturnFocus;
+  tourReturnFocus = null;
+  if (back && back !== document.body && back.offsetParent !== null &&
+      typeof back.focus === "function") back.focus({preventScroll:true});
+  else if ($("menuOverlay").classList.contains("open"))
+    $("menuCloseBtn").focus({preventScroll:true});
+  else {
+    var tabBtn = $("tab-" + (tourDef().tab || "home"));
+    (tabBtn || $("menuBtn")).focus({preventScroll:true});
+  }
+}
+function goTourStep(n){
+  if (n < 0) return;
+  if (n >= tourSteps().length){ endTour(); return; }
+  tourStep = n;
+  renderTourStep();
+}
+function renderTourStep(){
+  var steps = tourSteps();
+  var step = steps[tourStep];
+  var last = tourStep === steps.length - 1;
+  $("tourCard").setAttribute("aria-label", t(tourDef().labelKey));
+  $("tourCount").textContent = t("tourStepOf",
+    {n:tourStep + 1, total:steps.length});
+  $("tourTitle").textContent = t(step.titleKey);
+  $("tourText").textContent = t(step.textKey);
+  $("tourSkip").textContent = t("tourSkip");
+  $("tourSkip").hidden = last;
+  $("tourBack").textContent = t("tourBack");
+  $("tourBack").hidden = tourStep === 0;
+  $("tourNext").textContent = t(last ? "tourDone" : "tourNext");
+  $("tourDots").innerHTML = steps.map(function(_, i){
+    return '<i class="' + (i === tourStep ? "on" : "") + '"></i>';
+  }).join("");
+  if (step.onShow) try { step.onShow(); } catch(e){}
+  var target = tourTarget(step);
+  if (target && !target.closest("nav.tabs"))
+    target.scrollIntoView({block:"center", behavior:"auto"});
+  requestAnimationFrame(function(){
+    positionTour();
+    $("tourCard").focus({preventScroll:true});
+  });
+  /* The view/sheet entry animation may still be settling; line
+     the hole and card up again while it does. */
+  setTimeout(positionTour, 350);
+  setTimeout(positionTour, 700);
+}
+function positionTour(){
+  if (!tourOpen()) return;
+  var target = tourTarget(tourSteps()[tourStep]);
+  if (!target) return;
+  var r = target.getBoundingClientRect();
+  var pad = target.closest("nav.tabs") ? 4 : 8;
+  var hole = $("tourHole"), card = $("tourCard");
+  hole.style.left = (r.left - pad) + "px";
+  hole.style.top = (r.top - pad) + "px";
+  hole.style.width = (r.width + pad * 2) + "px";
+  hole.style.height = (r.height + pad * 2) + "px";
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var cw = card.offsetWidth, ch = card.offsetHeight, gap = 16;
+  var top;
+  if (r.bottom + gap + ch <= vh - 12) top = r.bottom + gap;
+  else if (r.top - gap - ch >= 12) top = r.top - gap - ch;
+  /* Tall target (the add card): keep the small card hugging the
+     spotlight's lower edge, never covering the whole screen. */
+  else top = Math.max(12, Math.min(vh - ch - 104, r.bottom - 36));
+  var left = r.left + r.width / 2 - cw / 2;
+  left = Math.max(12, Math.min(left, vw - cw - 12));
+  card.style.left = left + "px";
+  card.style.top = top + "px";
+}
+$("tourNext").addEventListener("click", function(){ goTourStep(tourStep + 1); });
+$("tourBack").addEventListener("click", function(){ goTourStep(tourStep - 1); });
+$("tourSkip").addEventListener("click", endTour);
+$("tour").addEventListener("click", function(e){
+  if (e.target === $("tour") || e.target === $("tourHole")) endTour();
+});
+window.addEventListener("resize", positionTour);
+document.addEventListener("keydown", function(e){
+  if (!tourOpen()) return;
+  /* stopImmediatePropagation: the sheet trap below listens on
+     the same node and would otherwise also close the sheet
+     under the tour on Escape/Tab. */
+  if (e.key === "Escape"){
+    e.preventDefault(); e.stopImmediatePropagation(); endTour(); return;
+  }
+  var rtl = document.documentElement.dir === "rtl";
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft"){
+    e.preventDefault(); e.stopImmediatePropagation();
+    var forward = (e.key === "ArrowRight") !== rtl;
+    goTourStep(tourStep + (forward ? 1 : -1));
+    return;
+  }
+  if (e.key === "Tab"){
+    e.stopImmediatePropagation();
+    var btns = Array.prototype.slice.call(
+      $("tourCard").querySelectorAll("button:not([hidden])"));
+    if (!btns.length) return;
+    var first = btns[0], lastBtn = btns[btns.length - 1];
+    if (e.shiftKey && (document.activeElement === first ||
+        document.activeElement === $("tourCard"))){
+      e.preventDefault(); lastBtn.focus();
+    } else if (!e.shiftKey && document.activeElement === lastBtn){
+      e.preventDefault(); first.focus();
+    }
+  }
+});
+function maybeStartTour(attempt){
+  if (tourSeen("welcome")) return;
+  setTimeout(function(){
+    /* A section tour is already showing: never chain two tours;
+       the welcome tour waits for the next visit. */
+    if (tourOpen()) return;
+    if (document.hidden || document.querySelector(".overlay.open")){
+      if ((attempt || 0) < 5) maybeStartTour((attempt || 0) + 1);
+      return;
+    }
+    startTour("welcome");
+  }, 1100);
+}
+/* First entry into a section: schedule its guide once, then
+   re-check at fire time — the user may have moved on, opened a
+   sheet, or another guide may be showing. A guide that loses
+   the race stays unseen and tries again on the next entry;
+   guides never chain back to back. */
+var tourScheduled = {};
+function maybeStartSectionTour(id, delay, cond){
+  if (!TOURS[id] || tourSeen(id) || tourOpen() || tourScheduled[id]) return;
+  tourScheduled[id] = true;
+  setTimeout(function(){
+    tourScheduled[id] = false;
+    if (tourSeen(id) || tourOpen() || document.hidden) return;
+    /* Menu/backup guides live ON the menu sheet; every other
+       guide waits until no sheet is open. */
+    var sheetTour = TOURS[id].open === "menu";
+    if (!sheetTour && document.querySelector(".overlay.open")) return;
+    if (sheetTour && !$("menuOverlay").classList.contains("open")) return;
+    if (cond && !cond()) return;
+    startTour(id);
+  }, delay || 750);
+}
+function maybeStartMoneyTour(){
+  maybeStartSectionTour("money", 750, function(){ return activeTab === "money"; });
+}
+/* The reminders guide waits until there is a list to explain
+   and the welcome tour is out of the way. Checked on boot and
+   when returning to Home — never right after saving, so it
+   cannot interrupt the confirmation toast. */
+function maybeStartHomeTour(){
+  if (!tourSeen("welcome")) return;
+  maybeStartSectionTour("home", 900, function(){
+    return activeTab === "home" && active().length > 0;
+  });
+}
+/* Same for Done & history: only once it exists, and never in
+   the seconds after marking something done (Undo lives there). */
+function maybeStartDoneTour(){
+  if (!tourSeen("welcome") || !tourSeen("home")) return;
+  maybeStartSectionTour("done", 900, function(){
+    return activeTab === "home" && !$("doneSection").hidden;
+  });
+}
+/* Invoices sit below the budget entries, so "first entry" is
+   the block scrolling into view on the Budget tab. */
+function watchInvoiceTour(){
+  var box = $("invoiceSection");
+  if (!box || !("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function(entries){
+    if (!entries.some(function(en){ return en.isIntersecting; })) return;
+    if (tourSeen("invoices")){ io.disconnect(); return; }
+    maybeStartSectionTour("invoices", 650, function(){
+      if (activeTab !== "money") return false;
+      var r = box.getBoundingClientRect();
+      return r.bottom > 0 && r.top < window.innerHeight;
+    });
+  }, {threshold:0.25});
+  io.observe(box);
+}
+/* The AI tour opens the first time the quick-capture card is
+   actually touched — typing, the microphone, the AI switch, an
+   example or Check — instead of interrupting the home screen. */
+function maybeStartAiTour(){
+  if (tourSeen("ai") || tourOpen() ||
+      document.querySelector(".overlay.open")) return false;
+  startTour("ai");
+  return true;
+}
+document.addEventListener("click", function(e){
+  if (!e.target.closest) return;
+  if (e.target.closest("#qcMicBtn,#qcAiToggle,#qcCheckBtn,[data-qc-example]") &&
+      maybeStartAiTour()){
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
+  /* First photo tap teaches photos instead of opening the
+     picker; the next tap works as normal. */
+  if (e.target.closest("[data-photo-pick],[data-photo-locked]") &&
+      !tourSeen("photos") && !tourOpen()){
+    e.preventDefault();
+    e.stopPropagation();
+    startTour("photos");
+  }
+}, true);
+document.addEventListener("focusin", function(e){
+  if (e.target.id === "qcInput" && maybeStartAiTour()){
+    /* Don't hand focus (and the keyboard) back to the input when
+       the tour closes; the user taps in again when ready. */
+    tourReturnFocus = null;
+    e.target.blur();
+  }
+}, true);
 function renderLangRow(){
   $("langRow").setAttribute("aria-label", t("language"));
   var kids = $("langRow").querySelectorAll("[data-lang]");
@@ -9504,7 +10814,7 @@ function applyStaticText(){
   $("doneToggleIcon").innerHTML = ICONS.check;
   $("doneChev").innerHTML = ICONS.chevR;
   syncDoneToggle();
-  if ($("formOverlay").classList.contains("open")) syncFormDatePicker();
+  if ($("formOverlay").classList.contains("open")){ syncFormDatePicker(); renderPrepForm(); }
   /* Keep any open sheet in the new language too. */
   if ($("formOverlay").classList.contains("open")){
     $("formTitle").textContent = t(editingId ? "formEditTitle" : "formAddTitle");
@@ -9585,6 +10895,12 @@ function releaseSheetHistory(){
 }
 window.addEventListener("popstate", function(){
   if (suppressNextPop){ suppressNextPop = false; return; }
+  if (typeof tourOpen === "function" && tourOpen() && sheetStack.length){
+    endTour();
+    sheetHistoryPushed = false;
+    ensureSheetHistory();
+    return;
+  }
   if (!sheetStack.length){ sheetHistoryPushed = false; return; }
   sheetHistoryPushed = false;
   requestCloseSheet(topSheet());
@@ -9852,6 +11168,7 @@ function formSnapshot(){
     : formPhotoRemoved ? "removed" : (formPhotoId || "");
   return [$("fTitle").value, pickedCategory, $("fDate").value,
     $("fRepeat").value, $("fAlert").value, $("fNote").value,
+    JSON.stringify(formPrep),
     photoState].join("\u0001");
 }
 function requestCloseForm(){
@@ -9888,6 +11205,11 @@ function openForm(prefill, editId){
   else formPhotoPending = prefill.photoPending;
   formPhotoRemoved = false;
   renderFormPhoto();
+  formPrep = sanitizePrep(prefill.prep);
+  if (!editingId && !formPrep.length &&
+      (formTemplateId || prepKeywordKey(prefill.title)))
+    formPrep = prepSuggestions(prefill.title, pickedCategory, formTemplateId);
+  renderPrepForm();
   renderQuickDates();
   formDirtySnapshot = formSnapshot();
   openSheet("formOverlay");
@@ -11069,7 +12391,7 @@ async function submitReminderForm(){
       repeat:$("fRepeat").value, alertDays:alertDays, templateId:titleTplId,
       photoId:formPhotoRemoved ? null : formPhotoId,
       photoPending:formPhotoPending,
-      note:$("fNote").value.trim().slice(0,240)};
+      note:$("fNote").value.trim().slice(0,240), prep:sanitizePrep(formPrep)};
     formDirtySnapshot = null;
     closeSheet("formOverlay");
     openPremium("pitchLimit", {kind:"add", prefill:typed});
@@ -11103,7 +12425,7 @@ async function submitReminderForm(){
             repeat:$("fRepeat").value, alertDays:alertDays,
             snoozeUntil:r.dueDate === due ? r.snoozeUntil : null,
             note:$("fNote").value.trim().slice(0,240),
-            photoId:nextPhotoId,
+            photoId:nextPhotoId, prep:sanitizePrep(formPrep),
             templateId:titleTplId})
         : r;
     });
@@ -11116,7 +12438,7 @@ async function submitReminderForm(){
       repeat:$("fRepeat").value, alertDays:alertDays, snoozeUntil:null, history:[],
       note:$("fNote").value.trim().slice(0,240),
       photoId:nextPhotoId,
-      status:"active", templateId:titleTplId,
+      status:"active", templateId:titleTplId, prep:sanitizePrep(formPrep),
       createdAt:new Date().toISOString(), completedAt:null});
     toast(function(){ return t("toastAdded", {status:statusText(due)}); });
   }
@@ -11132,6 +12454,11 @@ async function submitReminderForm(){
   scrollToCard(savedId);
   checkNotifications();
 }
+$("prepAddInput").addEventListener("keydown", function(e){
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  document.querySelector("[data-prep-add]").click();
+});
 $("formCancel").addEventListener("click", requestCloseForm);
 $("formCloseBtn").addEventListener("click", requestCloseForm);
 $("categoryCloseBtn").addEventListener("click", function(){ closeSheet("categoryOverlay"); });
@@ -11208,6 +12535,7 @@ function markDone(id){
     var next = advanceDate(r.dueDate, r.repeat, anchorOf(r));
     reminders = reminders.map(function(x){
       return x.id === id ? Object.assign({}, x, {dueDate:next, anchorDay:anchorOf(r), snoozeUntil:null,
+        prep:(x.prep || []).map(function(s){ return {text:s.text, done:false}; }),
         history:(x.history || []).concat([{type:"renewed", atDate:todayISO(),
           dueDate:r.dueDate, nextDueDate:next}]).slice(-50)}) : x;
     });
@@ -11346,6 +12674,12 @@ document.addEventListener("click", function(e){
   }
   if (e.target.closest("[data-menu-close]")){ closeMenu(); return; }
   if (e.target.closest("[data-menu-help]")){ showMenuView("guide"); return; }
+  if ((el = e.target.closest("[data-tour-replay]"))){
+    var replayId = el.dataset.tourReplay || "welcome";
+    closeMenu();
+    setTimeout(function(){ startTour(replayId); }, 430);
+    return;
+  }
   if (e.target.closest("[data-menu-back]")){ showMenuView("main"); return; }
   if ((el = e.target.closest("[data-appearance]"))){
     setAppearance(el.dataset.appearance);
@@ -11444,6 +12778,51 @@ document.addEventListener("click", function(e){
   if (e.target.closest("[data-export-backup]")){ exportBackup(); return; }
   if (e.target.closest("[data-import-backup]")){ $("importFile").click(); return; }
   if (e.target.closest("[data-export-calendar]")){ exportCalendar(); return; }
+  if ((el = e.target.closest("[data-prep-toggle]"))){
+    var prepParts = el.dataset.prepToggle.split(":");
+    var prepIdx = parseInt(prepParts[1], 10);
+    reminders = reminders.map(function(r){
+      if (r.id !== prepParts[0] || !r.prep || !r.prep[prepIdx]) return r;
+      var steps = r.prep.slice();
+      steps[prepIdx] = {text:steps[prepIdx].text, done:!steps[prepIdx].done};
+      return Object.assign({}, r, {prep:steps});
+    });
+    save(); render();
+    refocus('[data-prep-toggle="' + el.dataset.prepToggle + '"]');
+    return;
+  }
+  if ((el = e.target.closest("[data-prep-form-toggle]"))){
+    var ft = parseInt(el.dataset.prepFormToggle, 10);
+    if (formPrep[ft]) formPrep[ft].done = !formPrep[ft].done;
+    renderPrepForm();
+    refocus('[data-prep-form-toggle="' + ft + '"]');
+    return;
+  }
+  if ((el = e.target.closest("[data-prep-del]"))){
+    formPrep.splice(parseInt(el.dataset.prepDel, 10), 1);
+    renderPrepForm();
+    return;
+  }
+  if (e.target.closest("[data-prep-suggest]")){
+    prepSuggestions($("fTitle").value, pickedCategory, formTemplateId)
+      .forEach(function(step){
+        if (formPrep.length < 12 &&
+            !formPrep.some(function(s){ return s.text === step.text; }))
+          formPrep.push(step);
+      });
+    renderPrepForm();
+    return;
+  }
+  if (e.target.closest("[data-prep-add]")){
+    var prepText = $("prepAddInput").value.trim().slice(0, 80);
+    if (prepText && formPrep.length < 12){
+      formPrep.push({text:prepText, done:false});
+      $("prepAddInput").value = "";
+      renderPrepForm();
+    }
+    $("prepAddInput").focus({preventScroll:true});
+    return;
+  }
   if ((el = e.target.closest("[data-done]"))){
     var doneId = el.dataset.done;
     var doneReminder = reminders.filter(function(x){ return x.id === doneId; })[0];
@@ -12000,6 +13379,7 @@ document.addEventListener("keydown", function(e){
      note, search), in every language. Only Escape and the Tab
      focus trap below are handled here. */
   if (e.key !== "Escape" && e.key !== "Tab") return;
+  if (typeof tourOpen === "function" && tourOpen()) return;
   var top = topSheet();
   if (!top) return;
   if (e.key === "Escape"){
@@ -12069,6 +13449,10 @@ applyStaticText();
 render();
 positionTabIndicator(false);
 checkNotifications();
+maybeStartTour();
+maybeStartHomeTour();
+maybeStartDoneTour();
+watchInvoiceTour();
 setTimeout(function(){ document.body.classList.remove("boot"); }, 1150);
 var lastSeenDay = todayISO();
 function dayRolloverCheck(){
