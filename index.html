@@ -1154,10 +1154,19 @@
      (see the fab setup script), centred in the glass so the
      green ring and red berries are unmistakable. */
   .door-wreath{display:none}
+  /* In season there is no glass circle at all — no border, no
+     fill, no shadow ring. The green wreath itself is the button,
+     with the plus resting readable in its open centre. */
+  html.season-snow .fab,html.season-snow[data-theme="dark"] .fab{
+    border:none;background:transparent;box-shadow:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
   html.season-snow .fab .door-wreath{display:block;position:absolute;top:50%;left:50%;
-    transform:translate(-50%,-50%);width:48px;height:48px;margin:0;z-index:1;
-    filter:drop-shadow(0 1.5px 2px rgba(11,60,40,.30))}
-  html.season-snow .fab svg:not(.door-wreath){margin-top:0;width:16px;height:16px}
+    transform:translate(-50%,-50%);width:54px;height:54px;margin:0;z-index:1;
+    filter:drop-shadow(0 2px 3px rgba(11,60,40,.35))}
+  html.season-snow .fab svg:not(.door-wreath){margin-top:0;width:16px;height:16px;
+    filter:drop-shadow(0 0 3px rgba(255,253,248,.95)) drop-shadow(0 0 6px rgba(255,253,248,.8))}
+  html.season-snow[data-theme="dark"] .fab svg:not(.door-wreath){
+    filter:drop-shadow(0 0 3px rgba(8,28,28,.9)) drop-shadow(0 0 6px rgba(8,28,28,.75))}
   html.season-snow .fab svg:not(.door-wreath) path{stroke-width:2.8}
   .fab-wrap>span{font-size:11.5px;font-weight:600;color:var(--accent-text);
     margin-top:-9px}
@@ -1225,7 +1234,7 @@
     nav.tabs .inner{grid-template-columns:repeat(5,1fr);padding-inline:6px}
     .tab{font-size:11px}html[lang="fa"] .tab,html[lang="ar"] .tab{font-size:11.5px}
     .fab{width:50px;height:50px}
-    html.season-snow .fab .door-wreath{width:43px;height:43px}}
+    html.season-snow .fab .door-wreath{width:48px;height:48px}}
   /* Reminders | Year view: a small frosted-glass switch at the
      top of Home (and of the Year view itself, to switch back). */
   .home-view-toggle{display:flex;gap:3px;width:fit-content;max-width:100%;
@@ -9636,6 +9645,7 @@ function sendNotification(title, body, tag){
     }
     notifBroken = true; return false;
   }
+}
 /* ---------- service worker (offline shell only) ----------
    Registers sw.js (same directory, so the scope is the app folder
    on GitHub Pages and "/" on PiNet) purely for an offline app
@@ -9666,7 +9676,6 @@ var swRegistration = null;
     else window.addEventListener("load", register, {once:true});
   } catch(e){ /* carry on without it */ }
 })();
-}
 function checkNotifications(){
   if (notifState() !== "granted") return;
   var today = todayISO(), log = notifLog(), changed = false;
