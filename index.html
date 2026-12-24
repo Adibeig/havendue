@@ -1784,6 +1784,26 @@
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
   }
+
+  /* v1.5.2 feedback fixes: counter the body zoom on fixed layers
+     so sheets/tours stay inside the screen at every font size */
+  :root{--font-scale:1}
+  .overlay,.tour{width:calc(100vw/var(--font-scale,1));height:calc(100dvh/var(--font-scale,1));inset:auto;left:0;top:0}
+  .sheet{max-width:min(640px,calc(100vw/var(--font-scale,1)))}
+  .menu-section{min-width:0}
+  .menu-select,input[type="time"]{min-width:0;max-width:100%}
+  input[type="time"]{width:100%}
+  .lang-row{flex-wrap:wrap}
+  .header-date{margin:2px 0 0;color:#a9cdc4;font-weight:700;font-size:12.5px}
+  .tour-card{width:min(74vw,248px);max-height:calc(100dvh - 24px);overflow-y:auto;padding:10px 12px 11px}
+  .tour-card h2{font-size:13.5px}
+  .tour-card p{font-size:12px;line-height:1.5}
+  .tour-count{font-size:10.5px}.tour-skip{font-size:11.5px}
+  .tour-foot .btn{font-size:12px;min-height:32px;padding:5px 12px}
+  .adv-search{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+  .adv-search select,.adv-search input{width:100%;min-height:52px;padding:12px 14px}
+  #moneyGuideDone{width:100%;display:flex}
+  .guide-done-wrap{margin-top:18px}
 </style>
 </head>
 <body class="boot">
@@ -1796,6 +1816,7 @@
       <div>
         <h1>HavenDue</h1>
         <p data-i18n="tagline">Home &amp; life deadlines, remembered.</p>
+        <p class="header-date" id="headerDate" dir="auto"></p>
       </div>
       <button class="menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="menuOverlay" aria-expanded="false"><span id="menuBtnIcon"></span><span data-i18n="menu">Menu</span></button>
     </div>
@@ -1943,7 +1964,7 @@
     </div>
     <div class="templates" id="allTemplates"></div>
     <div class="section-head"><h2 data-i18n="somethingElse">Something else?</h2></div>
-    <button class="btn btn-primary btn-block" type="button" id="customAddBtn" data-i18n="addOwn">Add your own reminder</button>
+    <button class="btn btn-primary btn-block" type="button" id="customAddBtn" data-i18n="addOwn">Add a new reminder</button>
   </section>
 
   <!-- YEAR -->
@@ -2029,20 +2050,12 @@
               <label><span data-i18n="calMonth">Month</span><select id="moneyMonth"></select></label>
               <label><span data-i18n="calDay">Day</span><select id="moneyDay"></select></label>
             </div>
-            <small class="date-equiv" id="moneyDateEquiv"></small>
           </div>
           <label><span data-i18n="moneyNote">Note (optional)</span>
             <input type="text" id="moneyNote" maxlength="80" autocomplete="off"
               data-i18n-ph="moneyNotePh" placeholder="e.g. Groceries, salary…" />
           </label>
         </div>
-        <label style="display:block;margin-top:10px"><span data-i18n="walletLabel">Wallet</span>
-          <select id="moneyWallet" class="menu-select">
-            <option value="cash" data-i18n="walletCash">Cash</option>
-            <option value="card" data-i18n="walletCard">Card</option>
-            <option value="pi">Pi</option>
-          </select>
-        </label>
         <div class="photo-field" id="moneyPhotoField"></div>
         <div class="error" id="moneyError" role="alert"></div>
         <p class="money-step"><span class="n">3</span><span data-i18n="moneyStep3">Save it — totals update by themselves.</span></p>
@@ -2121,6 +2134,7 @@
       <div class="menu-section">
         <h3 data-i18n="soundHeading">Sound</h3>
         <div class="lang-row" id="soundRow" role="group" aria-label="Sound"></div>
+        <div class="lang-row" id="soundPickRow" role="group" aria-label="Click sound style" style="margin-top:8px"></div>
       </div>
       <div class="menu-section">
         <h3 data-i18n="fontSize">Font size</h3>
@@ -2162,7 +2176,7 @@
         <h3 data-i18n="yourPlan">Your plan</h3>
         <div class="usage" id="usageCard"></div>
       </div>
-      <p class="menu-foot">HavenDue · v1.5.1</p>
+      <p class="menu-foot">HavenDue · v1.5.2</p>
     </div>
     <div id="menuGuide" hidden>
       <div class="menu-head">
@@ -2224,8 +2238,6 @@
           <label><span data-i18n="calMonth">Month</span><select id="fMonth"></select></label>
           <label><span data-i18n="calDay">Day</span><select id="fDay"></select></label>
         </div>
-        <div class="quick-dates" id="quickDates"></div>
-        <small class="date-equiv" id="dateEquiv"></small>
       </div>
       <label><span data-i18n="fRepeat">Repeat</span>
         <select id="fRepeat"></select>
@@ -2322,7 +2334,7 @@
       <button class="menu-close" type="button" id="moneyGuideClose" aria-label="Close"></button>
     </div>
     <div id="moneyGuideBody"></div>
-    <div class="row-btns" style="margin-top:18px">
+    <div class="guide-done-wrap">
       <button class="btn btn-primary btn-block" type="button" id="moneyGuideDone"></button>
     </div>
   </div>
@@ -2413,7 +2425,7 @@ en:{
   listSubEmpty:"Soonest first, always.", quickStart:"Quick start", readyTemplates:"Ready-made templates", seeAll:"See all",
   doneHeading:"Done", doneSub:"Nice work — these are handled.", yourPlan:"Your plan",
   templatesHeading:"Templates", templatesSub:"Tap one, pick the date, done.",
-  somethingElse:"Something else?", addOwn:"Add your own reminder",
+  somethingElse:"Something else?", addOwn:"Add a new reminder",
   yearHeading:"Yearly overview", yearSub:"Every deadline, month by month.",
   premiumHeading:"Premium", premiumSub:"More room, less worry.",
   tabHome:"Home", tabTemplates:"Templates", tabYear:"Year", tabPremium:"Premium", tabAdd:"Add",
@@ -2474,7 +2486,7 @@ fa:{
   listSubEmpty:"نزدیک‌ترین‌ها همیشه اول‌اند.", quickStart:"شروع سریع", readyTemplates:"قالب‌های آماده", seeAll:"مشاهده همه",
   doneHeading:"انجام‌شده", doneSub:"آفرین! این‌ها انجام شده‌اند.", yourPlan:"پلن شما",
   templatesHeading:"قالب‌ها", templatesSub:"یکی را انتخاب کنید، تاریخ را برگزینید، تمام.",
-  somethingElse:"چیز دیگری؟", addOwn:"یادآور خودتان را اضافه کنید",
+  somethingElse:"چیز دیگری؟", addOwn:"ثبت یادآور جدید",
   yearHeading:"نمای سالانه", yearSub:"همه موعدها، ماه‌به‌ماه.",
   premiumHeading:"پریمیوم", premiumSub:"یادآورهای بیشتر، نگرانی کمتر.",
   tabHome:"خانه", tabTemplates:"قالب‌ها", tabYear:"سال", tabPremium:"پریمیوم", tabAdd:"افزودن",
@@ -2535,7 +2547,7 @@ nl:{
   listSubEmpty:"Altijd de eerstvolgende eerst.", quickStart:"Snel starten", readyTemplates:"Kant-en-klare sjablonen", seeAll:"Alles bekijken",
   doneHeading:"Gedaan", doneSub:"Goed bezig — dit is geregeld.", yourPlan:"Jouw plan",
   templatesHeading:"Sjablonen", templatesSub:"Tik erop, kies de datum, klaar.",
-  somethingElse:"Iets anders?", addOwn:"Voeg je eigen herinnering toe",
+  somethingElse:"Iets anders?", addOwn:"Nieuwe herinnering toevoegen",
   yearHeading:"Jaaroverzicht", yearSub:"Elke deadline, maand voor maand.",
   premiumHeading:"Premium", premiumSub:"Meer ruimte, minder zorgen.",
   tabHome:"Home", tabTemplates:"Sjablonen", tabYear:"Jaar", tabPremium:"Premium", tabAdd:"Toevoegen",
@@ -2596,7 +2608,7 @@ es:{
   listSubEmpty:"Siempre el más cercano primero.", quickStart:"Inicio rápido", readyTemplates:"Plantillas listas", seeAll:"Ver todo",
   doneHeading:"Hecho", doneSub:"Buen trabajo: esto ya está resuelto.", yourPlan:"Tu plan",
   templatesHeading:"Plantillas", templatesSub:"Toca una, elige la fecha y listo.",
-  somethingElse:"¿Algo más?", addOwn:"Añade tu propio recordatorio",
+  somethingElse:"¿Algo más?", addOwn:"Añadir un recordatorio nuevo",
   yearHeading:"Resumen anual", yearSub:"Cada fecha, mes a mes.",
   premiumHeading:"Premium", premiumSub:"Más espacio, menos preocupaciones.",
   tabHome:"Inicio", tabTemplates:"Plantillas", tabYear:"Año", tabPremium:"Premium", tabAdd:"Añadir",
@@ -2660,7 +2672,7 @@ ar:{
   listSubEmpty:"الأقرب دائمًا أولًا.", quickStart:"بداية سريعة", readyTemplates:"قوالب جاهزة", seeAll:"عرض الكل",
   doneHeading:"تم", doneSub:"أحسنت — هذه الأمور منجزة.", yourPlan:"خطتك",
   templatesHeading:"القوالب", templatesSub:"اختر واحدًا، حدّد التاريخ، وانتهى.",
-  somethingElse:"شيء آخر؟", addOwn:"أضف تذكيرك الخاص",
+  somethingElse:"شيء آخر؟", addOwn:"إضافة تذكير جديد",
   yearHeading:"النظرة السنوية", yearSub:"كل المواعيد، شهرًا بشهر.",
   premiumHeading:"بريميوم", premiumSub:"مساحة أكبر وقلق أقل.",
   tabHome:"الرئيسية", tabTemplates:"القوالب", tabYear:"السنة", tabPremium:"بريميوم", tabAdd:"إضافة",
@@ -2723,7 +2735,7 @@ tr:{
   listSubEmpty:"Her zaman en yakın önce.", quickStart:"Hızlı başlangıç", readyTemplates:"Hazır şablonlar", seeAll:"Tümünü gör",
   doneHeading:"Tamamlandı", doneSub:"Harika — bunlar halledildi.", yourPlan:"Planınız",
   templatesHeading:"Şablonlar", templatesSub:"Birine dokunun, tarihi seçin, bitti.",
-  somethingElse:"Başka bir şey mi?", addOwn:"Kendi hatırlatmanızı ekleyin",
+  somethingElse:"Başka bir şey mi?", addOwn:"Yeni hatırlatma ekle",
   yearHeading:"Yıllık genel bakış", yearSub:"Her tarih, ay ay.",
   premiumHeading:"Premium", premiumSub:"Daha çok alan, daha az endişe.",
   tabHome:"Ana sayfa", tabTemplates:"Şablonlar", tabYear:"Yıl", tabPremium:"Premium", tabAdd:"Ekle",
@@ -3894,7 +3906,7 @@ Object.keys(MONEY_GDATA).forEach(function(l){
 /* ---------- strings for appearance + calendar settings ---------- */
 var SETTINGS_STR = {
 en:{
-  appearance:"Appearance", appearance_system:"System", appearance_light:"Light", appearance_dark:"Dark", soundHeading:"Tap sound", soundOn:"On", soundOff:"Off",
+  appearance:"Appearance", appearance_system:"System", appearance_light:"Light", appearance_dark:"Dark", soundHeading:"Tap sound", soundOn:"On", soundOff:"Off", soundPick:"Click sound style", soundName1:"Classic", soundName2:"Soft drop", soundName3:"Chime", soundName4:"Pop", soundName5:"Bubble",
   calendar:"Calendar", calYear:"Year", calMonth:"Month", calDay:"Day",
   equivGregorian:"Gregorian date: {date}",
   calendarNote:"Dates are shown and picked in this calendar, in any language. Persian starts with Jalali and other languages with Gregorian — change it any time and HavenDue remembers.",
@@ -3904,7 +3916,7 @@ en:{
   gCalendar:"In Menu → Calendar (or the small calendar selector beside the due date) pick Gregorian, Persian/Jalali, Islamic/Hijri, Hebrew, Buddhist, Chinese, Indian National, Ethiopian, Coptic or Japanese. It is independent of language: Persian starts with the Iranian Jalali calendar, other languages with Gregorian, and you can override it any time. Displayed dates, month and year labels and date picking all follow your calendar, while the actual due date never changes when you switch — so repeats, alerts, backups and calendar export stay correct. Hijri dates follow the standard calculated calendar, so they can differ by a day from local moon sighting."
 },
 fa:{
-  appearance:"ظاهر", appearance_system:"سیستم", appearance_light:"روشن", appearance_dark:"تیره", soundHeading:"صدای کلیک", soundOn:"روشن", soundOff:"خاموش",
+  appearance:"ظاهر", appearance_system:"سیستم", appearance_light:"روشن", appearance_dark:"تیره", soundHeading:"صدای کلیک", soundOn:"روشن", soundOff:"خاموش", soundPick:"مدل صدای کلیک", soundName1:"کلاسیک", soundName2:"قطرهٔ نرم", soundName3:"زنگوله", soundName4:"پاپ", soundName5:"حباب",
   calendar:"تقویم", calYear:"سال", calMonth:"ماه", calDay:"روز",
   equivGregorian:"تاریخ میلادی: {date}",
   calendarNote:"تاریخ‌ها در هر زبانی با این تقویم نمایش داده و انتخاب می‌شوند. فارسی با تقویم جلالی و زبان‌های دیگر با تقویم میلادی شروع می‌شوند؛ هر وقت خواستید عوضش کنید، HavenDue یادش می‌ماند.",
@@ -3914,7 +3926,7 @@ fa:{
   gCalendar:"در «منو ← تقویم» (یا انتخاب‌گر کوچک تقویم کنار تاریخ موعد) می‌توانید میلادی، جلالی، قمری، عبری، بودایی، چینی، ملی هند، اتیوپیایی، قبطی یا ژاپنی را انتخاب کنید. تقویم از زبان مستقل است: فارسی با تقویم ایرانی جلالی و زبان‌های دیگر با میلادی شروع می‌شوند و هر وقت خواستید می‌توانید عوضش کنید. تاریخ‌های نمایش‌داده‌شده، نام ماه و سال و انتخاب تاریخ همه از تقویم شما پیروی می‌کنند، اما با عوض‌کردن تقویم، خود تاریخ موعد هرگز عوض نمی‌شود؛ پس تکرارها، هشدارها، نسخه پشتیبان و خروجی تقویم درست می‌مانند. تاریخ‌های قمری بر پایه تقویم محاسباتی استانداردند و ممکن است یک روز با رؤیت هلال محلی تفاوت داشته باشند."
 },
 nl:{
-  appearance:"Weergave", appearance_system:"Systeem", appearance_light:"Licht", appearance_dark:"Donker", soundHeading:"Klikgeluid", soundOn:"Aan", soundOff:"Uit",
+  appearance:"Weergave", appearance_system:"Systeem", appearance_light:"Licht", appearance_dark:"Donker", soundHeading:"Klikgeluid", soundOn:"Aan", soundOff:"Uit", soundPick:"Klikgeluidstijl", soundName1:"Klassiek", soundName2:"Zachte druppel", soundName3:"Belletje", soundName4:"Pop", soundName5:"Bel",
   calendar:"Kalender", calYear:"Jaar", calMonth:"Maand", calDay:"Dag",
   equivGregorian:"Gregoriaanse datum: {date}",
   calendarNote:"Datums worden in deze kalender getoond en gekozen, in elke taal. Perzisch start met Jalali en andere talen met Gregoriaans — verander gerust wanneer je wilt, HavenDue onthoudt het.",
@@ -3924,7 +3936,7 @@ nl:{
   gCalendar:"Kies in Menu → Kalender (of met de kleine kalenderkeuze naast de deadline) Gregoriaans, Perzisch/Jalali, Islamitisch/Hijri, Hebreeuws, Boeddhistisch, Chinees, Indiaas nationaal, Ethiopisch, Koptisch of Japans. De kalender staat los van de taal: Perzisch start met de Iraanse Jalali-kalender, andere talen met Gregoriaans, en je kunt het altijd wijzigen. Getoonde datums, maand- en jaarlabels en het kiezen van datums volgen je kalender, terwijl de echte deadline nooit verandert als je wisselt — zo blijven herhalingen, waarschuwingen, back-ups en agenda-export kloppen. Hijri-datums volgen de standaard berekende kalender en kunnen een dag verschillen van de lokale maanwaarneming."
 },
 es:{
-  appearance:"Apariencia", appearance_system:"Sistema", appearance_light:"Claro", appearance_dark:"Oscuro", soundHeading:"Sonido al tocar", soundOn:"Activado", soundOff:"Desactivado",
+  appearance:"Apariencia", appearance_system:"Sistema", appearance_light:"Claro", appearance_dark:"Oscuro", soundHeading:"Sonido al tocar", soundOn:"Activado", soundOff:"Desactivado", soundPick:"Estilo de sonido", soundName1:"Clásico", soundName2:"Gota suave", soundName3:"Campanilla", soundName4:"Pop", soundName5:"Burbuja",
   calendar:"Calendario", calYear:"Año", calMonth:"Mes", calDay:"Día",
   equivGregorian:"Fecha gregoriana: {date}",
   calendarNote:"Las fechas se muestran y se eligen en este calendario, en cualquier idioma. El persa empieza con el jalalí y los demás idiomas con el gregoriano: cámbialo cuando quieras y HavenDue lo recordará.",
@@ -3934,7 +3946,7 @@ es:{
   gCalendar:"En Menú → Calendario (o en el selector pequeño junto a la fecha) elige gregoriano, persa/jalalí, islámico/hégira, hebreo, budista, chino, nacional indio, etíope, copto o japonés. Es independiente del idioma: el persa empieza con el calendario iraní jalalí, los demás idiomas con el gregoriano, y puedes cambiarlo cuando quieras. Las fechas mostradas, los meses y años y la elección de fechas siguen tu calendario, mientras que la fecha real nunca cambia al cambiar — así las repeticiones, avisos, copias y exportación a calendario siguen correctos. Las fechas de la hégira siguen el calendario calculado estándar, así que pueden diferir un día de la observación local de la luna."
 },
 ar:{
-  appearance:"المظهر", appearance_system:"النظام", appearance_light:"فاتح", appearance_dark:"داكن", soundHeading:"صوت النقر", soundOn:"تشغيل", soundOff:"إيقاف",
+  appearance:"المظهر", appearance_system:"النظام", appearance_light:"فاتح", appearance_dark:"داكن", soundHeading:"صوت النقر", soundOn:"تشغيل", soundOff:"إيقاف", soundPick:"أسلوب صوت النقر", soundName1:"كلاسيكي", soundName2:"قطرة ناعمة", soundName3:"جرس صغير", soundName4:"بوب", soundName5:"فقاعة",
   calendar:"التقويم", calYear:"السنة", calMonth:"الشهر", calDay:"اليوم",
   equivGregorian:"التاريخ الميلادي: {date}",
   calendarNote:"تُعرض التواريخ وتُختار بهذا التقويم، بأي لغة. تبدأ الفارسية بالتقويم الجلالي وتبدأ اللغات الأخرى بالميلادي — غيّره في أي وقت وسيتذكره HavenDue.",
@@ -3944,7 +3956,7 @@ ar:{
   gCalendar:"في «القائمة ← التقويم» (أو محدّد التقويم الصغير بجانب الموعد النهائي) اختر الميلادي أو الفارسي/الجلالي أو الهجري أو العبري أو البوذي أو الصيني أو الوطني الهندي أو الإثيوبي أو القبطي أو الياباني. التقويم مستقل عن اللغة: تبدأ الفارسية بالتقويم الإيراني الجلالي وتبدأ اللغات الأخرى بالميلادي، ويمكنك تغييره في أي وقت. التواريخ المعروضة وأسماء الشهور والسنوات واختيار التاريخ كلها تتبع تقويمك، بينما لا يتغير الموعد النهائي الفعلي أبدًا عند التبديل — فتبقى التكرارات والتنبيهات والنسخ الاحتياطية وتصدير التقويم صحيحة. تتبع التواريخ الهجرية التقويم الحسابي القياسي، لذا قد تختلف يومًا واحدًا عن رؤية الهلال المحلية."
 },
 tr:{
-  appearance:"Görünüm", appearance_system:"Sistem", appearance_light:"Açık", appearance_dark:"Koyu", soundHeading:"Dokunma sesi", soundOn:"Açık", soundOff:"Kapalı",
+  appearance:"Görünüm", appearance_system:"Sistem", appearance_light:"Açık", appearance_dark:"Koyu", soundHeading:"Dokunma sesi", soundOn:"Açık", soundOff:"Kapalı", soundPick:"Tıklama sesi tarzı", soundName1:"Klasik", soundName2:"Yumuşak damla", soundName3:"Çan", soundName4:"Pop", soundName5:"Baloncuk",
   calendar:"Takvim", calYear:"Yıl", calMonth:"Ay", calDay:"Gün",
   equivGregorian:"Miladi tarih: {date}",
   calendarNote:"Tarihler her dilde bu takvimle gösterilir ve seçilir. Farsça Celali ile, diğer diller Miladi ile başlar — istediğiniz zaman değiştirin, HavenDue hatırlar.",
@@ -7253,7 +7265,7 @@ function sanitizeMoneyEntry(e, seen){
     amount:amount,
     category:sanitizeMoneyCategory(e.category),
     note:cleanText(e.note, 80).trim(),
-    wallet:["cash","card","pi"].indexOf(e.wallet) >= 0 ? e.wallet : "cash",
+    wallet:"pi",
     photoId:typeof e.photoId === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(e.photoId)
       ? e.photoId : null,
     date:toISO(date),
@@ -8797,7 +8809,9 @@ function renderTemplates(){
   $("quickTemplates").innerHTML = QUICK_TEMPLATE_IDS.map(function(id){
     return templateCard(TEMPLATES.filter(function(x){ return x.id === id; })[0]);
   }).join("");
-  $("allTemplates").innerHTML = TEMPLATES.map(templateCard).join("");
+  $("allTemplates").innerHTML = TEMPLATES.filter(function(x){ return !x.premium; })
+      .concat(TEMPLATES.filter(function(x){ return x.premium; }))
+      .map(templateCard).join("");
 }
 
 function premiumPitchHTML(reasonKey, headingId){
@@ -8915,6 +8929,12 @@ try { var _dr = JSON.parse(localStorage.getItem(DAILY_KEY) || "null");
 function applyFontSize(){
   var scale = fontPref === "s" ? 0.92 : fontPref === "l" ? 1.12 : 1;
   try { document.body.style.zoom = scale; } catch(e){}
+  try { document.documentElement.style.setProperty("--font-scale", scale); } catch(e){}
+  if (typeof positionTour === "function") positionTour();
+}
+function renderHeaderDate(){
+  var el = $("headerDate");
+  if (el) el.textContent = fmtDateCal(todayISO(), "gregory");
 }
 function renderProSettings(){
   checkPinLock();
@@ -8987,7 +9007,7 @@ function runRecurringAutoAdd(){
     if (!r.autoAdd || r.lastAdded === ym || day < r.dayOfMonth) return;
     var d = Math.min(r.dayOfMonth, 28);
     moneyData.entries.push({id:uid(), type:r.type, amount:r.amount,
-      category:r.category, wallet:"cash", note:r.note || moneyCatName(r.category),
+      category:r.category, wallet:"pi", note:r.note || moneyCatName(r.category),
       photoId:null, date:ym + "-" + String(d).padStart(2, "0"),
       createdAt:new Date().toISOString()});
     r.lastAdded = ym;
@@ -9044,16 +9064,14 @@ function proAdvancedHTML(fields, byCat){
     '<button class="btn btn-teal" type="button" data-pro="cap-save" style="margin-top:12px">' +
       esc(t("catCapSave")) + '</button></div>';
   /* wallets */
-  var wal = {cash:0, card:0, pi:0};
+  var walPi = 0;
   moneyData.entries.forEach(function(e){
-    wal[e.wallet || "cash"] += e.type === "income" ? e.amount : -e.amount;
+    walPi += e.type === "income" ? e.amount : -e.amount;
   });
   html += '<div class="money-card" id="walletCard"><h3>' + esc(t("walletTitle")) + '</h3>' +
-    ["cash","card","pi"].map(function(w){
-      return '<div class="pro-row"><span class="grow">' +
-        esc(t(w === "cash" ? "walletCash" : w === "card" ? "walletCard" : "walletPi")) +
-        '</span><b dir="auto">' + esc(fmtMoney(Math.round(wal[w] * 1000) / 1000)) + '</b></div>';
-    }).join("") + '</div>';
+    '<div class="pro-row"><span class="grow">' + esc(t("walletPi")) +
+    '</span><b dir="auto">' + esc(fmtMoney(Math.round(walPi * 1000) / 1000)) +
+    '</b></div></div>';
   /* debts / loans / splits */
   var owe = 0, owed = 0;
   var debtRows = (moneyData.debts || []).map(function(d){
@@ -9366,7 +9384,6 @@ function startMoneyEdit(id){
   renderMoney();
   $("moneyAmount").value = formatMoneyAmountValue(entry.amount);
   setMoneyCategory(entry.category);
-  $("moneyWallet").value = entry.wallet || "cash";
   $("moneyDate").value = entry.date;
   syncMoneyDatePicker();
   $("moneyNote").value = entry.note || "";
@@ -9408,9 +9425,22 @@ function exportMoneyCSV(){
    created/resumed inside the tap gesture (iOS Safari requires
    this) and reused; a first pointerdown anywhere unlocks it. */
 var SOUND_KEY = "havendue.sound.v1";
+var SOUND_STYLE_KEY = "havendue.soundstyle.v1";
 var soundOn = true;
 try { soundOn = localStorage.getItem(SOUND_KEY) !== "0"; } catch(e){}
-var tapAudioCtx = null;
+var SOUND_STYLES = [
+  {id:"classic", notes:[[880,0,"sine",0.35],[1320,0.07,"sine",0.35]]},
+  {id:"drop", notes:[[660,0,"sine",0.3],[440,0.08,"sine",0.26]]},
+  {id:"chime", notes:[[1046,0,"triangle",0.3],[1568,0.09,"triangle",0.24]]},
+  {id:"pop", notes:[[520,0,"square",0.12]]},
+  {id:"bubble", notes:[[740,0,"sine",0.3],[990,0.06,"sine",0.3]]}
+];
+var soundStyle = "classic";
+try {
+  var _ss = localStorage.getItem(SOUND_STYLE_KEY);
+  if (SOUND_STYLES.some(function(x){ return x.id === _ss; })) soundStyle = _ss;
+} catch(e){}
+var tapAudioCtx = null, lastTapAt = 0;
 function tapAudio(){
   var AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
@@ -9418,21 +9448,26 @@ function tapAudio(){
   if (tapAudioCtx.state !== "running") tapAudioCtx.resume();
   return tapAudioCtx;
 }
-function playTapSound(){
-  if (!soundOn) return;
+function playTapSound(force){
+  if (!soundOn && !force) return;
+  var now = Date.now();
+  if (!force && now - lastTapAt < 80) return;
+  lastTapAt = now;
   try { if (navigator.vibrate) navigator.vibrate(10); } catch(e){}
   try {
     var ctx = tapAudio();
     if (!ctx) return;
+    var style = SOUND_STYLES.filter(function(x){ return x.id === soundStyle; })[0]
+      || SOUND_STYLES[0];
     var t0 = ctx.currentTime + 0.01;
-    [[880, 0], [1320, 0.07]].forEach(function(note){
+    style.notes.forEach(function(note){
       var osc = ctx.createOscillator();
       var gain = ctx.createGain();
       var start = t0 + note[1];
-      osc.type = "sine";
+      osc.type = note[2];
       osc.frequency.setValueAtTime(note[0], start);
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.35, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(note[3], start + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.13);
       osc.connect(gain); gain.connect(ctx.destination);
       osc.start(start); osc.stop(start + 0.15);
@@ -9445,25 +9480,41 @@ function setSoundOn(on){
   renderSoundRow();
   if (soundOn) playTapSound();
 }
+function setSoundStyle(id){
+  if (!SOUND_STYLES.some(function(x){ return x.id === id; })) return;
+  soundStyle = id;
+  try { localStorage.setItem(SOUND_STYLE_KEY, id); } catch(e){}
+  renderSoundRow();
+  playTapSound(true);
+}
 function renderSoundRow(){
   var row = $("soundRow");
-  if (!row) return;
-  row.setAttribute("aria-label", t("soundHeading"));
-  row.innerHTML = [true, false].map(function(on){
-    return '<button class="lang-chip" type="button" data-sound="' + (on ? "1" : "0") +
-      '" aria-pressed="' + (soundOn === on) + '"><span class="chip-label">' +
-      esc(t(on ? "soundOn" : "soundOff")) + '</span></button>';
-  }).join("");
+  if (row){
+    row.setAttribute("aria-label", t("soundHeading"));
+    row.innerHTML = [true, false].map(function(on){
+      return '<button class="lang-chip" type="button" data-sound="' + (on ? "1" : "0") +
+        '" aria-pressed="' + (soundOn === on) + '"><span class="chip-label">' +
+        esc(t(on ? "soundOn" : "soundOff")) + '</span></button>';
+    }).join("");
+  }
+  var pick = $("soundPickRow");
+  if (pick){
+    pick.setAttribute("aria-label", t("soundPick"));
+    pick.innerHTML = SOUND_STYLES.map(function(st, i){
+      return '<button class="lang-chip" type="button" data-sound-style="' + st.id +
+        '" aria-pressed="' + (soundStyle === st.id) + '"><span class="chip-label">' +
+        esc(t("soundName" + (i + 1))) + '</span></button>';
+    }).join("");
+  }
 }
 document.addEventListener("pointerdown", function(){
   try { tapAudio(); } catch(e){}
 });
-/* Bottom nav, period selector, menu open/close and menu items.
-   Income/expense toggle and all/income/expense filters call
-   playTapSound in their own handlers. */
+/* Tap sound on every button in the app (all sections), respecting
+   the on/off setting; playTapSound dedupes double handlers. */
 document.addEventListener("click", function(e){
-  if (e.target.closest(".tab, [data-money-period], #menuBtn, " +
-      "#menuOverlay button")) playTapSound();
+  if (e.target.closest && e.target.closest("button, [role='button']"))
+    playTapSound();
 });
 /* Visual money guide: numbered steps with mock UI chips and
    arrows, in the selected language, using Konbi's example. */
@@ -9544,10 +9595,7 @@ function syncMoneyDatePicker(){
     var f = calFields(iso, calendarId);
     fillMoneyYmd(f.yearKey, f.monthKey, String(f.day));
   }
-  $("moneyDateEquiv").textContent =
-    (!gregorian && parseDate($("moneyDate").value))
-      ? t("equivGregorian", {date:fmtDateCal($("moneyDate").value, "gregory")})
-      : "";
+
 }
 function fillMoneyYmd(yearKey, monthKey, day){
   var thisYear = new Date().getFullYear();
@@ -9588,9 +9636,7 @@ function onMoneyYmdChange(changed){
     ? calToISO(calendarId, yearKey, monthKey, day) : null;
   if (iso) $("moneyDate").value = iso;
   moneyDateAuto = $("moneyDate").value === todayISO();
-  $("moneyDateEquiv").textContent = parseDate($("moneyDate").value)
-    ? t("equivGregorian", {date:fmtDateCal($("moneyDate").value, "gregory")})
-    : "";
+
 }
 function renderMoney(){
   var summary = $("moneySummary");
@@ -9631,7 +9677,8 @@ function renderMoney(){
     tipBox.innerHTML = '<span class="ic">' + ICONS.sparkle + '</span>' +
       '<span><b>' + esc(t("moneyTipTitle")) + '</b><p>' +
       esc(t("moneyTip" + (dayNum % 7 + 1))) + '</p></span>';
-    tipBox.hidden = false;
+    var bannerEl = $("moneyBanner");
+    tipBox.hidden = !!(bannerEl && bannerEl.classList.contains("show"));
   }
   var periodEntries = moneyData.entries.filter(function(e){
     return moneyPeriodContains(e, moneyPeriod);
@@ -11536,9 +11583,6 @@ function showTab(id, scrollMode){
   window.scrollTo({top:top, behavior:reducedMotion() ? "auto" : "smooth"});
   if (!changed) return;
   if (id === "money") maybeStartMoneyTour();
-  else if (id === "templates" || id === "year" || id === "premium")
-    maybeStartSectionTour(id, 750, function(){ return activeTab === id; });
-  else if (id === "home"){ maybeStartHomeTour(); maybeStartDoneTour(); }
 }
 /* ---------- menu + guide ---------- */
 var menuView = "main"; /* "main" | "guide" */
@@ -11657,22 +11701,11 @@ var TOURS = {
     {sel:"#tab-money", titleKey:"tour4T", textKey:"tour4"},
     {sel:"#tab-premium", titleKey:"tour5T", textKey:"tour5"}
   ]},
-  home:{key:"havendue.tour.home.v1", labelKey:"tourHomeLabel", tab:"home", steps:[
-    {sel:"#view-home .home-view-toggle", titleKey:"tourHome0T", textKey:"tourHome0"},
-    {sels:["#reminderList .card","#deadlinesHead","#quickCapture"], titleKey:"tourHome1T", textKey:"tourHome1"},
-    {sels:["#searchBox","#quickCapture"], titleKey:"tourHome2T", textKey:"tourHome2"},
-    {sels:["#filterBar","#quickCapture"], titleKey:"tourHome3T", textKey:"tourHome3"}
-  ]},
   ai:{key:"havendue.tour.ai.v1", labelKey:"tourAiLabel", tab:"home", steps:[
     {sel:"#qcForm", titleKey:"tourAi1T", textKey:"tourAi1"},
     {sel:"#qcMicBtn", titleKey:"tourAi2T", textKey:"tourAi2"},
     {sel:"#qcAiToggle", titleKey:"tourAi3T", textKey:"tourAi3"},
     {sel:"#qcCheckBtn", titleKey:"tourAi4T", textKey:"tourAi4"}
-  ]},
-  templates:{key:"havendue.tour.templates.v1", labelKey:"tourTplLabel", tab:"templates", steps:[
-    {sels:["#allTemplates .tpl","#allTemplates"], titleKey:"tourTpl1T", textKey:"tourTpl1"},
-    {sels:["#allTemplates .tpl.locked","#allTemplates"], titleKey:"tourTpl2T", textKey:"tourTpl2"},
-    {sel:"#customAddBtn", titleKey:"tourTpl3T", textKey:"tourTpl3"}
   ]},
   money:{key:"havendue.tour.money.v1", labelKey:"tourMoneyLabel", tab:"money", steps:[
     {sel:"#moneyGuideBtn", titleKey:"tourMoney1T", textKey:"tourMoney1"},
@@ -11681,44 +11714,13 @@ var TOURS = {
     {sel:".money-fields", titleKey:"tourMoney4T", textKey:"tourMoney4"},
     {sel:".money-tools", titleKey:"tourMoney5T", textKey:"tourMoney5"}
   ]},
-  invoices:{key:"havendue.tour.invoices.v1", labelKey:"tourInvLabel", tab:"money", steps:[
-    {sels:["#invoiceSection .section-head","#invoiceSection"], titleKey:"tourInv1T", textKey:"tourInv1"},
-    {sels:["[data-inv-new]","#invoiceSection"], titleKey:"tourInv2T", textKey:"tourInv2"},
-    {sels:[".inv-quota","#invoiceSection"], titleKey:"tourInv3T", textKey:"tourInv3"}
-  ]},
-  photos:{key:"havendue.tour.photos.v1", labelKey:"tourPhotoLabel", tab:"money", steps:[
-    {sels:["#formPhotoField","#moneyPhotoField"], titleKey:"tourPhoto1T", textKey:"tourPhoto1"},
-    {sels:["[data-photo-pick]","[data-photo-locked]","#formPhotoField","#moneyPhotoField"],
-      titleKey:"tourPhoto2T", textKey:"tourPhoto2"},
-    {sels:[".photo-privacy","#formPhotoField","#moneyPhotoField"],
-      titleKey:"tourPhoto3T", textKey:"tourPhoto3"}
-  ]},
-  year:{key:"havendue.tour.year.v2", labelKey:"tourYearLabel", tab:"year", steps:[
-    {sel:"#view-year .home-view-toggle", titleKey:"tourYear0T", textKey:"tourYear0"},
-    {sels:[".year-bar","#yearContent"], titleKey:"tourYear1T", textKey:"tourYear1"},
-    {sels:["#yearContent .months","#yearContent"], titleKey:"tourYear2T", textKey:"tourYear2"}
-  ]},
-  premium:{key:"havendue.tour.premium.v1", labelKey:"tourPremLabel", tab:"premium", steps:[
-    {sels:["#premiumContent .premium-card","#premiumContent"], titleKey:"tourPrem1T", textKey:"tourPrem1"},
-    {sels:["[data-preview-premium]","[data-end-preview]","#premiumContent .premium-card"],
-      titleKey:"tourPrem2T", textKey:"tourPrem2"},
-    {sels:["#premiumContent .premium-card .fine","#premiumContent .premium-card"],
-      titleKey:"tourPrem3T", textKey:"tourPrem3"}
-  ]},
-  done:{key:"havendue.tour.done.v1", labelKey:"tourDoneLabel", tab:"home", steps:[
-    {sels:["#doneToggle","#quickTemplates"], titleKey:"tourDone1T", textKey:"tourDone1"},
-    {sels:["#doneList","#donePanel","#quickTemplates"], titleKey:"tourDone2T", textKey:"tourDone2",
-      onShow:function(){ if (!doneOpen){ doneOpen = true; syncDoneToggle(); } }},
-    {sels:["#historyBox","#donePanel","#quickTemplates"], titleKey:"tourDone3T", textKey:"tourDone3"}
-  ]}
 };
-var TOUR_REPLAY_ORDER = ["welcome","home","ai","templates","money",
-  "invoices","photos","year","premium","done"];
+var TOUR_REPLAY_ORDER = ["welcome","ai","money"];
 var tourId = "welcome";
 function tourDef(){ return TOURS[tourId] || TOURS.welcome; }
 function tourSteps(){ return tourDef().steps; }
 function tourSeen(id){
-  try { return !!localStorage.getItem(TOURS[id].key); } catch(e){ return false; }
+  try { return !TOURS[id] || !!localStorage.getItem(TOURS[id].key); } catch(e){ return false; }
 }
 var tourStep = -1;
 var tourReturnFocus = null;
@@ -11836,6 +11838,7 @@ function positionTour(){
   /* Tall target (the add card): keep the small card hugging the
      spotlight's lower edge, never covering the whole screen. */
   else top = Math.max(12, Math.min(vh - ch - 104, r.bottom - 36));
+  top = Math.max(12, Math.min(top, vh - ch - 12));
   var left = r.left + r.width / 2 - cw / 2;
   left = Math.max(12, Math.min(left, vw - cw - 12));
   card.style.left = left + "px";
@@ -11918,36 +11921,10 @@ function maybeStartMoneyTour(){
    and the welcome tour is out of the way. Checked on boot and
    when returning to Home — never right after saving, so it
    cannot interrupt the confirmation toast. */
-function maybeStartHomeTour(){
-  if (!tourSeen("welcome")) return;
-  maybeStartSectionTour("home", 900, function(){
-    return activeTab === "home" && active().length > 0;
-  });
-}
 /* Same for Done & history: only once it exists, and never in
    the seconds after marking something done (Undo lives there). */
-function maybeStartDoneTour(){
-  if (!tourSeen("welcome") || !tourSeen("home")) return;
-  maybeStartSectionTour("done", 900, function(){
-    return activeTab === "home" && !$("doneSection").hidden;
-  });
-}
 /* Invoices sit below the budget entries, so "first entry" is
    the block scrolling into view on the Budget tab. */
-function watchInvoiceTour(){
-  var box = $("invoiceSection");
-  if (!box || !("IntersectionObserver" in window)) return;
-  var io = new IntersectionObserver(function(entries){
-    if (!entries.some(function(en){ return en.isIntersecting; })) return;
-    if (tourSeen("invoices")){ io.disconnect(); return; }
-    maybeStartSectionTour("invoices", 650, function(){
-      if (activeTab !== "money") return false;
-      var r = box.getBoundingClientRect();
-      return r.bottom > 0 && r.top < window.innerHeight;
-    });
-  }, {threshold:0.25});
-  io.observe(box);
-}
 /* The AI tour opens the first time the quick-capture card is
    actually touched — typing, the microphone, the AI switch or
    Check — instead of interrupting the home screen. */
@@ -11964,14 +11941,6 @@ document.addEventListener("click", function(e){
     e.preventDefault();
     e.stopPropagation();
     return;
-  }
-  /* First photo tap teaches photos instead of opening the
-     picker; the next tap works as normal. */
-  if (e.target.closest("[data-photo-pick],[data-photo-locked]") &&
-      !tourSeen("photos") && !tourOpen()){
-    e.preventDefault();
-    e.stopPropagation();
-    startTour("photos");
   }
 }, true);
 document.addEventListener("focusin", function(e){
@@ -12119,7 +12088,7 @@ function applyStaticText(){
   $("formCloseBtn").innerHTML = ICONS.x;
   $("formCloseBtn").setAttribute("aria-label", t("close"));
   $("fabAdd").setAttribute("aria-label", t("formAddTitle"));
-  renderAppearanceRow(); renderSoundRow(); renderProSettings(); renderLangRow(); renderCalendarSelects();
+  renderAppearanceRow(); renderSoundRow(); renderHeaderDate(); renderProSettings(); renderLangRow(); renderCalendarSelects();
   renderTabs(); renderRepeatOptions(); renderAlertOptions(); renderCategoryPick();
   $("fYear").setAttribute("aria-label", t("calYear"));
   $("fMonth").setAttribute("aria-label", t("calMonth"));
@@ -12408,13 +12377,7 @@ function populateDayOptions(yearKey, monthKey, selected){
   fillSelect($("fDay"), options, keep);
   return keep;
 }
-function updateDateEquiv(){
-  renderQuickDates();
-  var due = $("fDate").value;
-  $("dateEquiv").textContent = (calendarId !== "gregory" && parseDate(due))
-    ? t("equivGregorian", {date:fmtDateCal(due, "gregory")})
-    : "";
-}
+function updateDateEquiv(){}
 function syncFormDatePicker(){
   if (!$("fCalendar")) return;
   $("fCalendar").value = calendarId;
@@ -12447,35 +12410,6 @@ function onYmdChange(changed){
     ? calToISO(calendarId, yearKey, monthKey, day) : null;
   $("fDate").value = iso || "";
   updateDateEquiv();
-}
-function quickDateISO(kind){
-  var today = todayISO();
-  if (kind === "today") return today;
-  if (kind === "week") return addDaysISO(today, 7);
-  if (kind === "month") return addDaysISO(today, 30);
-  if (kind === "year") return toISO(addCycleDate(todayStart(), "yearly", 1));
-  return today;
-}
-function renderQuickDates(){
-  var box = $("quickDates");
-  if (!box) return;
-  var defs = [["today","qToday"],["week","qWeek"],["month","qMonth"],["year","qYear"]];
-  var kids = box.querySelectorAll("[data-quick-date]");
-  if (kids.length !== defs.length){
-    box.innerHTML = '<span class="qd-label">' + esc(t("quickDate")) + "</span>" +
-      defs.map(function(d){
-        return '<button class="chip" type="button" data-quick-date="' + d[0] +
-          '" aria-pressed="false">' + esc(t(d[1])) + "</button>";
-      }).join("");
-    kids = box.querySelectorAll("[data-quick-date]");
-  }
-  defs.forEach(function(d, i){
-    kids[i].textContent = t(d[1]);
-    kids[i].setAttribute("aria-pressed",
-      $("fDate").value === quickDateISO(d[0]) ? "true" : "false");
-  });
-  var label = box.querySelector(".qd-label");
-  if (label) label.textContent = t("quickDate");
 }
 function formSnapshot(){
   var photoState = formPhotoPending ? "pending:" + formPhotoPending.token
@@ -12524,7 +12458,6 @@ function openForm(prefill, editId){
       (formTemplateId || prepKeywordKey(prefill.title)))
     formPrep = prepSuggestions(prefill.title, pickedCategory, formTemplateId);
   renderPrepForm();
-  renderQuickDates();
   formDirtySnapshot = formSnapshot();
   openSheet("formOverlay");
   /* Focus right away, not after the open transition: while focus
@@ -13972,11 +13905,6 @@ document.addEventListener("click", function(e){
     pendingRawKey = el.dataset.deleteRaw;
     openConfirm("deleteRaw"); return;
   }
-  if ((el = e.target.closest("[data-quick-date]"))){
-    $("fDate").value = quickDateISO(el.dataset.quickDate);
-    syncFormDatePicker();
-    return;
-  }
   if (e.target.closest("[data-menu-close]")){ closeMenu(); return; }
   if (e.target.closest("[data-menu-help]")){ showMenuView("guide"); return; }
   if (e.target.closest("[data-menu-year]")){
@@ -14003,6 +13931,7 @@ document.addEventListener("click", function(e){
     return;
   }
   if ((el = e.target.closest("[data-sound]"))){ setSoundOn(el.dataset.sound === "1"); return; }
+  if ((el = e.target.closest("[data-sound-style]"))){ setSoundStyle(el.dataset.soundStyle); return; }
   if ((el = e.target.closest("[data-font]"))){
     fontPref = el.dataset.font;
     try { localStorage.setItem(FONT_KEY, fontPref); } catch(e){}
@@ -14714,7 +14643,7 @@ async function submitMoneyForm(){
     editingEntry.type = moneyType;
     editingEntry.amount = amount;
     editingEntry.category = category;
-    editingEntry.wallet = $("moneyWallet").value;
+    editingEntry.wallet = "pi";
     editingEntry.note = $("moneyNote").value.trim().slice(0, 80);
     editingEntry.date = toISO(date);
     editingEntry.photoId = entryPhotoId;
@@ -14727,7 +14656,7 @@ async function submitMoneyForm(){
   } else {
     moneyData.entries.push({
       id:uid(), type:moneyType, amount:amount,
-      category:category, wallet:$("moneyWallet").value,
+      category:category, wallet:"pi",
       note:$("moneyNote").value.trim().slice(0, 80),
       photoId:entryPhotoId,
       date:toISO(date), createdAt:new Date().toISOString()
@@ -14965,9 +14894,6 @@ render();
 positionTabIndicator(false);
 checkNotifications();
 maybeStartTour();
-maybeStartHomeTour();
-maybeStartDoneTour();
-watchInvoiceTour();
 setTimeout(function(){ document.body.classList.remove("boot"); }, 1150);
 var lastSeenDay = todayISO();
 function dayRolloverCheck(){
