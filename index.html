@@ -4,8 +4,10 @@
 <meta charset="utf-8" />
 <!-- Pi Network: the SDK script origin, its internal socialchain.app
      calls, and the App Studio token exchange are the only external
-     connections allowed, besides Google Fonts. No wildcards. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'" />
+     connections allowed, besides Google Fonts and the HavenDue AI
+     worker (quick capture, only after the user's consent). No
+     wildcards. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://havendue-ai.mortalstar314.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" id="themeColor" content="#0b4f4f" />
@@ -27,7 +29,7 @@
 </script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="HavenDue">
-<link rel="icon" href="data:image/png;base64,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" />
+<link rel="icon" href="assets/logo.png" />
 <title>HavenDue — Home &amp; life deadlines</title>
 <!-- Pi SDK: deferred so it never blocks first paint or the app
      itself outside Pi Browser; sign-in runs after it has loaded. -->
@@ -839,6 +841,83 @@
   .cat-row{border-radius:22px 22px 14px 14px;position:relative}
   .cat-row .ic{border-radius:15px 15px 8px 8px}
   .cat-row[aria-pressed="true"]{box-shadow:inset 0 3px 0 var(--orange)}
+
+  /* ---------- Quick capture ----------
+     Type it like you'd say it: one sentence in, an editable
+     preview out. With the user's consent the HavenDue AI worker
+     (Cloudflare) reads it first; on any failure or quota limit
+     the on-device parser takes over and says so. */
+  .quick-capture{background:var(--card);border:1.5px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:18px;margin-bottom:24px;
+    transition:background-color var(--dur-theme) var(--ease-soft),
+      color var(--dur-theme) var(--ease-soft),
+      border-color var(--dur-theme) var(--ease-soft),
+      box-shadow var(--dur-theme) var(--ease-soft)}
+  .qc-head{display:flex;gap:13px;align-items:flex-start}
+  .qc-head .ic{flex:none;width:48px;height:48px;border-radius:14px;
+    background:var(--teal-soft);color:var(--teal-text);display:grid;place-items:center}
+  .qc-head .ic svg{width:26px;height:26px}
+  .qc-head>div{min-width:0}
+  .qc-head h2{font-size:22px;overflow-wrap:anywhere}
+  .qc-head p{margin:3px 0 0;color:var(--muted);font-weight:700;font-size:15px;overflow-wrap:anywhere}
+  .qc-form{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+  .qc-form input{flex:1 1 190px;min-width:0;border:2px solid var(--line);
+    background:var(--stat-bg);border-radius:15px;padding:13px 15px;
+    font-size:17px;font-weight:700;color:var(--ink);min-height:54px}
+  .qc-form input:focus{outline:none;border-color:var(--orange);
+    box-shadow:0 0 0 4px rgba(232,124,42,.22)}
+  .qc-form .btn{flex:0 1 auto;padding-inline:18px}
+  .qc-mic{flex:none;width:54px;height:54px;min-height:54px;border-radius:15px;
+    border:2px solid var(--line);background:var(--teal-soft);color:var(--teal-text);
+    display:grid;place-items:center;padding:0}
+  .qc-mic svg{width:25px;height:25px}
+  .qc-mic.listening{background:var(--red-bg);border-color:var(--red);color:var(--red);
+    animation:qcMicPulse 1.5s var(--ease-soft) infinite}
+  @keyframes qcMicPulse{0%{box-shadow:0 0 0 0 rgba(194,58,54,.35)}
+    70%{box-shadow:0 0 0 12px rgba(194,58,54,0)}100%{box-shadow:0 0 0 0 rgba(194,58,54,0)}}
+  .qc-voice-status{margin:11px 0 0;font-weight:800;color:var(--muted);overflow-wrap:anywhere}
+  .qc-voice-status.listening{color:var(--red)}
+  .qc-voice-status.warn{color:var(--amber)}
+  .qc-voice-consent{margin-top:12px;background:var(--amber-bg);
+    border:1.5px solid var(--amber);border-radius:16px;padding:14px 16px;
+    animation:riseIn 420ms var(--ease-out) both}
+  .qc-voice-consent p{margin:0;font-weight:800;overflow-wrap:anywhere}
+  .qc-voice-consent .qc-btns{margin-top:12px}
+  .qc-ai-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+  .qc-ai-status{flex:1 1 220px;min-width:0;margin:0;font-weight:800;color:var(--muted);overflow-wrap:anywhere}
+  .qc-ai-status.warn{color:var(--amber)}
+  .qc-ai-status.ok{color:var(--green)}
+  .qc-ai-toggle{flex:none;border:1.5px solid var(--line);background:var(--stat-bg);color:var(--teal-text);
+    border-radius:999px;padding:8px 14px;font-weight:900;font-size:14px;min-height:44px}
+  .qc-ai-toggle[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal-text)}
+  .qc-form .btn:disabled,.qc-mic:disabled{opacity:.5;cursor:default}
+  @media(max-width:480px){.qc-form input{flex-basis:150px}
+    .qc-form #qcCheckBtn{flex:1 1 100%}}
+  .qc-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .qc-examples .chip{font-size:14.5px;padding:8px 13px;min-height:42px}
+  .qc-error{margin-top:12px}
+  .qc-preview{margin-top:16px;background:var(--stat-bg);
+    border:1.5px solid var(--line);border-radius:16px;padding:16px;
+    animation:riseIn 460ms var(--ease-out) both;
+    transition:background-color var(--dur-theme) var(--ease-soft),
+      border-color var(--dur-theme) var(--ease-soft)}
+  .qc-preview h3{font-size:19px;overflow-wrap:anywhere}
+  .qc-meta{margin:4px 0 0;color:var(--muted);font-weight:800;overflow-wrap:anywhere}
+  .qc-guessed{margin:8px 0 0;color:var(--amber);font-weight:800;font-size:14.5px;overflow-wrap:anywhere}
+  .qc-fields{display:grid;gap:13px;margin-top:14px}
+  @media(min-width:560px){.qc-fields{grid-template-columns:1fr 1fr}
+    .qc-fields .qc-wide{grid-column:1/-1}}
+  .qc-fields label{font-size:15.5px}
+  .qc-fields input[type="text"],.qc-fields input[type="date"],
+  .qc-fields input[type="time"]{width:100%;border:2px solid var(--line);
+    background:var(--card);border-radius:15px;padding:12px 14px;
+    font-size:16.5px;font-weight:700;color:var(--ink);min-height:52px}
+  .qc-fields input:focus{outline:none;border-color:var(--orange);
+    box-shadow:0 0 0 4px rgba(232,124,42,.22)}
+  .qc-btns{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+  .qc-btns .btn{flex:1 1 150px;padding:13px 12px;font-size:16px}
+  .qc-btns .btn-ghost{flex:0 1 auto}
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
   }
@@ -849,7 +928,7 @@
 <header class="hero">
   <div class="wrap">
     <div class="brand">
-      <img src="data:image/png;base64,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" id="brandLogo" alt="HavenDue logo: a house with a calendar and green check" />
+      <img src="assets/logo.png" id="brandLogo" alt="HavenDue logo: a house with a calendar and green check" />
       <div>
         <h1>HavenDue</h1>
         <p data-i18n="tagline">Home &amp; life deadlines, remembered.</p>
@@ -865,6 +944,67 @@
   <!-- HOME -->
   <section id="view-home" role="tabpanel" aria-labelledby="tab-home">
     <div id="alertBanner"></div>
+    <div class="quick-capture" id="quickCapture">
+      <div class="qc-head">
+        <span class="ic" id="qcIcon"></span>
+        <div>
+          <h2 data-i18n="qcTitle">Quick capture</h2>
+          <p data-i18n="qcSub">Type it like you'd say it — HavenDue works out the date.</p>
+        </div>
+      </div>
+      <form class="qc-form" id="qcForm" novalidate>
+        <input type="text" id="qcInput" maxlength="160" autocomplete="off"
+          data-i18n-ph="qcPh" placeholder="e.g. Tomorrow 9am call Thomas" />
+        <button class="qc-mic" type="button" id="qcMicBtn" aria-pressed="false"></button>
+        <button class="btn btn-primary" type="submit" id="qcCheckBtn" data-i18n="qcCheck">Check</button>
+      </form>
+      <div class="qc-ai-row">
+        <p class="qc-ai-status" id="qcAiStatus" role="status" aria-live="polite" hidden></p>
+        <button class="qc-ai-toggle" type="button" id="qcAiToggle" aria-pressed="false"></button>
+      </div>
+      <p class="qc-voice-status" id="qcVoiceStatus" role="status" aria-live="polite" hidden></p>
+      <div class="qc-voice-consent" id="qcAiConsent" hidden>
+        <p id="qcAiConsentText"></p>
+        <div class="qc-btns">
+          <button class="btn btn-primary" type="button" id="qcAiUseBtn"></button>
+          <button class="btn btn-ghost" type="button" id="qcAiOnDeviceBtn"></button>
+        </div>
+      </div>
+      <div class="qc-voice-consent" id="qcVoiceConsent" hidden>
+        <p id="qcVoiceConsentText"></p>
+        <div class="qc-btns">
+          <button class="btn btn-primary" type="button" id="qcVoiceUseBtn"></button>
+          <button class="btn btn-ghost" type="button" id="qcVoiceNotNowBtn"></button>
+        </div>
+      </div>
+      <div class="qc-examples" id="qcExamples"></div>
+      <div class="error qc-error" id="qcError" role="alert"></div>
+      <div class="qc-preview" id="qcPreview" hidden>
+        <h3 data-i18n="qcPreview">Check this reminder</h3>
+        <p class="qc-meta" id="qcMeta"></p>
+        <p class="qc-guessed" id="qcGuessed" hidden></p>
+        <div class="qc-fields">
+          <label class="qc-wide"><span data-i18n="fTitle">Title</span>
+            <input type="text" id="qcTitle" maxlength="80" autocomplete="off" />
+          </label>
+          <label><span data-i18n="fDueDate">Due date</span>
+            <input type="date" id="qcDate" min="1990-01-01" max="2100-12-31" />
+          </label>
+          <label><span data-i18n="qcTime">Time (optional)</span>
+            <input type="time" id="qcTime" />
+          </label>
+          <div class="field-label qc-wide"><span data-i18n="fCategory">Category</span>
+            <span class="cat-pick" id="qcCategories" role="group"></span>
+          </div>
+        </div>
+        <div class="error qc-error" id="qcPreviewError" role="alert"></div>
+        <div class="qc-btns">
+          <button class="btn btn-primary" type="button" id="qcSaveBtn"></button>
+          <button class="btn btn-teal" type="button" id="qcMoreBtn" data-i18n="qcMore">More details</button>
+          <button class="btn btn-ghost" type="button" id="qcCancelBtn" data-i18n="cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
     <div class="section-head" id="deadlinesHead">
       <h2 data-i18n="yourDeadlines">Your deadlines</h2>
       <p id="listSub"></p>
@@ -1010,6 +1150,7 @@
       </div>
       <p class="guide-intro" data-i18n="guideIntro"></p>
       <div class="guide-list" id="guideList"></div>
+      <p class="guide-intro" style="text-align:center;margin-top:18px">HavenDue 1.2.0</p>
     </div>
     <input type="file" id="importFile" accept=".json,application/json" hidden />
   </div>
@@ -1716,6 +1857,220 @@ Object.keys(EXTRA_STR).forEach(function(l){
   Object.keys(EXTRA_STR[l]).forEach(function(k){ STR[l][k] = EXTRA_STR[l][k]; });
 });
 
+/* ---------- strings for quick capture (text-to-reminder) ---------- */
+var QC_STR = {
+en:{
+  qcTitle:"Quick capture",
+  qcSub:"Type it or say it — HavenDue works out the date. With your permission, AI (Cloudflare) can read it; on-device and manual entry always work free.",
+  qcPh:"e.g. Tomorrow 9am call Thomas", qcCheck:"Check",
+  qcEx1:"Tomorrow 9am call Thomas", qcEx2:"In 3 days renew car insurance",
+  qcPreview:"Check this reminder", qcMore:"More details", qcTime:"Time (optional)",
+  qcGuessed:"No date was mentioned, so we guessed — change it if needed.",
+  qcErrEmpty:"Type a sentence first — for example “Tomorrow 9am call Thomas”.",
+  qcErrNoTitle:"We found a date but no title. Add what to remember, then check again.",
+  qcVoice:"Say it with your voice", qcVoiceStop:"Stop listening",
+  qcListening:"Listening… say your reminder, then tap stop or just pause.",
+  qcVoiceUnsupported:"Voice input isn't available in this browser. You can still type your sentence above.",
+  qcVoiceDenied:"Microphone permission was denied. Allow it in your browser settings, or type your sentence instead.",
+  qcVoiceNoSpeech:"We didn't hear anything. Tap the microphone and try again, or type your sentence.",
+  qcVoiceError:"Voice recognition stopped with an error. Please try again, or type your sentence.",
+  qcVoiceConsent:"Browser voice recognition is provided by your browser, and some browsers send your audio to their own speech service to turn it into text. Use browser voice input?",
+  qcVoiceUse:"Use voice", qcVoiceNotNow:"Not now",
+  gQuickT:"Quick capture",
+  gQuick:"On the home screen, type or say a sentence the way you'd say it — “Tomorrow 9am call Thomas” or “In 3 days renew car insurance” — and tap Check. The first time, HavenDue asks whether AI may help: with your permission your sentence or voice recording is sent to Cloudflare AI to build the reminder, HavenDue does not store your text or voice, and the free quota is 10 text and 5 voice per day. If AI is off, unreachable or out of quota, the on-device reader takes over and tells you so; adding reminders manually is always free. Either way you get an editable preview, and nothing is saved until you confirm it."
+},
+fa:{
+  qcTitle:"ثبت سریع",
+  qcSub:"همان‌طور که می‌گویید بنویسید یا بگویید؛ تاریخش را HavenDue پیدا می‌کند. با اجازه‌ی شما هوش مصنوعی (Cloudflare) آن را می‌خواند؛ ثبت روی گوشی و دستی همیشه رایگان کار می‌کند.",
+  qcPh:"مثلاً: فردا ساعت ۹ به توماس زنگ بزنم", qcCheck:"بررسی کن",
+  qcEx1:"فردا ساعت ۹ به توماس زنگ بزنم", qcEx2:"۳ روز دیگر بیمه ماشین را تمدید کنم",
+  qcPreview:"این یادآور را بررسی کنید", qcMore:"جزئیات بیشتر", qcTime:"ساعت (اختیاری)",
+  qcGuessed:"تاریخی گفته نشده بود، پس حدس زدیم؛ اگر لازم بود عوضش کنید.",
+  qcErrEmpty:"اول یک جمله بنویسید؛ مثلاً «فردا ساعت ۹ به توماس زنگ بزنم».",
+  qcErrNoTitle:"تاریخ را پیدا کردیم، اما عنوانی نبود. بنویسید چه چیزی را باید به یاد داشته باشید و دوباره بررسی کنید.",
+  qcVoice:"با صدایتان بگویید", qcVoiceStop:"توقف گوش‌دادن",
+  qcListening:"دارم گوش می‌دهم… یادآورتان را بگویید، بعد توقف را بزنید یا کمی مکث کنید.",
+  qcVoiceUnsupported:"ورودی صوتی در این مرورگر در دسترس نیست. همچنان می‌توانید جمله‌تان را بالا بنویسید.",
+  qcVoiceDenied:"اجازه‌ی میکروفون داده نشد. آن را در تنظیمات مرورگرتان فعال کنید، یا جمله‌تان را بنویسید.",
+  qcVoiceNoSpeech:"صدایی نشنیدیم. روی میکروفون بزنید و دوباره تلاش کنید، یا جمله‌تان را بنویسید.",
+  qcVoiceError:"تشخیص صدا با خطا متوقف شد. دوباره تلاش کنید، یا جمله‌تان را بنویسید.",
+  qcVoiceConsent:"تشخیص صدای مرورگر را مرورگرتان انجام می‌دهد و بعضی مرورگرها صدای شما را برای تبدیل به متن به سرویس گفتاری خودشان می‌فرستند. از صدای مرورگر استفاده شود؟",
+  qcVoiceUse:"استفاده از صدا", qcVoiceNotNow:"الان نه",
+  gQuickT:"ثبت سریع",
+  gQuick:"در صفحه اصلی، جمله‌تان را همان‌طور که می‌گویید بنویسید یا بگویید؛ مثلاً «فردا ساعت ۹ به توماس زنگ بزنم» یا «۳ روز دیگر بیمه ماشین را تمدید کنم» و «بررسی کن» را بزنید. بار اول HavenDue می‌پرسد که هوش مصنوعی کمک کند یا نه: با اجازه‌ی شما جمله یا صدای ضبط‌شده‌تان برای ساختن یادآور به هوش مصنوعی Cloudflare فرستاده می‌شود، HavenDue متن یا صدای شما را ذخیره نمی‌کند و سهمیه‌ی رایگان روزی ۱۰ متن و ۵ صداست. اگر هوش مصنوعی خاموش باشد، در دسترس نباشد یا سهمیه‌اش تمام شده باشد، تشخیص‌دهنده‌ی روی گوشی کار را ادامه می‌دهد و به شما می‌گوید؛ ساخت دستی یادآور همیشه رایگان است. در هر حال پیش‌نمایشی قابل ویرایش می‌بینید و تا تأیید نکنید چیزی ذخیره نمی‌شود."
+},
+nl:{
+  qcTitle:"Snel vastleggen",
+  qcSub:"Typ het of zeg het zoals je het zou zeggen — HavenDue zoekt de datum erbij. Met je toestemming kan AI (Cloudflare) het lezen; op dit apparaat en handmatig werkt altijd gratis.",
+  qcPh:"bijv. Morgen om 9 uur Thomas bellen", qcCheck:"Controleren",
+  qcEx1:"Morgen om 9 uur Thomas bellen", qcEx2:"Over 3 dagen autoverzekering verlengen",
+  qcPreview:"Controleer deze herinnering", qcMore:"Meer details", qcTime:"Tijd (optioneel)",
+  qcGuessed:"Er stond geen datum in, dus we hebben gegokt — pas hem aan als dat nodig is.",
+  qcErrEmpty:"Typ eerst een zin — bijvoorbeeld “Morgen om 9 uur Thomas bellen”.",
+  qcErrNoTitle:"We vonden een datum, maar geen titel. Schrijf erbij wat je wilt onthouden en controleer opnieuw.",
+  qcVoice:"Zeg het met je stem", qcVoiceStop:"Stop met luisteren",
+  qcListening:"Aan het luisteren… zeg je herinnering en tik dan op stoppen of pauzeer even.",
+  qcVoiceUnsupported:"Spraakinvoer is niet beschikbaar in deze browser. Je kunt je zin hierboven nog steeds typen.",
+  qcVoiceDenied:"Toegang tot de microfoon is geweigerd. Sta die toe in je browserinstellingen, of typ je zin.",
+  qcVoiceNoSpeech:"We hebben niets gehoord. Tik op de microfoon en probeer het opnieuw, of typ je zin.",
+  qcVoiceError:"Spraakherkenning stopte met een fout. Probeer het opnieuw, of typ je zin.",
+  qcVoiceConsent:"Spraakherkenning van de browser komt van je browser, en sommige browsers sturen je audio naar hun eigen spraakdienst om er tekst van te maken. Browserstem gebruiken?",
+  qcVoiceUse:"Stem gebruiken", qcVoiceNotNow:"Nu niet",
+  gQuickT:"Snel vastleggen",
+  gQuick:"Typ of zeg op het startscherm een zin zoals je hem zou zeggen — “Morgen om 9 uur Thomas bellen” of “Over 3 dagen autoverzekering verlengen” — en tik op Controleren. De eerste keer vraagt HavenDue of AI mag helpen: met je toestemming wordt je zin of stemopname naar Cloudflare AI gestuurd om de herinnering te maken, HavenDue bewaart je tekst of stem niet, en het gratis tegoed is 10 teksten en 5 stemopnames per dag. Als AI uit staat, onbereikbaar is of het tegoed op is, neemt de lezer op dit apparaat het over en zegt dat ook; handmatig toevoegen is altijd gratis. Hoe dan ook krijg je een voorbeeld dat je kunt aanpassen, en er wordt niets opgeslagen tot je het bevestigt."
+},
+es:{
+  qcTitle:"Captura rápida",
+  qcSub:"Escríbelo o dilo como lo dirías: HavenDue encuentra la fecha. Con tu permiso, la IA (Cloudflare) puede leerlo; en este dispositivo y a mano siempre funciona gratis.",
+  qcPh:"p. ej. Mañana a las 9 llamar a Thomas", qcCheck:"Revisar",
+  qcEx1:"Mañana a las 9 llamar a Thomas", qcEx2:"En 3 días renovar el seguro del coche",
+  qcPreview:"Revisa este recordatorio", qcMore:"Más detalles", qcTime:"Hora (opcional)",
+  qcGuessed:"No mencionaste una fecha, así que la hemos supuesto: cámbiala si hace falta.",
+  qcErrEmpty:"Escribe primero una frase, por ejemplo «Mañana a las 9 llamar a Thomas».",
+  qcErrNoTitle:"Encontramos una fecha, pero ningún título. Añade qué quieres recordar y vuelve a revisar.",
+  qcVoice:"Dilo con tu voz", qcVoiceStop:"Dejar de escuchar",
+  qcListening:"Escuchando… di tu recordatorio y luego toca detener o haz una pausa.",
+  qcVoiceUnsupported:"La entrada de voz no está disponible en este navegador. Aun así puedes escribir tu frase arriba.",
+  qcVoiceDenied:"Se denegó el permiso del micrófono. Actívalo en los ajustes de tu navegador o escribe tu frase.",
+  qcVoiceNoSpeech:"No oímos nada. Toca el micrófono e inténtalo de nuevo, o escribe tu frase.",
+  qcVoiceError:"El reconocimiento de voz se detuvo con un error. Inténtalo de nuevo o escribe tu frase.",
+  qcVoiceConsent:"El reconocimiento de voz del navegador lo ofrece tu navegador, y algunos navegadores envían tu audio a su propio servicio de voz para convertirlo en texto. ¿Usar la voz del navegador?",
+  qcVoiceUse:"Usar la voz", qcVoiceNotNow:"Ahora no",
+  gQuickT:"Captura rápida",
+  gQuick:"En la pantalla de inicio, escribe o di una frase como la dirías —«Mañana a las 9 llamar a Thomas» o «En 3 días renovar el seguro del coche»— y toca Revisar. La primera vez, HavenDue pregunta si la IA puede ayudar: con tu permiso, tu frase o tu grabación de voz se envía a la IA de Cloudflare para crear el recordatorio, HavenDue no guarda tu texto ni tu voz, y la cuota gratuita es de 10 textos y 5 voces al día. Si la IA está apagada, no responde o se acabó la cuota, el lector del dispositivo toma el relevo y te lo dice; añadir recordatorios a mano siempre es gratis. En cualquier caso verás una vista previa editable, y no se guarda nada hasta que lo confirmes."
+},
+ar:{
+  qcTitle:"تسجيل سريع",
+  qcSub:"اكتبه أو قله كما تقوله، وسيجد HavenDue التاريخ. بإذنك يمكن للذكاء الاصطناعي (Cloudflare) قراءته؛ أما على هذا الجهاز ويدويًا فيعمل دائمًا مجانًا.",
+  qcPh:"مثال: غدًا الساعة ٩ أتصل بتوماس", qcCheck:"تحقق",
+  qcEx1:"غدًا الساعة ٩ أتصل بتوماس", qcEx2:"بعد ٣ أيام أجدد تأمين السيارة",
+  qcPreview:"تحقق من هذا التذكير", qcMore:"تفاصيل أكثر", qcTime:"الوقت (اختياري)",
+  qcGuessed:"لم يُذكر تاريخ، فخمّنّاه — غيّره إن لزم.",
+  qcErrEmpty:"اكتب جملة أولًا — مثل «غدًا الساعة ٩ أتصل بتوماس».",
+  qcErrNoTitle:"وجدنا تاريخًا لكن دون عنوان. أضف ما تريد تذكّره ثم تحقق مرة أخرى.",
+  qcVoice:"قله بصوتك", qcVoiceStop:"إيقاف الاستماع",
+  qcListening:"أستمع… قل تذكيرك، ثم اضغط إيقاف أو توقف قليلًا.",
+  qcVoiceUnsupported:"الإدخال الصوتي غير متاح في هذا المتصفح. ما زال بإمكانك كتابة جملتك أعلاه.",
+  qcVoiceDenied:"رُفض إذن الميكروفون. اسمح به في إعدادات متصفحك، أو اكتب جملتك بدلًا من ذلك.",
+  qcVoiceNoSpeech:"لم نسمع شيئًا. اضغط على الميكروفون وحاول مرة أخرى، أو اكتب جملتك.",
+  qcVoiceError:"توقف التعرف على الصوت بسبب خطأ. حاول مرة أخرى، أو اكتب جملتك.",
+  qcVoiceConsent:"يوفر متصفحك التعرف على الصوت في المتصفح، وبعض المتصفحات ترسل صوتك إلى خدمة الكلام الخاصة بها لتحويله إلى نص. هل تريد استخدام صوت المتصفح؟",
+  qcVoiceUse:"استخدام الصوت", qcVoiceNotNow:"ليس الآن",
+  gQuickT:"تسجيل سريع",
+  gQuick:"في الشاشة الرئيسية، اكتب أو قل جملة كما تقولها — «غدًا الساعة ٩ أتصل بتوماس» أو «بعد ٣ أيام أجدد تأمين السيارة» — واضغط «تحقق». في المرة الأولى يسألك HavenDue إن كان يمكن للذكاء الاصطناعي المساعدة: بإذنك تُرسَل جملتك أو تسجيل صوتك إلى ذكاء Cloudflare الاصطناعي لبناء التذكير، ولا يخزّن HavenDue نصك أو صوتك، والحصة المجانية ١٠ نصوص و٥ أصوات يوميًا. إذا كان الذكاء الاصطناعي متوقفًا أو لا يمكن الوصول إليه أو انتهت حصته، يتولى قارئ الجهاز المهمة ويخبرك بذلك؛ وإضافة التذكيرات يدويًا مجانية دائمًا. وفي كل الأحوال ترى معاينة قابلة للتحرير، ولا يُحفظ شيء حتى تؤكده."
+},
+tr:{
+  qcTitle:"Hızlı kayıt",
+  qcSub:"Söylediğiniz gibi yazın ya da söyleyin — HavenDue tarihi bulsun. İzninizle yapay zekâ (Cloudflare) okuyabilir; bu cihazda ve elle eklemek her zaman ücretsiz çalışır.",
+  qcPh:"örn. Yarın saat 9'da Thomas'ı ara", qcCheck:"Kontrol et",
+  qcEx1:"Yarın saat 9'da Thomas'ı ara", qcEx2:"3 gün sonra araba sigortasını yenile",
+  qcPreview:"Bu hatırlatmayı kontrol edin", qcMore:"Daha fazla ayrıntı", qcTime:"Saat (isteğe bağlı)",
+  qcGuessed:"Tarih belirtilmemişti, biz tahmin ettik — gerekirse değiştirin.",
+  qcErrEmpty:"Önce bir cümle yazın — örneğin “Yarın saat 9'da Thomas'ı ara”.",
+  qcErrNoTitle:"Bir tarih bulduk ama başlık yoktu. Neyi hatırlamak istediğinizi ekleyip tekrar kontrol edin.",
+  qcVoice:"Sesinizle söyleyin", qcVoiceStop:"Dinlemeyi durdur",
+  qcListening:"Dinleniyor… hatırlatmanızı söyleyin, sonra durdur düğmesine dokunun ya da biraz bekleyin.",
+  qcVoiceUnsupported:"Bu tarayıcıda sesli giriş kullanılamıyor. Cümlenizi yukarıya yine de yazabilirsiniz.",
+  qcVoiceDenied:"Mikrofon izni reddedildi. Tarayıcı ayarlarınızdan izin verin ya da cümlenizi yazın.",
+  qcVoiceNoSpeech:"Bir şey duyamadık. Mikrofona dokunup tekrar deneyin ya da cümlenizi yazın.",
+  qcVoiceError:"Ses tanıma bir hatayla durdu. Lütfen tekrar deneyin ya da cümlenizi yazın.",
+  qcVoiceConsent:"Tarayıcı ses tanımayı tarayıcınız sağlar ve bazı tarayıcılar sesinizi metne çevirmek için kendi konuşma hizmetlerine gönderir. Tarayıcı sesi kullanılsın mı?",
+  qcVoiceUse:"Sesi kullan", qcVoiceNotNow:"Şimdi değil",
+  gQuickT:"Hızlı kayıt",
+  gQuick:"Ana ekranda cümlenizi söylediğiniz gibi yazın ya da söyleyin — “Yarın saat 9'da Thomas'ı ara” ya da “3 gün sonra araba sigortasını yenile” — ve Kontrol et düğmesine dokunun. İlk seferde HavenDue yapay zekânın yardım edip edemeyeceğini sorar: izninizle cümleniz veya ses kaydınız hatırlatmayı oluşturmak için Cloudflare yapay zekâsına gönderilir, HavenDue metninizi veya sesinizi saklamaz ve ücretsiz kota günde 10 metin ve 5 sestir. Yapay zekâ kapalıysa, ulaşılamıyorsa veya kotası bittiyse cihaz üzerindeki okuyucu devralır ve bunu size söyler; elle hatırlatma eklemek her zaman ücretsizdir. Her durumda düzenlenebilir bir önizleme görürsünüz ve siz onaylayana kadar hiçbir şey kaydedilmez."
+}
+};
+Object.keys(QC_STR).forEach(function(l){
+  if (!STR[l]) STR[l] = {};
+  Object.keys(QC_STR[l]).forEach(function(k){ STR[l][k] = QC_STR[l][k]; });
+});
+
+/* ---------- strings for AI quick capture (Cloudflare worker) ---------- */
+var QC_AI_STR = {
+en:{
+  qcAiConsent:"Use AI for quick capture? Your sentence or voice recording is sent to Cloudflare AI to turn it into a reminder. HavenDue does not store your text or voice. Free AI quota: 10 text and 5 voice per day. Adding reminders manually or with the on-device reader is always free and sends nothing.",
+  qcAiUse:"Use AI", qcAiOnDevice:"On-device only",
+  qcAiThinking:"AI is reading your sentence…",
+  qcAiTranscribing:"AI is turning your voice into a reminder…",
+  qcAiQuotaText:"AI text left today: {n} of 10.",
+  qcAiQuotaVoice:"AI voice left today: {n} of 5.",
+  qcAiFallback:"AI couldn't be reached, so HavenDue read it on this device instead. Check the preview before saving.",
+  qcAiQuotaFallback:"Today's free AI quota is used up, so HavenDue read it on this device instead. Manual and on-device entry stay free.",
+  qcAiVoiceFallback:"AI voice couldn't be reached. Tap the microphone again to use browser voice, or type your sentence.",
+  qcAiVoiceQuotaFallback:"Today's free AI voice quota is used up. Tap the microphone again to use browser voice, or type your sentence.",
+  qcAiOn:"AI on", qcAiOff:"AI off · on-device only", qcAiNotSet:"AI not chosen yet"
+},
+fa:{
+  qcAiConsent:"برای ثبت سریع از هوش مصنوعی استفاده شود؟ جمله یا صدای ضبط‌شده‌ی شما برای تبدیل‌شدن به یادآور به هوش مصنوعی Cloudflare فرستاده می‌شود. HavenDue متن یا صدای شما را ذخیره نمی‌کند. سهمیه‌ی رایگان هوش مصنوعی: روزی ۱۰ متن و ۵ صدا. ساخت دستی یادآور یا با تشخیص‌دهنده‌ی روی گوشی همیشه رایگان است و چیزی ارسال نمی‌کند.",
+  qcAiUse:"استفاده از هوش مصنوعی", qcAiOnDevice:"فقط روی گوشی",
+  qcAiThinking:"هوش مصنوعی دارد جمله‌تان را می‌خواند…",
+  qcAiTranscribing:"هوش مصنوعی دارد صدایتان را به یادآور تبدیل می‌کند…",
+  qcAiQuotaText:"متن هوش مصنوعی باقی‌مانده‌ی امروز: {n} از ۱۰.",
+  qcAiQuotaVoice:"صدای هوش مصنوعی باقی‌مانده‌ی امروز: {n} از ۵.",
+  qcAiFallback:"به هوش مصنوعی دسترسی پیدا نشد، پس HavenDue آن را روی همین گوشی خواند. پیش از ذخیره، پیش‌نمایش را بررسی کنید.",
+  qcAiQuotaFallback:"سهمیه‌ی رایگان امروز هوش مصنوعی تمام شده است، پس HavenDue آن را روی همین گوشی خواند. ثبت دستی و روی گوشی همچنان رایگان است.",
+  qcAiVoiceFallback:"به صدای هوش مصنوعی دسترسی پیدا نشد. برای صدای مرورگر دوباره روی میکروفون بزنید، یا جمله‌تان را بنویسید.",
+  qcAiVoiceQuotaFallback:"سهمیه‌ی رایگان صدای هوش مصنوعی امروز تمام شده است. برای صدای مرورگر دوباره روی میکروفون بزنید، یا جمله‌تان را بنویسید.",
+  qcAiOn:"هوش مصنوعی روشن است", qcAiOff:"هوش مصنوعی خاموش است · فقط روی گوشی", qcAiNotSet:"هوش مصنوعی هنوز انتخاب نشده است"
+},
+nl:{
+  qcAiConsent:"AI gebruiken voor snel vastleggen? Je zin of stemopname wordt naar Cloudflare AI gestuurd om er een herinnering van te maken. HavenDue bewaart je tekst of stem niet. Gratis AI-tegoed: 10 teksten en 5 stemopnames per dag. Handmatig toevoegen of de lezer op dit apparaat gebruiken is altijd gratis en verzendt niets.",
+  qcAiUse:"AI gebruiken", qcAiOnDevice:"Alleen op dit apparaat",
+  qcAiThinking:"AI leest je zin…",
+  qcAiTranscribing:"AI maakt van je stem een herinnering…",
+  qcAiQuotaText:"AI-tekst over vandaag: {n} van 10.",
+  qcAiQuotaVoice:"AI-stem over vandaag: {n} van 5.",
+  qcAiFallback:"AI was niet bereikbaar, dus heeft HavenDue het op dit apparaat gelezen. Controleer het voorbeeld voor je opslaat.",
+  qcAiQuotaFallback:"Het gratis AI-tegoed van vandaag is op, dus heeft HavenDue het op dit apparaat gelezen. Handmatig en op het apparaat blijft gratis.",
+  qcAiVoiceFallback:"AI-stem was niet bereikbaar. Tik nogmaals op de microfoon voor browserstem, of typ je zin.",
+  qcAiVoiceQuotaFallback:"Het gratis AI-stemtegoed van vandaag is op. Tik nogmaals op de microfoon voor browserstem, of typ je zin.",
+  qcAiOn:"AI aan", qcAiOff:"AI uit · alleen op dit apparaat", qcAiNotSet:"AI nog niet gekozen"
+},
+es:{
+  qcAiConsent:"¿Usar la IA para la captura rápida? Tu frase o tu grabación de voz se envía a la IA de Cloudflare para convertirla en un recordatorio. HavenDue no guarda tu texto ni tu voz. Cuota gratuita de IA: 10 textos y 5 voces al día. Añadir recordatorios a mano o con el lector del dispositivo siempre es gratis y no envía nada.",
+  qcAiUse:"Usar la IA", qcAiOnDevice:"Solo en este dispositivo",
+  qcAiThinking:"La IA está leyendo tu frase…",
+  qcAiTranscribing:"La IA está convirtiendo tu voz en un recordatorio…",
+  qcAiQuotaText:"Texto de IA restante hoy: {n} de 10.",
+  qcAiQuotaVoice:"Voz de IA restante hoy: {n} de 5.",
+  qcAiFallback:"No se pudo llegar a la IA, así que HavenDue lo leyó en este dispositivo. Revisa la vista previa antes de guardar.",
+  qcAiQuotaFallback:"La cuota gratuita de IA de hoy se acabó, así que HavenDue lo leyó en este dispositivo. A mano y en el dispositivo sigue siendo gratis.",
+  qcAiVoiceFallback:"No se pudo llegar a la voz de IA. Toca el micrófono otra vez para usar la voz del navegador, o escribe tu frase.",
+  qcAiVoiceQuotaFallback:"La cuota gratuita de voz de IA de hoy se acabó. Toca el micrófono otra vez para usar la voz del navegador, o escribe tu frase.",
+  qcAiOn:"IA activada", qcAiOff:"IA desactivada · solo en este dispositivo", qcAiNotSet:"IA aún sin elegir"
+},
+ar:{
+  qcAiConsent:"هل تريد استخدام الذكاء الاصطناعي للتسجيل السريع؟ تُرسَل جملتك أو تسجيل صوتك إلى ذكاء Cloudflare الاصطناعي لتحويلها إلى تذكير. لا يخزّن HavenDue نصك أو صوتك. حصة الذكاء الاصطناعي المجانية: ١٠ نصوص و٥ أصوات يوميًا. إضافة التذكيرات يدويًا أو بقارئ الجهاز مجانية دائمًا ولا ترسل شيئًا.",
+  qcAiUse:"استخدام الذكاء الاصطناعي", qcAiOnDevice:"على هذا الجهاز فقط",
+  qcAiThinking:"الذكاء الاصطناعي يقرأ جملتك…",
+  qcAiTranscribing:"الذكاء الاصطناعي يحوّل صوتك إلى تذكير…",
+  qcAiQuotaText:"نص الذكاء الاصطناعي المتبقي اليوم: {n} من ١٠.",
+  qcAiQuotaVoice:"صوت الذكاء الاصطناعي المتبقي اليوم: {n} من ٥.",
+  qcAiFallback:"تعذّر الوصول إلى الذكاء الاصطناعي، فقرأه HavenDue على هذا الجهاز. تحقق من المعاينة قبل الحفظ.",
+  qcAiQuotaFallback:"انتهت حصة الذكاء الاصطناعي المجانية اليوم، فقرأه HavenDue على هذا الجهاز. يبقى الإدخال اليدوي وعلى الجهاز مجانيًا.",
+  qcAiVoiceFallback:"تعذّر الوصول إلى صوت الذكاء الاصطناعي. اضغط على الميكروفون مرة أخرى لاستخدام صوت المتصفح، أو اكتب جملتك.",
+  qcAiVoiceQuotaFallback:"انتهت حصة صوت الذكاء الاصطناعي المجانية اليوم. اضغط على الميكروفون مرة أخرى لاستخدام صوت المتصفح، أو اكتب جملتك.",
+  qcAiOn:"الذكاء الاصطناعي يعمل", qcAiOff:"الذكاء الاصطناعي متوقف · على هذا الجهاز فقط", qcAiNotSet:"لم يُختَر الذكاء الاصطناعي بعد"
+},
+tr:{
+  qcAiConsent:"Hızlı kayıt için yapay zekâ kullanılsın mı? Cümleniz veya ses kaydınız hatırlatmaya dönüştürülmek için Cloudflare yapay zekâsına gönderilir. HavenDue metninizi veya sesinizi saklamaz. Ücretsiz yapay zekâ kotası: günde 10 metin ve 5 ses. Elle veya cihaz üzerindeki okuyucuyla hatırlatma eklemek her zaman ücretsizdir ve hiçbir şey göndermez.",
+  qcAiUse:"Yapay zekâyı kullan", qcAiOnDevice:"Yalnızca bu cihazda",
+  qcAiThinking:"Yapay zekâ cümlenizi okuyor…",
+  qcAiTranscribing:"Yapay zekâ sesinizi hatırlatmaya dönüştürüyor…",
+  qcAiQuotaText:"Bugün kalan yapay zekâ metni: 10 üzerinden {n}.",
+  qcAiQuotaVoice:"Bugün kalan yapay zekâ sesi: 5 üzerinden {n}.",
+  qcAiFallback:"Yapay zekâya ulaşılamadı, bu yüzden HavenDue bu cihazda okudu. Kaydetmeden önce önizlemeyi kontrol edin.",
+  qcAiQuotaFallback:"Bugünün ücretsiz yapay zekâ kotası doldu, bu yüzden HavenDue bu cihazda okudu. Elle ve cihazda eklemek ücretsiz kalır.",
+  qcAiVoiceFallback:"Yapay zekâ sesine ulaşılamadı. Tarayıcı sesi için mikrofona tekrar dokunun ya da cümlenizi yazın.",
+  qcAiVoiceQuotaFallback:"Bugünün ücretsiz yapay zekâ sesi kotası doldu. Tarayıcı sesi için mikrofona tekrar dokunun ya da cümlenizi yazın.",
+  qcAiOn:"Yapay zekâ açık", qcAiOff:"Yapay zekâ kapalı · yalnızca bu cihazda", qcAiNotSet:"Yapay zekâ henüz seçilmedi"
+}
+};
+Object.keys(QC_AI_STR).forEach(function(l){
+  if (!STR[l]) STR[l] = {};
+  Object.keys(QC_AI_STR[l]).forEach(function(k){ STR[l][k] = QC_AI_STR[l][k]; });
+});
+
 /* ---------- strings for the menu + help guide ---------- */
 var MENU_STR = {
 en:{
@@ -2113,6 +2468,7 @@ Object.keys(QA_STR).forEach(function(l){
   if (!STR[l]) STR[l] = {};
   Object.keys(QA_STR[l]).forEach(function(k){ STR[l][k] = QA_STR[l][k]; });
 });
+
 /* ---------- strings for recovering a saved raw copy ----------
    Shown in Menu → Your data only while a copy kept by
    keepRawCopy (or a pre-restore copy) exists on this device. */
@@ -2452,6 +2808,8 @@ var ICONS = {
   moon: icon('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>'),
   refresh: icon('<path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/>'),
   sparkle: icon('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.6L22.5 18.5l-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/>'),
+  mic: icon('<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'),
+  stop: icon('<rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor" stroke="none"/>'),
   menu: icon('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   x: icon('<path d="M6 6l12 12M18 6L6 18"/>'),
   help: icon('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".7" fill="currentColor"/>'),
@@ -2618,7 +2976,10 @@ function displayNote(r){
 /* CAL-ENGINE-START */
 function calLocale(cal){ return locale() + "-u-ca-" + cal; }
 function ordinalFromISO(iso){
-  var p = String(iso || "").split("-");
+  /* Canonical YYYY-MM-DD only: loose forms ("2027-1-5", padded or
+     hex years) would break string sorting and the ICS export. */
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return null;
+  var p = String(iso).split("-");
   return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000);
 }
 function isoFromOrdinal(ord){
@@ -2773,10 +3134,7 @@ function addDaysISO(iso, days){
   d.setDate(d.getDate() + days); return toISO(d);
 }
 function parseDate(iso){
-  /* Canonical YYYY-MM-DD only: loose forms ("2027-1-5", padded or
-     hex years) would break string sorting and the ICS export. */
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return null;
-  var p = String(iso).split("-");
+  var p = String(iso || "").split("-");
   if (p.length !== 3) return null;
   var y = +p[0], m = +p[1], day = +p[2];
   if (!y || m < 1 || m > 12 || day < 1 || day > 31) return null;
@@ -2834,6 +3192,460 @@ function fmtDateCal(iso, cal){
   } catch(e){ return iso; }
 }
 function fmtDate(iso){ return fmtDateCal(iso, calendarId); }
+function validDueTime(v){
+  return typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : null;
+}
+function fmtTime(hhmm){
+  if (!validDueTime(hhmm)) return "";
+  var p = hhmm.split(":");
+  try {
+    return new Intl.DateTimeFormat(locale(),
+      {hour:"numeric", minute:"2-digit"}).format(
+        new Date(2000, 0, 1, +p[0], +p[1]));
+  } catch(e){ return hhmm; }
+}
+
+/* ---------- quick capture parser ----------
+   Reads one natural sentence ("Tomorrow 9am call Thomas",
+   «فردا ساعت ۹ به توماس زنگ بزنم») and works out title, date,
+   time and a likely category. Pure and on-device: no network,
+   no API, nothing leaves the phone. Understands today /
+   tomorrow / the day after, weekday names, "in N days/weeks/
+   months" (digits in Latin, Persian and Arabic scripts, plus
+   number words), explicit numeric dates and clock times in
+   English, Persian, Dutch, Spanish, Arabic and Turkish.
+   The result is only ever a preview: the user edits and
+   confirms before anything is saved. */
+/* QC-PARSER-START */
+var QC_NUMBER_WORDS = {
+  "a":1,"an":1,"one":1,"two":2,"three":3,"four":4,"five":5,"six":6,
+  "seven":7,"eight":8,"nine":9,"ten":10,"eleven":11,"twelve":12,
+  "een":1,"twee":2,"drie":3,"vier":4,"vijf":5,"zes":6,"zeven":7,
+  "acht":8,"negen":9,"tien":10,"elf":11,"twaalf":12,
+  "un":1,"una":1,"uno":1,"dos":2,"tres":3,"cuatro":4,"cinco":5,
+  "seis":6,"siete":7,"ocho":8,"nueve":9,"diez":10,"once":11,"doce":12,
+  "bir":1,"iki":2,"üç":3,"uc":3,"dört":4,"dort":4,"beş":5,"bes":5,
+  "altı":6,"alti":6,"yedi":7,"sekiz":8,"dokuz":9,"on":10,
+  "یک":1,"دو":2,"سه":3,"چهار":4,"پنج":5,"شش":6,"هفت":7,"هشت":8,
+  "نه":9,"ده":10,"یازده":11,"دوازده":12,
+  "واحد":1,"واحدة":1,"اثنان":2,"اثنين":2,"ثلاثة":3,"ثلاث":3,
+  "أربعة":4,"اربعة":4,"خمسة":5,"ستة":6,"سبعة":7,"ثمانية":8,
+  "تسعة":9,"عشرة":10,"أحد عشر":11,"احد عشر":11,"اثنا عشر":12
+};
+/* Weekday names per language, JS day numbers (0 = Sunday).
+   Accent-optional spellings are written as regex sources. */
+var QC_WEEKDAYS = [
+  ["sunday|sun",0],["monday|mon",1],["tuesday|tues|tue",2],
+  ["wednesday|wed",3],["thursday|thurs|thur|thu",4],
+  ["friday|fri",5],["saturday|sat",6],
+  ["یکشنبه|يكشنبه",0],["دوشنبه",1],
+  ["سه[\\s\\u200c]?شنبه",2],["چهارشنبه",3],
+  ["پنج[\\s\\u200c]?شنبه",4],["جمعه",5],["شنبه",6],
+  ["zondag",0],["maandag",1],["dinsdag",2],["woensdag",3],
+  ["donderdag",4],["vrijdag",5],["zaterdag",6],
+  ["domingo",0],["lunes",1],["martes",2],
+  ["mi[eé]rcoles",3],["jueves",4],["viernes",5],["s[aá]bado",6],
+  ["الأحد|الاحد|أحد|احد",0],
+  ["الاثنين|الإثنين|الاثنان|اثنين",1],
+  ["الثلاثاء|ثلاثاء",2],
+  ["الأربعاء|الاربعاء|أربعاء|اربعاء",3],
+  ["الخميس|خميس",4],["الجمعة|جمعة",5],["السبت|سبت",6],
+  ["pazar",0],["pazartesi",1],["sal[ıi]",2],
+  ["[cç]ar[şs]amba",3],["per[şs]embe",4],["cuma",5],["cumartesi",6]
+];
+/* Category keywords across all six languages (matched on an
+   accent-stripped copy, so spellings here are accent-free
+   where that is natural). Compounds like the Dutch
+   "autoverzekering" are listed whole. */
+var QC_CATEGORY_WORDS = {
+  documents:["passport","id card","identity card","document","documents",
+    "visa","driving licence","driving license","licence","license",
+    "پاسپورت","گذرنامه","کارت ملی","شناسنامه","مدارک","سند","ویزا",
+    "گواهینامه","paspoort","rijbewijs","documenten","identiteitskaart",
+    "pasaporte","carne","documento","documentos","visado",
+    "جواز السفر","جواز","بطاقة الهوية","بطاقة","وثيقة","مستندات","رخصة",
+    "pasaport","pasaportu","pasaportum","kimlik","kimliği","kimligi","ehliyet","ehliyeti","belge","belgesi","vize"],
+  home:["rent","lease","mortgage","house","home insurance",
+    "اجاره","خانه","منزل","رهن","huur","hypotheek","huis","woning",
+    "inboedelverzekering","alquiler","hipoteca","casa",
+    "إيجار","ايجار","الإيجار","الايجار","منزل","المنزل","بيت","البيت","شقة","الشقة","kira","ev","konut","daire"],
+  car:["car","oil change","tyre","tyres","tire","tires","car inspection",
+    "ماشین","خودرو","روغن موتور","لاستیک","معاینه فنی",
+    "auto","apk","banden","autoverzekering",
+    "coche","aceite","neumaticos","itv",
+    "سيارة","السيارة","زيت السيارة","اطارات","إطارات",
+    "araba","arabayı","arabayi","arabanın","yag","yağ","lastik","muayene"],
+  insurance:["insurance","warranty","بیمه","گارانتی","ضمانت نامه","ضمانت",
+    "verzekering","garantie","seguro","garantia",
+    "تأمين","تامين","التأمين","التامين","ضمان","الضمان","sigorta","sigortayı","sigortayi","sigortası","sigortasi","sigortasını","sigortasini","garanti","garantiyi","garantisi","kasko"],
+  appliances:["fridge","refrigerator","washing machine","washer","dishwasher",
+    "filter","boiler","یخچال","ماشین لباسشویی","لباسشویی","ظرفشویی",
+    "فیلتر","پکیج","آبگرمکن","koelkast","wasmachine","vaatwasser",
+    "cv ketel","cv-ketel","nevera","lavadora","lavavajillas","filtro",
+    "caldera","ثلاجة","الثلاجة","غسالة","الغسالة","فلتر","الفلتر","سخان","السخان","buzdolabı","buzdolabını","buzdolabini","buzdolabi",
+    "çamaşır makinesi","camasir makinesi","filtre","kombi"]
+};
+function qcNormalizeDigits(s){
+  return String(s || "").replace(/[۰-۹٠-٩]/g, function(ch){
+    var code = ch.charCodeAt(0);
+    return String(code >= 0x06F0 ? code - 0x06F0 : code - 0x0660);
+  });
+}
+function qcAddDays(iso, days){
+  var p = iso.split("-");
+  var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + days));
+  return d.getUTCFullYear() + "-" +
+    String(d.getUTCMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getUTCDate()).padStart(2, "0");
+}
+function qcAddMonths(iso, months){
+  var p = iso.split("-"), y = +p[0], m = +p[1] - 1 + months, day = +p[2];
+  y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+  var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return y + "-" + String(m + 1).padStart(2, "0") + "-" +
+    String(Math.min(day, last)).padStart(2, "0");
+}
+function qcWeekdayOf(iso){
+  var p = iso.split("-");
+  return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay();
+}
+/* Word-boundary matching that also works for Persian/Arabic
+   script, where JS \b (ASCII-only) never fires. The leading
+   separator is consumed and replaced with a space. */
+function qcConsume(s, source, fn){
+  var re = new RegExp("(^|[\\s,،;؛:()«»\"'])(" + source +
+    ")(?=$|[\\s,،;؛:()«»\"'!?؟.])", "i");
+  var m = s.match(re);
+  if (!m) return null;
+  var value = fn(m);
+  if (value === false) return null;
+  return {text:s.slice(0, m.index) + " " +
+    s.slice(m.index + m[0].length), value:value};
+}
+function qcGuessCategory(text){
+  var hay = " " + text.toLowerCase().replace(/\u200c/g, " ") + " ";
+  try { hay = hay.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  catch(e){}
+  hay = hay.replace(/ı/g, "i");
+  var scores = {};
+  Object.keys(QC_CATEGORY_WORDS).forEach(function(cat){
+    scores[cat] = 0;
+    QC_CATEGORY_WORDS[cat].forEach(function(word){
+      var w = word.toLowerCase();
+      try { w = w.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+      catch(e){}
+      w = w.replace(/ı/g, "i").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        .replace(/\s+/g, "\\s+");
+      var re = new RegExp("(^|[^\\p{L}\\p{N}])" + w +
+        "([^\\p{L}\\p{N}]|$)", "u");
+      if (re.test(hay)) scores[cat] += word.length >= 5 ? 2 : 1;
+    });
+  });
+  /* "Car insurance" / «بیمه ماشین» belongs with the car (as the
+     templates file it), so plain insurance only wins alone. */
+  var best = "other", bestScore = 0;
+  ["documents","home","car","appliances","insurance"].forEach(function(cat){
+    if (scores[cat] > bestScore){ best = cat; bestScore = scores[cat]; }
+  });
+  if (best === "insurance" && scores.car > 0) best = "car";
+  if (best === "insurance" && scores.home > 0) best = "home";
+  return best;
+}
+function parseQuickCapture(raw, todayIso, nowMinutes){
+  var s = qcNormalizeDigits(raw).replace(/\s+/g, " ").trim()
+    .replace(/[.。!؟?]+$/, "").trim()
+    /* "de la mañana" is a time of day, not tomorrow. */
+    .replace(/de\s+la\s+mañana/gi, "de-la-manana");
+  if (!s) return null;
+  var dueDate = null, dueTime = null, dateGuessed = false;
+  var impliedDaypart = null; /* "tomorrow evening at 8" */
+  var numSrc = "(\\d{1,3}|" + Object.keys(QC_NUMBER_WORDS)
+    .sort(function(a, b){ return b.length - a.length; })
+    .map(function(w){ return w.replace(/\s+/g, "\\s+"); }).join("|") + ")";
+  function numVal(v){
+    v = String(v).toLowerCase().replace(/\s+/g, " ");
+    return /^\d+$/.test(v) ? parseInt(v, 10) : QC_NUMBER_WORDS[v];
+  }
+  var hit;
+  /* Explicit numeric date: 2026-12-25, 25/12, 25.12.2026 (day first). */
+  hit = qcConsume(s, "(\\d{4})-(\\d{1,2})-(\\d{1,2})", function(m){
+    var iso = m[3] + "-" + String(+m[4]).padStart(2, "0") + "-" +
+      String(+m[5]).padStart(2, "0");
+    if (+m[4] < 1 || +m[4] > 12 || +m[5] < 1 || +m[5] > 31) return false;
+    dueDate = iso; return true;
+  });
+  if (hit) s = hit.text;
+  if (!dueDate){
+    hit = qcConsume(s,
+      "(\\d{1,2})[\\/.](\\d{1,2})(?:[\\/.](\\d{2,4}))?", function(m){
+        var day = +m[3], month = +m[4];
+        if (day < 1 || day > 31 || month < 1 || month > 12) return false;
+        var year = m[5] ? +m[5] : +todayIso.slice(0, 4);
+        if (year < 100) year += 2000;
+        var iso = year + "-" + String(month).padStart(2, "0") + "-" +
+          String(day).padStart(2, "0");
+        if (!m[5] && iso < todayIso) iso = (year + 1) + iso.slice(4);
+        dueDate = iso; return true;
+      });
+    if (hit) s = hit.text;
+  }
+  /* "In 3 days" and its equivalents, also weeks and months. */
+  if (!dueDate){
+    var unitSrc = "(days?|dagen|d[ií]as|g[üu]n|روز|أيام|ايام|يوم" +
+      "|weeks?|weken|semanas?|hafta|هفته|أسابيع|اسابيع|أسبوع|اسبوع" +
+      "|months?|maanden|meses|ay|ماه|أشهر|اشهر|شهر)";
+    hit = qcConsume(s,
+      "(?:in|over|en|dentro\\s+de|بعد\\s+از|بعد|خلال)?\\s*" + numSrc +
+      "\\s*" + unitSrc +
+      "(?:\\s+(?:later|from\\s+now|دیگر|ديگر|دیگه|sonra))?",
+      function(m){
+        var n = numVal(m[3]);
+        if (!n || n > 366) return false;
+        var unit = m[4].toLowerCase();
+        if (/week|weken|semana|hafta|هفته|أسابيع|اسابيع|أسبوع|اسبوع/.test(unit))
+          dueDate = qcAddDays(todayIso, n * 7);
+        else if (/month|maanden|meses|^ay$|ماه|أشهر|اشهر|شهر/.test(unit))
+          dueDate = qcAddMonths(todayIso, n);
+        else dueDate = qcAddDays(todayIso, n);
+        return true;
+      });
+    if (hit) s = hit.text;
+  }
+  if (!dueDate){
+    hit = qcConsume(s, "بعد\\s+(أسبوع|اسبوع|شهر)", function(m){
+      dueDate = /شهر/.test(m[3]) ? qcAddMonths(todayIso, 1)
+        : qcAddDays(todayIso, 7);
+      return true;
+    });
+    if (hit) s = hit.text;
+  }
+  if (!dueDate){
+    hit = qcConsume(s, "يومين|يومان", function(){
+      dueDate = qcAddDays(todayIso, 2); return true;
+    });
+    if (hit) s = hit.text;
+  }
+  /* Day after tomorrow, tomorrow, today, next week/month. */
+  var relatives = [
+    ["day\\s+after\\s+tomorrow|پس[\\s\\u200c]?فردا|overmorgen" +
+      "|pasado\\s+ma[ñn]ana|بعد\\s+غد|[öo]b[üu]r\\s*g[üu]n", 2],
+    ["(?:tomorrow|فردا|morgen|ma[ñn]ana|غدًا|غداً|غدا|yar[ıi]n)" +
+      "(?:\\s+(?:morning|evening|night|صبح|عصر|شب|ochtend|avond" +
+      "|por\\s+la\\s+(?:ma[ñn]ana|tarde|noche)|صباحًا|صباحا|مساءً|مساء" +
+      "|sabah|ak[şs]am))?", 1],
+    ["(?:today|امروز|vandaag|hoy|اليوم|bug[üu]n)" +
+      "(?:\\s+(?:morning|evening|night|صبح|عصر|شب|ochtend|avond" +
+      "|por\\s+la\\s+(?:ma[ñn]ana|tarde|noche)|صباحًا|صباحا|مساءً|مساء" +
+      "|sabah|ak[şs]am))?", 0]
+  ];
+  for (var i = 0; i < relatives.length && !dueDate; i++){
+    (function(rel){
+      hit = qcConsume(s, rel[0], function(m){
+        dueDate = qcAddDays(todayIso, rel[1]);
+        if (/evening|night|عصر|شب|avond|tarde|noche|مساء|ak[şs]am/.test(m[2]))
+          impliedDaypart = "pm";
+        else if (/morning|صبح|ochtend|ma[ñn]ana|صباح|sabah/.test(m[2]) &&
+            rel[1] !== 1)
+          impliedDaypart = "am";
+        else if (/morning|صبح|ochtend|صباح|sabah/.test(m[2]))
+          impliedDaypart = "am";
+        return true;
+      });
+      if (hit) s = hit.text;
+    })(relatives[i]);
+  }
+  if (!dueDate){
+    hit = qcConsume(s,
+      "(?:next\\s+week|هفته\\s+(?:آینده|اينده|دیگر|ديگر|دیگه)" +
+      "|volgende\\s+week|(?:la\\s+)?semana\\s+que\\s+viene" +
+      "|pr[oó]xima\\s+semana|الأسبوع\\s+(?:القادم|المقبل)" +
+      "|الاسبوع\\s+(?:القادم|المقبل)|gelecek\\s+hafta" +
+      "|[öo]n[üu]m[üu]zdeki\\s+hafta)", function(){
+        dueDate = qcAddDays(todayIso, 7); return true;
+      });
+    if (hit) s = hit.text;
+  }
+  if (!dueDate){
+    hit = qcConsume(s,
+      "(?:next\\s+month|ماه\\s+(?:آینده|اينده|دیگر|ديگر|دیگه)" +
+      "|volgende\\s+maand|(?:el\\s+)?mes\\s+que\\s+viene" +
+      "|pr[oó]ximo\\s+mes|الشهر\\s+(?:القادم|المقبل)" +
+      "|gelecek\\s+ay|[öo]n[üu]m[üu]zdeki\\s+ay)", function(){
+        dueDate = qcAddMonths(todayIso, 1); return true;
+      });
+    if (hit) s = hit.text;
+  }
+  /* Weekday names: the coming one; "next Friday" forces the
+     following week when today already is that day. */
+  if (!dueDate){
+    for (var w = 0; w < QC_WEEKDAYS.length && !dueDate; w++){
+      (function(entry){
+        hit = qcConsume(s,
+          "((?:next|آینده|اينده|volgende|pr[oó]ximo|pr[oó]xima" +
+          "|القادم|القادمة|المقبل|gelecek)\\s+)?(?:" + entry[0] + ")" +
+          "(\\s+(?:آینده|اينده|القادم|القادمة|المقبل))?",
+          function(m){
+            var diff = (entry[1] - qcWeekdayOf(todayIso) + 7) % 7;
+            if ((m[3] || m[4]) && diff === 0) diff = 7;
+            dueDate = qcAddDays(todayIso, diff);
+            return true;
+          });
+        if (hit) s = hit.text;
+      })(QC_WEEKDAYS[w]);
+    }
+  }
+  /* Clock time. Half/quarter idioms first, then plain forms. */
+  function setTime(h, min, daypart){
+    h = +h; min = +(min || 0);
+    if (!daypart) daypart = impliedDaypart;
+    if (daypart === "pm" && h < 12) h += 12;
+    if (daypart === "am" && h === 12) h = 0;
+    if (daypart === "noon") h = 12;
+    if (daypart === "night" && h === 12) h = 0;
+    if (h < 0 || h > 23 || min < 0 || min > 59) return false;
+    dueTime = String(h).padStart(2, "0") + ":" +
+      String(min).padStart(2, "0");
+    return true;
+  }
+  var timePatterns = [
+    /* Dutch: half tien = 9:30, kwart over/voor (digits or words) */
+    ["(?:om\\s+)?half\\s+" + numSrc,
+      function(m){ var n = numVal(m[3]); return n ? setTime(n - 1, 30) : false; }],
+    ["(?:om\\s+)?kwart\\s+over\\s+" + numSrc,
+      function(m){ var n = numVal(m[3]); return n ? setTime(n, 15) : false; }],
+    ["(?:om\\s+)?kwart\\s+voor\\s+" + numSrc,
+      function(m){ var n = numVal(m[3]); return n ? setTime(n - 1, 45) : false; }],
+    /* Persian / Arabic: ساعت ۳ بعدازظهر, الساعة ٣ عصرًا */
+    ["(?:ساعت|الساعة|الساعه)\\s*(\\d{1,2})\\s*" +
+      "(بعدازظهر|عصرًا|عصرا|عصر|مساءً|مساء|شب|صباحًا|صباحا|صبح|ظهرًا|ظهرا|ظهر)",
+      function(m){
+        if (/بعدازظهر|عصر|مساء|شب/.test(m[4])) return setTime(m[3], 0, "pm");
+        if (/ظهر/.test(m[4])) return setTime(m[3], 0, "noon");
+        return setTime(m[3], 0, "am");
+      }],
+    /* Spanish: a las 9 de la mañana/tarde/noche */
+    ["(?:a\\s+las|a\\s+la)\\s+(\\d{1,2})\\s+" +
+      "(de-la-manana|de\\s+la\\s+tarde|de\\s+la\\s+noche)",
+      function(m){
+        return setTime(m[3], 0, /manana/.test(m[4]) ? "am" : "pm");
+      }],
+    /* English: at 9 in the evening, 9 tonight */
+    ["(?:at\\s+)?(\\d{1,2})\\s+in\\s+the\\s+(morning|afternoon|evening)",
+      function(m){ return setTime(m[3], 0, m[4] === "morning" ? "am" : "pm"); }],
+    ["(\\d{1,2})\\s+tonight", function(m){ return setTime(m[3], 0, "pm"); }],
+    /* Dutch: om 9 uur */
+    ["(?:om\\s+)?(\\d{1,2})\\s*uur", function(m){ return setTime(m[3], 0); }],
+    /* Persian / Arabic half and quarter past */
+    ["(?:ساعت|الساعة|الساعه)\\s*(\\d{1,2})\\s*(?:و\\s*نیم|ونصف|و\\s*النصف)",
+      function(m){ return setTime(m[3], 30); }],
+    ["(?:ساعت|الساعة|الساعه)\\s*(\\d{1,2})\\s*(?:و\\s*ربع|وربع|و\\s*الربع)",
+      function(m){ return setTime(m[3], 15); }],
+    /* Spanish / Turkish half past */
+    ["(?:a\\s+las\\s+)?(\\d{1,2})\\s+y\\s+media",
+      function(m){ return setTime(m[3], 30); }],
+    ["(?:a\\s+las\\s+)?(\\d{1,2})\\s+y\\s+cuarto",
+      function(m){ return setTime(m[3], 15); }],
+    ["(?:saat\\s+)?(\\d{1,2})\\s+bu[çc]uk",
+      function(m){ return setTime(m[3], 30); }],
+    /* Turkish saat 9.30'da */
+    ["(?:saat\\s+)?(\\d{1,2})[:.](\\d{2})\\s*['’](?:da|de|ta|te)",
+      function(m){ return setTime(m[3], m[4]); }],
+    /* 9:30, 9.30, optionally am/pm */
+    ["(\\d{1,2})[:.](\\d{2})\\s*(am|pm|a\\.m\\.|p\\.m\\.)?",
+      function(m){
+        return setTime(m[3], m[4],
+          m[5] ? (m[5].charAt(0) === "p" ? "pm" : "am") : null);
+      }],
+    /* 9am / 9 pm */
+    ["(\\d{1,2})\\s*(am|pm|a\\.m\\.|p\\.m\\.)",
+      function(m){ return setTime(m[3], 0, m[4].charAt(0) === "p" ? "pm" : "am"); }],
+    /* Turkish sabah 9, akşam 8'de, öğleden sonra 3 */
+    ["(sabah|ak[şs]am|[öo][ğg]leden\\s+sonra|[öo][ğg]len)\\s+" +
+      "(?:saat\\s+)?(\\d{1,2})(?:['’](?:da|de|ta|te))?",
+      function(m){
+        var part = m[3].toLowerCase();
+        if (/ak|sonra/.test(part)) return setTime(m[4], 0, "pm");
+        if (/öğlen|oglen/.test(part)) return setTime(m[4], 0, "noon");
+        return setTime(m[4], 0, "am");
+      }],
+    /* Turkish saat 9'da (9.30'da is caught as plain time above) */
+    ["(?:saat\\s+)?(\\d{1,2})\\s*['’](?:da|de|ta|te)",
+      function(m){ return setTime(m[3], 0); }],
+    /* at 9, om 9, a las 9, saat 9, ساعت ۹, الساعة ٩ */
+    ["(?:at|om|a\\s+las|a\\s+la|saat|ساعت|الساعة|الساعه)\\s*(\\d{1,2})",
+      function(m){ return setTime(m[3], 0); }],
+    /* 9 uur, 9 de la tarde, ۳ بعدازظهر, ٩ صباحًا */
+    ["(\\d{1,2})\\s*(uur|de[-\\s]la[-\\s]ma[ñn]ana|de\\s+la\\s+tarde" +
+      "|de\\s+la\\s+noche|صباحًا|صباحا|مساءً|مساء|عصرًا|عصرا|ظهرًا|ظهرا" +
+      "|صبح|بعدازظهر|عصر|شب|ظهر)",
+      function(m){
+        var part = m[4];
+        if (/tarde|noche|مساء|عصر|بعدازظهر|شب/.test(part))
+          return setTime(m[3], 0, "pm");
+        if (/ظهر/.test(part)) return setTime(m[3], 0, "noon");
+        if (/mañana|manana|صباح|صبح/.test(part))
+          return setTime(m[3], 0, "am");
+        return setTime(m[3], 0);
+      }]
+  ];
+  for (var tp = 0; tp < timePatterns.length && !dueTime; tp++){
+    (function(pattern){
+      hit = qcConsume(s, pattern[0], pattern[1]);
+      if (hit) s = hit.text;
+    })(timePatterns[tp]);
+  }
+  /* A daypart word left behind by a found time is not title. */
+  if (dueTime){
+    s = s.replace(/(^|\s)(in\s+the\s+morning|in\s+the\s+afternoon|in\s+the\s+evening|tonight|صبح|بعدازظهر|عصر|شب|صباحًا|صباحا|مساءً|مساء|عصرًا|عصرا|sabah|akşam|aksam)(?=$|\s)/gi, " ");
+  }
+  /* Filler that frames the request, in all six languages. */
+  var fillers = [
+    "remind\\s+me\\s+to|remind\\s+me|don'?t\\s+forget\\s+to|remember\\s+to" +
+      "|i\\s+need\\s+to|i\\s+have\\s+to|please",
+    "یادم\\s+بیار|یادآوری\\s+کن|یادم\\s+نره|لطفاً|لطفا|باید",
+    "herinner\\s+me\\s+eraan\\s+om|herinner\\s+me|vergeet\\s+niet\\s+om" +
+      "|vergeet\\s+niet|ik\\s+moet|alsjeblieft|graag",
+    "recu[eé]rdame\\s+que|recu[eé]rdame|no\\s+olvides\\s+que|no\\s+olvides" +
+      "|tengo\\s+que|por\\s+favor",
+    "ذك[ّ]?رني\\s+أن|ذك[ّ]?رني\\s+ان|ذك[ّ]?رني|لا\\s+تنسَ?\\s+أن" +
+      "|لا\\s+تنس|يجب\\s+أن|من\\s+فضلك",
+    "bana\\s+hat[ıi]rlat|hat[ıi]rlat|unutma|l[üu]tfen"
+  ];
+  fillers.forEach(function(f){
+    var again = true;
+    while (again){
+      hit = qcConsume(s, "(?:" + f + ")", function(){ return true; });
+      again = !!hit;
+      if (hit) s = hit.text;
+    }
+  });
+  var title = s.replace(/\s+/g, " ").trim()
+    .replace(/^[,،;؛:.\-–—]+|[,،;؛:.\-–—]+$/g, "").trim();
+  var edge = /^(on|at|to|for|by|until|in|op|om|te|tot|a|de|que|el|la|hasta|که|در|تا|في|إلى|الى|أن|ان|حتى)\s+/i;
+  var edgeEnd = /\s+(on|at|op|om|a|de|kadar|که|در|في)$/i;
+  while (edge.test(title)) title = title.replace(edge, "").trim();
+  while (edgeEnd.test(title)) title = title.replace(edgeEnd, "").trim();
+  title = title.replace(/^[,،;؛:.\-–—]+|[,،;؛:.\-–—]+$/g, "").trim();
+  if (title) title = title.charAt(0).toUpperCase() + title.slice(1);
+  if (!dueDate){
+    dateGuessed = true;
+    dueDate = todayIso;
+    /* "Call Thomas at 9" typed at noon means tomorrow morning. */
+    if (dueTime && typeof nowMinutes === "number"){
+      var tp2 = dueTime.split(":");
+      if (+tp2[0] * 60 + +tp2[1] <= nowMinutes)
+        dueDate = qcAddDays(todayIso, 1);
+    }
+  }
+  return {
+    title:title.slice(0, 80),
+    dueDate:dueDate,
+    dueTime:dueTime,
+    category:qcGuessCategory(raw),
+    dateGuessed:dateGuessed
+  };
+}
+/* QC-PARSER-END */
 /* The big badge number stays readable for far-off deadlines:
    days up close, then months, then years (a passport due in
    1,826 days reads "5 years left", not a squeezed five digits). */
@@ -2932,9 +3744,7 @@ function normalizeCategory(c){
   return Object.prototype.hasOwnProperty.call(LEGACY_CATEGORIES, c)
     ? LEGACY_CATEGORIES[c] : "other";
 }
-/* Repair anything unexpected in saved data instead of crashing on it
-   (cleanText also strips bidi override/isolate controls, which can
-   spoof how a title reads; ZWNJ/ZWJ are kept for Persian/emoji),
+/* Repair anything unexpected in saved data instead of crashing on it,
    and migrate old English category names to language-neutral ids. */
 function cleanText(v, max){
   return typeof v === "string"
@@ -2971,6 +3781,7 @@ function sanitize(list, opts){
     }) : [];
     out.push({
       id:id, title:title, category:normalizeCategory(r.category), dueDate:r.dueDate,
+      dueTime:validDueTime(r.dueTime),
       anchorDay:r.anchorDay >= 1 && r.anchorDay <= 31 ? Math.floor(r.anchorDay)
         : parseDate(r.dueDate).getDate(),
       repeat:REPEAT_IDS.indexOf(r.repeat) >= 0 ? r.repeat : "never",
@@ -2981,8 +3792,6 @@ function sanitize(list, opts){
         : (tplId && TPL_ALERT_DAYS[tplId] != null ? TPL_ALERT_DAYS[tplId] : 7),
       snoozeUntil:parseDate(r.snoozeUntil) ? r.snoozeUntil : null,
       history:hist,
-      /* Length-capped: Date.parse tolerates huge padded strings,
-         which would bloat localStorage from a crafted backup. */
       createdAt:typeof r.createdAt === "string" && r.createdAt.length <= 35 &&
         !isNaN(Date.parse(r.createdAt)) ? r.createdAt : null,
       completedAt:typeof r.completedAt === "string" && r.completedAt.length <= 35 &&
@@ -3018,6 +3827,7 @@ var editingId = null;
 var formTemplateId = null;
 var formDirtySnapshot = null;
 var pickedCategory = "documents";
+var formDueTime = null; /* set by quick capture; the form has no time field yet */
 var yearShownKey = null; /* calendar year shown in the yearly overview */
 function resetYearShown(){
   yearShownKey = calFields(todayISO(), calendarId).yearKey;
@@ -3090,7 +3900,11 @@ function save(){
 function esc(s){ return String(s || "").replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function active(){ return reminders.filter(function(r){ return r.status !== "done"; })
-  .sort(function(a,b){ return a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0; }); }
+  .sort(function(a,b){
+    if (a.dueDate !== b.dueDate) return a.dueDate < b.dueDate ? -1 : 1;
+    return String(a.dueTime || "99:99") < String(b.dueTime || "99:99") ? -1 :
+      String(a.dueTime || "99:99") > String(b.dueTime || "99:99") ? 1 : 0;
+  }); }
 function doneList(){ return reminders.filter(function(r){ return r.status === "done"; })
   .sort(function(a,b){ return (b.completedAt || "") < (a.completedAt || "") ? -1 : 1; }); }
 
@@ -3244,7 +4058,8 @@ function matchesSearch(r){
   var q = normalizeSearch(searchQuery).trim();
   if (!q) return true;
   var parts = [displayTitle(r), r.title, displayNote(r), r.note,
-    catName(r.category), repeatLabel(r.repeat), fmtDate(r.dueDate), r.dueDate];
+    catName(r.category), repeatLabel(r.repeat), fmtDate(r.dueDate), r.dueDate,
+    r.dueTime || "", fmtTime(r.dueTime)];
   var tpl = reminderTemplate(r);
   if (tpl) LANGS.forEach(function(l){
     if (tpl.text[l.id]) parts.push(tpl.text[l.id][0], tpl.text[l.id][2] || "");
@@ -3259,7 +4074,7 @@ var $ = function(id){ return document.getElementById(id); };
 
 /* ---------- render ---------- */
 function render(){
-  renderHeader(); renderAlertBanner(); renderHome(); renderTemplates();
+  renderHeader(); renderAlertBanner(); renderQuickCapture(); renderHome(); renderTemplates();
   renderYear(); renderPremium(); renderNotifCard(); renderDataCard(); renderMenu();
   renderTabs();
 }
@@ -3283,7 +4098,9 @@ function renderHeader(){
     '<button class="next-up" type="button" data-next-up="'+esc(next.id)+'">' +
     '<span class="days">'+bp.big+'<small>'+esc(bp.unit)+'</small></span>' +
     '<span><span class="next-title">'+esc(displayTitle(next))+'</span>' +
-    '<p>'+esc(catName(next.category))+' · '+esc(fmtDate(next.dueDate))+' · '+esc(statusText(next.dueDate))+'</p></span></button>';
+    '<p>'+esc(catName(next.category))+' · '+esc(fmtDate(next.dueDate))+
+    (next.dueTime ? ' · '+esc(fmtTime(next.dueTime)) : '')+
+    ' · '+esc(statusText(next.dueDate))+'</p></span></button>';
 }
 
 function reminderCard(r){
@@ -3300,7 +4117,8 @@ function reminderCard(r){
     '<div class="top">' +
       '<div class="badge '+st+'"><b>'+bp.big+'</b><span>'+esc(bp.unit)+'</span></div>' +
       '<div><h3>'+esc(displayTitle(r))+'</h3>' +
-        '<div class="meta"><span class="status '+st+'">'+esc(statusText(r.dueDate))+'</span> · '+esc(fmtDate(r.dueDate))+'</div>' +
+        '<div class="meta"><span class="status '+st+'">'+esc(statusText(r.dueDate))+'</span> · '+esc(fmtDate(r.dueDate))+
+        (r.dueTime ? ' · '+esc(fmtTime(r.dueTime)) : '')+'</div>' +
         '<span class="cat">'+(CAT_ICONS[r.category] || CAT_ICONS.other)+esc(catName(r.category))+'</span>' +
         (r.repeat && r.repeat !== "never" ? ' <span class="cat">'+ICONS.calendar+esc(repeatLabel(r.repeat))+'</span>' : '') +
         ' <span class="cat">'+ICONS.bell+esc(t("alertChip" + r.alertDays))+'</span>' +
@@ -3451,7 +4269,7 @@ function renderHome(){
 
   if (!list.length){
     $("emptyState").innerHTML =
-      '<div class="empty"><img src="data:image/png;base64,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" alt="" />' +
+      '<div class="empty"><img src="assets/logo.png" alt="" />' +
       '<h3>'+esc(t("emptyTitle"))+'</h3>' +
       '<p>'+esc(t("emptyText"))+'</p>' +
       '<button class="btn btn-primary" type="button" data-add="">'+ICONS.plus+esc(t("addFirst"))+'</button>' +
@@ -3741,7 +4559,7 @@ function saveNotifLog(log){
 }
 function sendNotification(title, body, tag){
   try {
-    var n = new Notification(title, {body:body, tag:tag, icon:"data:image/png;base64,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"});
+    var n = new Notification(title, {body:body, tag:tag, icon:"assets/logo.png"});
     n.onclick = function(){ try { window.focus(); } catch(e){} try { n.close(); } catch(e){} };
     return true;
   } catch(e){
@@ -3762,7 +4580,6 @@ function sendNotification(title, body, tag){
     notifBroken = true; return false;
   }
 }
-
 /* ---------- service worker (offline shell only) ----------
    Registers sw.js (same directory, so the scope is the app folder
    on GitHub Pages and "/" on PiNet) purely for an offline app
@@ -3861,6 +4678,7 @@ function renderNotifCard(){
 
 /* ---------- backup export / import + calendar export ---------- */
 var LAST_BACKUP_KEY = "havendue.lastBackup.v1";
+
 /* ---------- recovery of saved raw copies ----------
    keepRawCopy parks unreadable/partial data under a timestamped
    key instead of destroying it; this is the way back. A copy is
@@ -4164,8 +4982,24 @@ function exportCalendar(){
     lines.push("BEGIN:VEVENT");
     lines.push("UID:" + r.id + "@havendue");
     lines.push("DTSTAMP:" + stamp);
-    lines.push("DTSTART;VALUE=DATE:" + r.dueDate.replace(/-/g, ""));
-    lines.push("DTEND;VALUE=DATE:" + addDaysISO(r.dueDate, 1).replace(/-/g, ""));
+    if (r.dueTime){
+      /* Floating local time, half an hour long. */
+      var start = parseDate(r.dueDate);
+      var tp = r.dueTime.split(":");
+      start.setHours(+tp[0], +tp[1], 0, 0);
+      var end = new Date(start.getTime() + 30 * 60000);
+      var stampLocal = function(d){
+        return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") +
+          String(d.getDate()).padStart(2, "0") + "T" +
+          String(d.getHours()).padStart(2, "0") +
+          String(d.getMinutes()).padStart(2, "0") + "00";
+      };
+      lines.push("DTSTART:" + stampLocal(start));
+      lines.push("DTEND:" + stampLocal(end));
+    } else {
+      lines.push("DTSTART;VALUE=DATE:" + r.dueDate.replace(/-/g, ""));
+      lines.push("DTEND;VALUE=DATE:" + addDaysISO(r.dueDate, 1).replace(/-/g, ""));
+    }
     lines.push("SUMMARY:" + icsEscape(displayTitle(r)));
     var desc = catName(r.category) + (displayNote(r) ? " — " + displayNote(r) : "");
     lines.push("DESCRIPTION:" + icsEscape(desc));
@@ -4178,8 +5012,13 @@ function exportCalendar(){
       var horizon = (parseDate(r.dueDate).getFullYear() + 10) + "-12-31";
       var occ = occurrencesInRange(r, r.dueDate, horizon).slice(1);
       if (occ.length)
-        lines.push("RDATE;VALUE=DATE:" +
-          occ.map(function(iso){ return iso.replace(/-/g, ""); }).join(","));
+        lines.push(r.dueTime
+          ? "RDATE:" + occ.map(function(iso){
+              return iso.replace(/-/g, "") + "T" +
+                r.dueTime.replace(":", "") + "00";
+            }).join(",")
+          : "RDATE;VALUE=DATE:" +
+            occ.map(function(iso){ return iso.replace(/-/g, ""); }).join(","));
     } else if (rrule[r.repeat]) lines.push("RRULE:" + rrule[r.repeat]);
     lines.push("BEGIN:VALARM");
     lines.push("ACTION:DISPLAY");
@@ -4300,6 +5139,7 @@ function showTab(id, scrollMode){
 var menuView = "main"; /* "main" | "guide" */
 var menuReturnFocus = null;
 var GUIDE_ITEMS = [
+  {icon:"sparkle", titleKey:"gQuickT", textKey:"gQuick"},
   {icon:"plus", titleKey:"gAddT", textKey:"gAdd"},
   {icon:"grid", titleKey:"gTplT", textKey:"gTpl"},
   {icon:"alert", titleKey:"gAlertT", textKey:"gAlert"},
@@ -4857,6 +5697,7 @@ function requestCloseForm(){
 function openForm(prefill, editId){
   editingId = editId || null;
   prefill = prefill || {};
+  formDueTime = validDueTime(prefill.dueTime);
   formTemplateId = tplById(prefill.templateId) ? prefill.templateId : null;
   $("formTitle").textContent = t(editingId ? "formEditTitle" : "formAddTitle");
   $("formSub").textContent = t(editingId ? "formEditSub" : "formAddSub");
@@ -4894,6 +5735,706 @@ function openTemplateForm(tpl){
     templateId:tpl.id,
     alertDays:TPL_ALERT_DAYS[tpl.id] != null ? TPL_ALERT_DAYS[tpl.id] : 7});
 }
+
+/* ---------- quick capture UI ----------
+   One sentence in, an editable preview out. Nothing is saved
+   until the user confirms the preview; the free cap and the
+   duplicate check are exactly the form's.
+
+   AI path (only after explicit consent, remembered on this
+   device): the sentence or voice recording goes to the
+   HavenDue AI worker on Cloudflare (POST /parse, /transcribe)
+   with a random per-device id for the daily quota (10 text /
+   5 voice). HavenDue stores neither text nor voice. On ANY
+   failure — offline, CORS/origin block, quota used up, bad
+   reply, timeout — the on-device parser below takes over and
+   the user is told honestly. Manual entry is always free.
+   Voice: MediaRecorder audio goes to /transcribe where
+   available (works where the Web Speech API is missing, if
+   microphone permission is granted); browser speech
+   recognition and typing remain as fallbacks. */
+var QC_AI_URL = "https://havendue-ai.mortalstar314.workers.dev";
+var QC_AI_CONSENT_KEY = "havendue.aiConsent.v1";
+var QC_DEVICE_KEY = "havendue.deviceId.v1";
+var qcCategory = "other";
+var qcDateGuessed = false;
+var qcRenderedLang = null;
+var qcAiNote = "";
+var qcAiRepeat = "never";
+var qcAiBusy = false;
+var qcAiPending = null; /* "text" | "voice" | null */
+var qcAiStatusState = null; /* {key, vars, tone} */
+var qcLocalOnlyOnce = false;
+var qcPreferBrowserVoice = false;
+var qcAiConsentState = null; /* "yes" | "no" | null (not asked) */
+try {
+  var storedConsent = localStorage.getItem(QC_AI_CONSENT_KEY);
+  if (storedConsent === "yes" || storedConsent === "no")
+    qcAiConsentState = storedConsent;
+} catch(e){}
+function setQcAiConsent(state){
+  qcAiConsentState = state;
+  try { localStorage.setItem(QC_AI_CONSENT_KEY, state); } catch(e){}
+  renderQuickCapture();
+}
+function qcDeviceId(){
+  var id = null;
+  try { id = localStorage.getItem(QC_DEVICE_KEY); } catch(e){}
+  if (!id || !/^[A-Za-z0-9_-]{8,64}$/.test(id)){
+    id = "";
+    try {
+      if (window.crypto && crypto.randomUUID)
+        id = crypto.randomUUID().replace(/-/g, "");
+    } catch(e){}
+    if (!id)
+      id = "d" + Date.now().toString(36) +
+        Math.random().toString(36).slice(2, 12) +
+        Math.random().toString(36).slice(2, 12);
+    try { localStorage.setItem(QC_DEVICE_KEY, id); } catch(e){}
+  }
+  return id;
+}
+function qcTimezone(){
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  } catch(e){ return "UTC"; }
+}
+function setQcAiStatus(key, vars, tone){
+  qcAiStatusState = key ? {key:key, vars:vars || null, tone:tone || ""} : null;
+  renderQcAiStatus();
+}
+function renderQcAiStatus(){
+  var el = $("qcAiStatus");
+  if (!el) return;
+  var st = qcAiStatusState;
+  el.hidden = !st;
+  el.textContent = st ? t(st.key, st.vars) : "";
+  el.className = "qc-ai-status" + (st && st.tone ? " " + st.tone : "");
+}
+function setQcAiBusy(busy){
+  qcAiBusy = busy;
+  var check = $("qcCheckBtn"), mic = $("qcMicBtn");
+  if (check) check.disabled = busy;
+  if (mic) mic.disabled = busy && !qcRecording && !qcListening;
+  updateQcMicBtn();
+}
+function qcFetchJson(path, options, timeoutMs){
+  return new Promise(function(resolve, reject){
+    var controller = null, timer = null;
+    if (window.AbortController){
+      controller = new AbortController();
+      options.signal = controller.signal;
+      timer = setTimeout(function(){
+        try { controller.abort(); } catch(e){}
+      }, timeoutMs);
+    }
+    fetch(QC_AI_URL + path, options).then(function(resp){
+      return resp.json().catch(function(){ return null; })
+        .then(function(data){
+          if (timer) clearTimeout(timer);
+          if (!resp.ok || !data || data.ok === false){
+            var err = new Error("ai");
+            err.code = (data && data.error) || ("http_" + resp.status);
+            reject(err);
+            return;
+          }
+          resolve(data);
+        });
+    }).catch(function(e){
+      if (timer) clearTimeout(timer);
+      if (!e.code) e.code = "network";
+      reject(e);
+    });
+  });
+}
+function qcQuotaStatus(data, kind){
+  if (data && typeof data.quotaRemaining === "number" &&
+      isFinite(data.quotaRemaining))
+    setQcAiStatus(kind === "voice" ? "qcAiQuotaVoice" : "qcAiQuotaText",
+      {n:Math.max(0, data.quotaRemaining)}, "ok");
+  else setQcAiStatus(null);
+}
+function qcNormalizeAiReminder(data){
+  var r = data && (data.reminder || data.result || data);
+  if (!r || typeof r !== "object") return null;
+  var title = typeof r.title === "string" ? r.title.trim().slice(0, 80) : "";
+  if (!title) return null;
+  var date = typeof (r.date || r.dueDate) === "string"
+    ? (r.date || r.dueDate) : null;
+  var parsedDate = date ? parseDate(date) : null;
+  var guessed = false;
+  if (!parsedDate || parsedDate.getFullYear() < 1990 ||
+      parsedDate.getFullYear() > 2100){
+    date = todayISO();
+    guessed = true;
+  }
+  var time = validDueTime(r.time || r.dueTime);
+  if (guessed && time){
+    var now = new Date();
+    var parts = time.split(":");
+    if (+parts[0] * 60 + +parts[1] <= now.getHours() * 60 + now.getMinutes())
+      date = qcAddDays(date, 1);
+  }
+  var repeatMap = {none:"never", never:"never", weekly:"weekly",
+    monthly:"monthly", yearly:"yearly"};
+  return {
+    title:title,
+    dueDate:date,
+    dueTime:time,
+    category:CATEGORIES.indexOf(r.category) >= 0 ? r.category : "other",
+    dateGuessed:guessed,
+    note:typeof r.note === "string" ? r.note.trim().slice(0, 300) : "",
+    repeat:repeatMap[r.repeat] || "never"
+  };
+}
+function showQcPreview(parsed){
+  qcCategory = parsed.category;
+  qcDateGuessed = !!parsed.dateGuessed;
+  qcAiNote = parsed.note || "";
+  qcAiRepeat = parsed.repeat || "never";
+  $("qcTitle").value = parsed.title;
+  $("qcDate").value = parsed.dueDate;
+  $("qcTime").value = parsed.dueTime || "";
+  $("qcPreview").hidden = false;
+  renderQuickCapture();
+  $("qcTitle").focus({preventScroll:true});
+  $("qcPreview").scrollIntoView({
+    behavior:reducedMotion() ? "auto" : "smooth", block:"nearest"});
+}
+function runQuickCaptureLocal(raw, statusKey){
+  var now = new Date();
+  var parsed = parseQuickCapture(raw, todayISO(),
+    now.getHours() * 60 + now.getMinutes());
+  if (statusKey) setQcAiStatus(statusKey, null, "warn");
+  if (!parsed || !parsed.title){
+    $("qcPreview").hidden = true;
+    showQcError("qcError", "qcErrNoTitle");
+    $("qcInput").focus();
+    return;
+  }
+  showQcPreview(parsed);
+}
+function qcIsQuotaError(e){
+  return e && (e.code === "daily_quota" || e.code === "global_quota");
+}
+function runQuickCaptureAi(raw){
+  setQcAiBusy(true);
+  setQcAiStatus("qcAiThinking");
+  qcFetchJson("/parse", {
+    method:"POST",
+    headers:{"Content-Type":"application/json",
+      "X-Device-Id":qcDeviceId()},
+    body:JSON.stringify({text:raw, lang:lang,
+      timezone:qcTimezone(), today:todayISO()})
+  }, 35000).then(function(data){
+    setQcAiBusy(false);
+    var parsed = qcNormalizeAiReminder(data);
+    if (!parsed){
+      runQuickCaptureLocal(raw, "qcAiFallback");
+      return;
+    }
+    qcQuotaStatus(data, "text");
+    showQcPreview(parsed);
+  }).catch(function(e){
+    setQcAiBusy(false);
+    runQuickCaptureLocal(raw,
+      qcIsQuotaError(e) ? "qcAiQuotaFallback" : "qcAiFallback");
+  });
+}
+function showQcAiConsent(pending){
+  qcAiPending = pending;
+  $("qcAiConsent").hidden = false;
+  $("qcAiUseBtn").focus({preventScroll:true});
+  $("qcAiConsent").scrollIntoView({
+    behavior:reducedMotion() ? "auto" : "smooth", block:"nearest"});
+}
+
+/* Voice input. Preferred (with AI consent): record audio with
+   MediaRecorder and send it to /transcribe. Fallback: the
+   browser/device's own speech recognition (Web Speech API)
+   where it exists, with its own consent because some browsers
+   transcribe on their vendor's service. Typing always works. */
+var QC_SPEECH_LANG = {en:"en-US", fa:"fa-IR", nl:"nl-NL",
+  es:"es-ES", ar:"ar-SA", tr:"tr-TR"};
+var qcRecognition = null;
+var qcListening = false;
+var qcRecording = false;
+var qcRecorder = null;
+var qcRecordStream = null;
+var qcRecordChunks = [];
+var qcRecordTimer = null;
+var qcRecordDiscard = false;
+var qcVoiceLang = null;
+var qcVoiceStatusKey = null;
+var qcVoiceGotSpeech = false;
+var qcVoiceFailed = false;
+var qcVoiceConsented = false; /* per session, never stored */
+function qcSpeechCtor(){
+  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+}
+function qcCanRecord(){
+  return !!(navigator.mediaDevices &&
+    navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+}
+function setQcVoiceStatus(key){
+  qcVoiceStatusKey = key;
+  var el = $("qcVoiceStatus");
+  if (!el) return;
+  el.hidden = !key;
+  el.textContent = key ? t(key) : "";
+  el.className = "qc-voice-status" +
+    (key === "qcListening" ? " listening" : key ? " warn" : "");
+}
+function updateQcMicBtn(){
+  var btn = $("qcMicBtn");
+  if (!btn) return;
+  var active = qcListening || qcRecording;
+  btn.innerHTML = active ? ICONS.stop : ICONS.mic;
+  btn.classList.toggle("listening", active);
+  btn.setAttribute("aria-pressed", active ? "true" : "false");
+  var label = t(active ? "qcVoiceStop" : "qcVoice");
+  btn.setAttribute("aria-label", label);
+  btn.title = label;
+  if (!qcAiBusy) btn.disabled = false;
+}
+function stopQcVoice(abort){
+  if (!qcRecognition) return;
+  try { abort ? qcRecognition.abort() : qcRecognition.stop(); }
+  catch(e){}
+}
+function stopQcRecording(discard){
+  qcRecordDiscard = !!discard;
+  if (qcRecordTimer){ clearTimeout(qcRecordTimer); qcRecordTimer = null; }
+  if (qcRecorder && qcRecorder.state !== "inactive"){
+    try { qcRecorder.stop(); } catch(e){}
+  }
+}
+function toggleQcVoice(){
+  if (qcRecording){ stopQcRecording(false); return; }
+  if (qcListening){ stopQcVoice(false); return; }
+  if (qcAiBusy) return;
+  if (qcAiConsentState === "yes" && qcCanRecord() &&
+      !qcPreferBrowserVoice){
+    startQcRecording();
+    return;
+  }
+  if (qcAiConsentState === null && qcCanRecord()){
+    showQcAiConsent("voice");
+    return;
+  }
+  startQcBrowserVoiceFlow();
+}
+function startQcBrowserVoiceFlow(){
+  if (!qcVoiceConsented){
+    if (!qcSpeechCtor()){ setQcVoiceStatus("qcVoiceUnsupported"); return; }
+    $("qcVoiceConsent").hidden = false;
+    $("qcVoiceUseBtn").focus({preventScroll:true});
+    return;
+  }
+  startQcVoice();
+}
+function startQcRecording(){
+  qcVoiceLang = lang;
+  qcRecordDiscard = false;
+  navigator.mediaDevices.getUserMedia({audio:true})
+    .then(function(stream){
+      qcRecordStream = stream;
+      var mime = "";
+      var candidates = ["audio/webm;codecs=opus", "audio/webm",
+        "audio/mp4", "audio/ogg;codecs=opus", "audio/ogg"];
+      for (var i = 0; i < candidates.length; i++){
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported &&
+            MediaRecorder.isTypeSupported(candidates[i])){
+          mime = candidates[i];
+          break;
+        }
+      }
+      var rec;
+      try {
+        rec = mime ? new MediaRecorder(stream, {mimeType:mime})
+          : new MediaRecorder(stream);
+      } catch(e){
+        stream.getTracks().forEach(function(tr){ tr.stop(); });
+        qcPreferBrowserVoice = !!qcSpeechCtor();
+        setQcVoiceStatus("qcVoiceUnsupported");
+        return;
+      }
+      qcRecorder = rec;
+      qcRecordChunks = [];
+      rec.ondataavailable = function(e){
+        if (e.data && e.data.size) qcRecordChunks.push(e.data);
+      };
+      rec.onstop = function(){
+        var discard = qcRecordDiscard;
+        var type = rec.mimeType || mime || "audio/webm";
+        var blob = new Blob(qcRecordChunks, {type:type});
+        qcRecording = false;
+        qcRecorder = null;
+        qcRecordChunks = [];
+        if (qcRecordTimer){
+          clearTimeout(qcRecordTimer); qcRecordTimer = null;
+        }
+        if (qcRecordStream){
+          qcRecordStream.getTracks().forEach(function(tr){ tr.stop(); });
+          qcRecordStream = null;
+        }
+        updateQcMicBtn();
+        if (discard) return;
+        if (!blob.size || blob.size < 1000){
+          setQcVoiceStatus("qcVoiceNoSpeech");
+          return;
+        }
+        setQcVoiceStatus(null);
+        transcribeQcAudio(blob);
+      };
+      rec.onerror = function(){
+        qcPreferBrowserVoice = !!qcSpeechCtor();
+        setQcVoiceStatus("qcVoiceError");
+      };
+      qcRecording = true;
+      updateQcMicBtn();
+      setQcVoiceStatus("qcListening");
+      setQcAiStatus(null);
+      showQcError("qcError", null);
+      rec.start();
+      qcRecordTimer = setTimeout(function(){
+        stopQcRecording(false);
+      }, 30000);
+    })
+    .catch(function(e){
+      var name = e && e.name ? e.name : "";
+      if (name === "NotAllowedError" || name === "SecurityError")
+        setQcVoiceStatus("qcVoiceDenied");
+      else {
+        qcPreferBrowserVoice = !!qcSpeechCtor();
+        setQcVoiceStatus("qcVoiceUnsupported");
+      }
+    });
+}
+function transcribeQcAudio(blob){
+  setQcAiBusy(true);
+  setQcAiStatus("qcAiTranscribing");
+  var ext = /mp4/.test(blob.type) ? "m4a"
+    : /ogg/.test(blob.type) ? "ogg" : "webm";
+  var form = new FormData();
+  form.append("audio", blob, "voice." + ext);
+  form.append("lang", lang);
+  form.append("timezone", qcTimezone());
+  qcFetchJson("/transcribe", {
+    method:"POST",
+    headers:{"X-Device-Id":qcDeviceId()},
+    body:form
+  }, 45000).then(function(data){
+    setQcAiBusy(false);
+    var transcript = typeof data.transcript === "string"
+      ? data.transcript.trim().slice(0, 160) : "";
+    if (transcript) $("qcInput").value = transcript;
+    qcQuotaStatus(data, "voice");
+    var parsed = qcNormalizeAiReminder(data);
+    if (parsed){ showQcPreview(parsed); return; }
+    if (transcript){ runQuickCaptureLocal(transcript, null); return; }
+    qcPreferBrowserVoice = !!qcSpeechCtor();
+    setQcAiStatus("qcAiVoiceFallback", null, "warn");
+  }).catch(function(e){
+    setQcAiBusy(false);
+    qcPreferBrowserVoice = !!qcSpeechCtor();
+    qcLocalOnlyOnce = true;
+    setQcAiStatus(qcIsQuotaError(e)
+      ? "qcAiVoiceQuotaFallback" : "qcAiVoiceFallback", null, "warn");
+  });
+}
+function startQcVoice(){
+  var Ctor = qcSpeechCtor();
+  if (!Ctor){ setQcVoiceStatus("qcVoiceUnsupported"); return; }
+  var rec;
+  try { rec = new Ctor(); }
+  catch(e){ setQcVoiceStatus("qcVoiceUnsupported"); return; }
+  qcRecognition = rec;
+  qcVoiceLang = lang;
+  qcVoiceGotSpeech = false;
+  qcVoiceFailed = false;
+  var base = $("qcInput").value.trim();
+  var finalText = "";
+  rec.lang = QC_SPEECH_LANG[lang] || "en-US";
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  rec.onstart = function(){
+    qcListening = true;
+    updateQcMicBtn();
+    setQcVoiceStatus("qcListening");
+    showQcError("qcError", null);
+  };
+  rec.onresult = function(e){
+    var interim = "";
+    for (var i = e.resultIndex; i < e.results.length; i++){
+      var text = e.results[i][0] ? e.results[i][0].transcript : "";
+      if (e.results[i].isFinal) finalText += text;
+      else interim += text;
+    }
+    var spoken = (finalText + interim).trim();
+    if (spoken){
+      qcVoiceGotSpeech = true;
+      $("qcInput").value =
+        ((base ? base + " " : "") + spoken).slice(0, 160);
+    }
+  };
+  rec.onerror = function(e){
+    var code = e && e.error ? e.error : "";
+    if (code === "aborted") return; /* user pressed stop */
+    qcVoiceFailed = true;
+    if (code === "not-allowed" || code === "service-not-allowed")
+      setQcVoiceStatus("qcVoiceDenied");
+    else if (code === "no-speech")
+      setQcVoiceStatus("qcVoiceNoSpeech");
+    else if (code === "language-not-supported")
+      setQcVoiceStatus("qcVoiceUnsupported");
+    else
+      setQcVoiceStatus("qcVoiceError");
+  };
+  rec.onend = function(){
+    qcListening = false;
+    qcRecognition = null;
+    updateQcMicBtn();
+    if (!qcVoiceFailed && qcVoiceGotSpeech &&
+        $("qcInput").value.trim()){
+      setQcVoiceStatus(null);
+      runQuickCapture();
+    } else if (!qcVoiceFailed && qcVoiceStatusKey === "qcListening"){
+      setQcVoiceStatus("qcVoiceNoSpeech");
+    }
+  };
+  try { rec.start(); }
+  catch(e){
+    qcRecognition = null;
+    setQcVoiceStatus("qcVoiceError");
+  }
+}
+function qcPrefill(){
+  return {
+    title:$("qcTitle").value.trim().slice(0, 80),
+    category:qcCategory,
+    dueDate:$("qcDate").value,
+    dueTime:validDueTime($("qcTime").value),
+    repeat:qcAiRepeat || "never",
+    alertDays:7,
+    note:qcAiNote || ""
+  };
+}
+function renderQuickCapture(){
+  var box = $("quickCapture");
+  if (!box) return;
+  $("qcIcon").innerHTML = ICONS.sparkle;
+  $("qcInput").setAttribute("aria-label", t("qcTitle"));
+  $("qcTitle").setAttribute("aria-label", t("fTitle"));
+  $("qcDate").setAttribute("aria-label", t("fDueDate"));
+  $("qcTime").setAttribute("aria-label", t("qcTime"));
+  $("qcSaveBtn").textContent = t("saveReminder");
+  if ((qcListening || qcRecording) && qcVoiceLang !== lang){
+    qcVoiceGotSpeech = false;
+    stopQcVoice(true);
+    stopQcRecording(true);
+  }
+  updateQcMicBtn();
+  if (qcVoiceStatusKey) setQcVoiceStatus(qcVoiceStatusKey);
+  $("qcVoiceConsentText").textContent = t("qcVoiceConsent");
+  $("qcVoiceUseBtn").textContent = t("qcVoiceUse");
+  $("qcVoiceNotNowBtn").textContent = t("qcVoiceNotNow");
+  $("qcAiConsentText").textContent = t("qcAiConsent");
+  $("qcAiUseBtn").textContent = t("qcAiUse");
+  $("qcAiOnDeviceBtn").textContent = t("qcAiOnDevice");
+  var toggle = $("qcAiToggle");
+  toggle.textContent = t(qcAiConsentState === "yes" ? "qcAiOn"
+    : qcAiConsentState === "no" ? "qcAiOff" : "qcAiNotSet");
+  toggle.setAttribute("aria-pressed",
+    qcAiConsentState === "yes" ? "true" : "false");
+  renderQcAiStatus();
+  $("qcCheckBtn").disabled = qcAiBusy;
+  if (qcRenderedLang !== lang){
+    qcRenderedLang = lang;
+    $("qcExamples").innerHTML =
+      '<button class="chip" type="button" data-qc-example="qcEx1">' +
+        esc(t("qcEx1")) + '</button>' +
+      '<button class="chip" type="button" data-qc-example="qcEx2">' +
+        esc(t("qcEx2")) + '</button>';
+  }
+  syncChipRow($("qcCategories"), CATEGORIES.map(function(c){
+    return {attr:"data-qc-cat", value:c, label:catName(c),
+      pressed:qcCategory === c};
+  }));
+  $("qcCategories").setAttribute("aria-label", t("fCategory"));
+  if (!$("qcPreview").hidden) updateQcMeta();
+}
+function updateQcMeta(){
+  var due = $("qcDate").value;
+  var time = validDueTime($("qcTime").value);
+  $("qcMeta").textContent = parseDate(due)
+    ? fmtDate(due) + (time ? " · " + fmtTime(time) : "") +
+      " · " + statusText(due) + " · " + catName(qcCategory)
+    : "";
+  var guessed = $("qcGuessed");
+  guessed.hidden = !qcDateGuessed;
+  guessed.textContent = t("qcGuessed");
+}
+function showQcError(id, key){
+  var err = $(id);
+  if (!key){ err.classList.remove("show"); err.textContent = ""; return; }
+  err.textContent = t(key);
+  err.classList.add("show");
+}
+function runQuickCapture(){
+  if (qcAiBusy) return;
+  var raw = $("qcInput").value.trim();
+  showQcError("qcError", null);
+  showQcError("qcPreviewError", null);
+  if (!raw){
+    $("qcPreview").hidden = true;
+    showQcError("qcError", "qcErrEmpty");
+    $("qcInput").focus();
+    return;
+  }
+  if (qcLocalOnlyOnce){
+    qcLocalOnlyOnce = false;
+    runQuickCaptureLocal(raw, null);
+    return;
+  }
+  if (qcAiConsentState === null){
+    showQcAiConsent("text");
+    return;
+  }
+  if (qcAiConsentState === "yes"){
+    runQuickCaptureAi(raw);
+    return;
+  }
+  setQcAiStatus(null);
+  runQuickCaptureLocal(raw, null);
+}
+function hideQcPreview(clearInput){
+  $("qcPreview").hidden = true;
+  qcDateGuessed = false;
+  qcAiNote = "";
+  qcAiRepeat = "never";
+  showQcError("qcPreviewError", null);
+  if (clearInput) $("qcInput").value = "";
+}
+function saveQuickCapture(){
+  var prefill = qcPrefill();
+  if (!prefill.title){
+    showQcError("qcPreviewError", "errTitle");
+    $("qcTitle").focus();
+    return;
+  }
+  var parsed = parseDate(prefill.dueDate);
+  if (!parsed || parsed.getFullYear() < 1990 || parsed.getFullYear() > 2100){
+    showQcError("qcPreviewError", "errDate");
+    $("qcDate").focus();
+    return;
+  }
+  var tplId = inferTemplateId(prefill.title);
+  var duplicate = reminders.some(function(r){
+    if (r.status === "done" || r.dueDate !== prefill.dueDate) return false;
+    if (normalizeSearch(r.title).trim() ===
+        normalizeSearch(prefill.title).trim()) return true;
+    var rt = reminderTemplate(r);
+    return !!(tplId && rt && rt.id === tplId);
+  });
+  if (duplicate){
+    showQcError("qcPreviewError", "errDuplicate");
+    $("qcTitle").focus();
+    return;
+  }
+  if (atFreeLimit()){
+    hideQcPreview(false);
+    openPremium("pitchLimit", {kind:"add", prefill:prefill});
+    return;
+  }
+  var savedId = uid();
+  reminders.push({id:savedId, title:prefill.title, category:prefill.category,
+    dueDate:prefill.dueDate, dueTime:prefill.dueTime,
+    anchorDay:parsed.getDate(), repeat:prefill.repeat, alertDays:7,
+    snoozeUntil:null, history:[], note:prefill.note, status:"active",
+    templateId:tplId, createdAt:new Date().toISOString(),
+    completedAt:null});
+  filterCat = "all"; statusFilter = "all"; searchQuery = "";
+  $("searchInput").value = "";
+  hideQcPreview(true);
+  save(); render();
+  toast(function(){ return t("toastAdded", {status:statusText(prefill.dueDate)}); });
+  scrollToCard(savedId);
+  checkNotifications();
+}
+$("qcForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  if (qcRecording) stopQcRecording(true);
+  if (qcListening){ qcVoiceGotSpeech = false; stopQcVoice(true); }
+  runQuickCapture();
+});
+$("qcMicBtn").addEventListener("click", toggleQcVoice);
+$("qcAiUseBtn").addEventListener("click", function(){
+  var pending = qcAiPending;
+  qcAiPending = null;
+  qcPreferBrowserVoice = false;
+  $("qcAiConsent").hidden = true;
+  setQcAiConsent("yes");
+  if (pending === "voice"){
+    if (qcCanRecord()) startQcRecording();
+    else startQcBrowserVoiceFlow();
+  } else if (pending === "text"){
+    runQuickCapture();
+  }
+});
+$("qcAiOnDeviceBtn").addEventListener("click", function(){
+  var pending = qcAiPending;
+  qcAiPending = null;
+  $("qcAiConsent").hidden = true;
+  setQcAiConsent("no");
+  setQcAiStatus(null);
+  if (pending === "voice") startQcBrowserVoiceFlow();
+  else if (pending === "text"){
+    qcLocalOnlyOnce = true;
+    runQuickCapture();
+  }
+});
+$("qcAiToggle").addEventListener("click", function(){
+  if (qcAiConsentState === "yes"){
+    $("qcAiConsent").hidden = true;
+    setQcAiConsent("no");
+    setQcAiStatus(null);
+  } else {
+    showQcAiConsent(null);
+  }
+});
+$("qcVoiceUseBtn").addEventListener("click", function(){
+  qcVoiceConsented = true;
+  $("qcVoiceConsent").hidden = true;
+  startQcVoice();
+});
+$("qcVoiceNotNowBtn").addEventListener("click", function(){
+  $("qcVoiceConsent").hidden = true;
+  $("qcInput").focus();
+});
+$("qcSaveBtn").addEventListener("click", saveQuickCapture);
+$("qcCancelBtn").addEventListener("click", function(){
+  hideQcPreview(false);
+  $("qcInput").focus();
+});
+$("qcMoreBtn").addEventListener("click", function(){
+  var prefill = qcPrefill();
+  if (!prefill.title){
+    showQcError("qcPreviewError", "errTitle");
+    $("qcTitle").focus();
+    return;
+  }
+  hideQcPreview(false);
+  tryAdd(prefill);
+});
+["qcTitle","qcDate","qcTime"].forEach(function(id){
+  $(id).addEventListener("input", function(){
+    if (id === "qcDate") qcDateGuessed = false;
+    showQcError("qcPreviewError", null);
+    updateQcMeta();
+  });
+});
 function restoreReminder(id){
   var prev = reminders.filter(function(r){ return r.id === id; })[0];
   reminders = reminders.map(function(r){
@@ -4941,6 +6482,7 @@ $("reminderForm").addEventListener("submit", function(e){
   err.classList.remove("show");
   if (!editingId && atFreeLimit()){
     var typed = {title:title, category:pickedCategory, dueDate:due,
+      dueTime:formDueTime,
       repeat:$("fRepeat").value, alertDays:alertDays, templateId:titleTplId,
       note:$("fNote").value.trim().slice(0,240)};
     formDirtySnapshot = null;
@@ -4953,6 +6495,7 @@ $("reminderForm").addEventListener("submit", function(e){
     reminders = reminders.map(function(r){
       return r.id === editingId
         ? Object.assign({}, r, {title:title, category:pickedCategory, dueDate:due,
+            dueTime:formDueTime,
             anchorDay:r.dueDate === due ? anchorOf(r) : parsed.getDate(),
             repeat:$("fRepeat").value, alertDays:alertDays,
             snoozeUntil:r.dueDate === due ? r.snoozeUntil : null,
@@ -4964,6 +6507,7 @@ $("reminderForm").addEventListener("submit", function(e){
   } else {
     savedId = uid();
     reminders.push({id:savedId, title:title, category:pickedCategory, dueDate:due,
+      dueTime:formDueTime,
       anchorDay:parsed.getDate(),
       repeat:$("fRepeat").value, alertDays:alertDays, snoozeUntil:null, history:[],
       note:$("fNote").value.trim().slice(0,240),
@@ -4987,7 +6531,7 @@ $("categoryCloseBtn").addEventListener("click", function(){ closeSheet("category
 /* ---------- premium ---------- */
 function fillPremiumSheet(){
   $("premiumSheetBody").innerHTML =
-    '<div class="center" style="margin-bottom:18px"><img class="logo" src="data:image/png;base64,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" alt="" /></div>' +
+    '<div class="center" style="margin-bottom:18px"><img class="logo" src="assets/logo.png" alt="" /></div>' +
     premiumPitchHTML(premiumReasonKey, "premiumSheetTitle") +
     '<button class="btn btn-ghost btn-block" type="button" data-close-premium data-autofocus style="margin-top:14px">'+esc(t("notNow"))+'</button>';
 }
@@ -5211,6 +6755,17 @@ document.addEventListener("click", function(e){
   if ((el = e.target.closest("[data-pick-cat]"))){
     pickedCategory = el.dataset.pickCat; renderCategoryPick();
     refocus('[data-pick-cat="'+pickedCategory+'"]');
+    return;
+  }
+  if ((el = e.target.closest("[data-qc-cat]"))){
+    qcCategory = el.dataset.qcCat; renderQuickCapture();
+    refocus('[data-qc-cat="'+qcCategory+'"]');
+    return;
+  }
+  if ((el = e.target.closest("[data-qc-example]"))){
+    $("qcInput").value = t(el.dataset.qcExample);
+    qcLocalOnlyOnce = true; /* examples never spend AI quota */
+    runQuickCapture();
     return;
   }
   if ((el = e.target.closest("[data-add]"))){
