@@ -17,6 +17,11 @@
 (function(){
   try{
     var pref = localStorage.getItem("havendue.appearance.v1");
+    var savedLang = localStorage.getItem("havendue.language.v1");
+    if (["en","fa","nl","es","ar","tr"].indexOf(savedLang) >= 0) {
+      document.documentElement.lang = savedLang;
+      document.documentElement.dir = (savedLang === "fa" || savedLang === "ar") ? "rtl" : "ltr";
+    }
     var dark = pref === "dark" ||
       (pref !== "light" && window.matchMedia &&
        window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -44,7 +49,7 @@
     --teal:#0b4f4f; --teal-deep:#073b3b; --teal-soft:#e2efec; --teal-text:#0b4f4f;
     --teal-btn:#0b4f4f; --menu-row-bg:#0b4f4f; --hero-1:#146666;
     --premium-1:#0b4f4f; --premium-2:#073b3b; --bar-1:#0b4f4f; --bar-2:#17806f;
-    --orange:#e87c2a; --orange-dark:#c95f14; --orange-btn:#c95f14; --fab-bg:#d96a1e; --accent-text:#b8550f;
+    --orange:#e87c2a; --orange-dark:#c95f14; --orange-btn:#a84e0e; --fab-bg:#d96a1e; --accent-text:#9c460b;
     --green:#177a50; --green-bg:#e2f4ea; --amber:#9c5207; --amber-bg:#fdf0dd;
     --red:#c23a36; --red-bg:#fde8e6;
     --line:#e7dbc6; --dashed:#dcc9a4; --nav-bg:rgba(255,253,248,.96);
@@ -1375,7 +1380,7 @@
         <h3 data-i18n="yourPlan">Your plan</h3>
         <div class="usage" id="usageCard"></div>
       </div>
-      <p class="menu-foot">HavenDue · v1.0</p>
+      <p class="menu-foot">HavenDue · v1.2.0</p>
     </div>
     <div id="menuGuide" hidden>
       <div class="menu-head">
@@ -3623,7 +3628,7 @@ function qcGuessCategory(text){
   return best;
 }
 function parseQuickCapture(raw, todayIso, nowMinutes){
-  var s = qcNormalizeDigits(raw).replace(/\s+/g, " ").trim()
+  var s = qcNormalizeDigits(raw).replace(/İ/g, "i").replace(/\s+/g, " ").trim()
     .replace(/[.。!؟?]+$/, "").trim()
     /* "de la mañana" is a time of day, not tomorrow. */
     .replace(/de\s+la\s+mañana/gi, "de-la-manana");
@@ -3642,7 +3647,7 @@ function parseQuickCapture(raw, todayIso, nowMinutes){
   hit = qcConsume(s, "(\\d{4})-(\\d{1,2})-(\\d{1,2})", function(m){
     var iso = m[3] + "-" + String(+m[4]).padStart(2, "0") + "-" +
       String(+m[5]).padStart(2, "0");
-    if (+m[4] < 1 || +m[4] > 12 || +m[5] < 1 || +m[5] > 31) return false;
+    if (!parseDate(iso)) return false;
     dueDate = iso; return true;
   });
   if (hit) s = hit.text;
@@ -3655,7 +3660,8 @@ function parseQuickCapture(raw, todayIso, nowMinutes){
         if (year < 100) year += 2000;
         var iso = year + "-" + String(month).padStart(2, "0") + "-" +
           String(day).padStart(2, "0");
-        if (!m[5] && iso < todayIso) iso = (year + 1) + iso.slice(4);
+        if (!parseDate(iso)) return false;
+        if (!m[5] && iso < todayIso){ iso = (year + 1) + iso.slice(4); if (!parseDate(iso)) return false; }
         dueDate = iso; return true;
       });
     if (hit) s = hit.text;
@@ -3680,6 +3686,14 @@ function parseQuickCapture(raw, todayIso, nowMinutes){
         else dueDate = qcAddDays(todayIso, n);
         return true;
       });
+    if (hit) s = hit.text;
+  }
+  if (!dueDate){
+    hit = qcConsume(s, "بعد\\s+(أسبوعين|اسبوعين|شهرين)", function(m){
+      dueDate = /شهر/.test(m[3]) ? qcAddMonths(todayIso, 2)
+        : qcAddDays(todayIso, 14);
+      return true;
+    });
     if (hit) s = hit.text;
   }
   if (!dueDate){
@@ -3843,7 +3857,7 @@ function parseQuickCapture(raw, todayIso, nowMinutes){
     ["(?:saat\\s+)?(\\d{1,2})\\s*['’](?:da|de|ta|te)",
       function(m){ return setTime(m[3], 0); }],
     /* at 9, om 9, a las 9, saat 9, ساعت ۹, الساعة ٩ */
-    ["(?:at|om|a\\s+las|a\\s+la|saat|ساعت|الساعة|الساعه)\\s*(\\d{1,2})",
+    ["(?:at|om|a\\s+las|a\\s+la|saat|ساعت|الساعة|الساعه)\\s*(\\d{1,2})(?![:.]\\d)",
       function(m){ return setTime(m[3], 0); }],
     /* 9 uur, 9 de la tarde, ۳ بعدازظهر, ٩ صباحًا */
     ["(\\d{1,2})\\s*(uur|de[-\\s]la[-\\s]ma[ñn]ana|de\\s+la\\s+tarde" +
@@ -4046,12 +4060,12 @@ function sanitize(list, opts){
       return h && (h.type === "completed" || h.type === "renewed") &&
         typeof h.atDate === "string" && parseDate(h.atDate);
     }).slice(-50).map(function(h){
-      return {type:h.type, atDate:h.atDate,
-        dueDate:parseDate(h.dueDate) ? h.dueDate : null,
-        nextDueDate:parseDate(h.nextDueDate) ? h.nextDueDate : null};
+      return {type:h.type, atDate:toISO(parseDate(h.atDate)),
+        dueDate:parseDate(h.dueDate) ? toISO(parseDate(h.dueDate)) : null,
+        nextDueDate:parseDate(h.nextDueDate) ? toISO(parseDate(h.nextDueDate)) : null};
     }) : [];
     out.push({
-      id:id, title:title, category:normalizeCategory(r.category), dueDate:r.dueDate,
+      id:id, title:title, category:normalizeCategory(r.category), dueDate:toISO(parseDate(r.dueDate)),
       dueTime:validDueTime(r.dueTime),
       anchorDay:r.anchorDay >= 1 && r.anchorDay <= 31 ? Math.floor(r.anchorDay)
         : parseDate(r.dueDate).getDate(),
@@ -4061,7 +4075,7 @@ function sanitize(list, opts){
       templateId:tplId,
       alertDays:ALERT_DAY_OPTIONS.indexOf(r.alertDays) >= 0 ? r.alertDays
         : (tplId && TPL_ALERT_DAYS[tplId] != null ? TPL_ALERT_DAYS[tplId] : 7),
-      snoozeUntil:parseDate(r.snoozeUntil) ? r.snoozeUntil : null,
+      snoozeUntil:parseDate(r.snoozeUntil) ? toISO(parseDate(r.snoozeUntil)) : null,
       history:hist,
       createdAt:typeof r.createdAt === "string" && r.createdAt.length <= 35 &&
         !isNaN(Date.parse(r.createdAt)) ? r.createdAt : null,
@@ -6242,15 +6256,17 @@ function qcNormalizeAiReminder(data){
     if (+parts[0] * 60 + +parts[1] <= now.getHours() * 60 + now.getMinutes())
       date = qcAddDays(date, 1);
   }
+  if (parsedDate && !guessed) date = toISO(parsedDate);
   var repeatMap = {none:"never", never:"never", weekly:"weekly",
-    monthly:"monthly", yearly:"yearly"};
+    monthly:"monthly", yearly:"yearly", "3months":"3months",
+    "6months":"6months", "2years":"2years", "5years":"5years"};
   return {
     title:title,
     dueDate:date,
     dueTime:time,
     category:CATEGORIES.indexOf(r.category) >= 0 ? r.category : "other",
     dateGuessed:guessed,
-    note:typeof r.note === "string" ? r.note.trim().slice(0, 300) : "",
+    note:typeof r.note === "string" ? r.note.trim().slice(0, 240) : "",
     repeat:repeatMap[r.repeat] || "never"
   };
 }
