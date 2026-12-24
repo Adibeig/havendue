@@ -36,7 +36,7 @@
 <script src="https://sdk.minepi.com/pi-sdk.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Nunito:wght@400;600;700;800;900&family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Nunito:wght@400;500;600;700;800;900&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme:light;
@@ -330,7 +330,7 @@
     display:grid;place-items:center;margin:0 auto;transform:translateY(-18px);box-shadow:0 12px 26px rgba(232,124,42,.45)}
   .fab svg{width:30px;height:30px}
   .fab-wrap{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-width:0}
-  .fab-wrap span{cursor:pointer;font-size:13px;font-weight:900;color:var(--accent-text);margin-top:-14px;text-align:center;overflow-wrap:anywhere}
+  .fab-wrap>span{cursor:pointer;font-size:13px;font-weight:900;color:var(--accent-text);margin-top:-14px;text-align:center;overflow-wrap:anywhere}
 
   /* ---------- Menu + guide ---------- */
   .menu-head{display:flex;align-items:center;gap:12px}
@@ -995,12 +995,144 @@
   .quick-capture:has(#qcAiConsent:not([hidden])) .add-alt,
   .quick-capture:has(#qcVoiceConsent:not([hidden])) .add-or,
   .quick-capture:has(#qcVoiceConsent:not([hidden])) .add-alt{display:none}
+
+  /* ---------- Roofline Dock + Deadline Thread + Christmas snow ----------
+     HavenDue's own navigation identity: the tab bar is the roof of
+     the house, Add is its front door, Premium is the house key,
+     and a thin thread along the roofline carries a bead whose
+     colour follows the nearest deadline. In season (20 Dec –
+     6 Jan) snow settles on the roof and the hero, a wreath hangs
+     on the door, and flakes drift down gently. */
+  :root{--snow:#eef6fc;--snow-shadow:rgba(120,160,190,.45);--flake:rgba(140,175,200,.55);
+    --window-glow:rgba(246,179,82,.30);--window-ring:rgba(201,95,20,.35);
+    --thread:#2e9e6b;--door-1:#e87c2a;--door-2:#c95f14}
+  :root[data-theme="dark"]{--snow:#f4f9fd;--snow-shadow:rgba(0,0,0,.5);
+    --flake:rgba(240,248,255,.7);--window-glow:rgba(246,179,82,.22);
+    --window-ring:rgba(246,179,82,.45);--thread:#4ade9e}
+  nav.tabs{border-top:0;background:var(--nav-bg);
+    box-shadow:0 -14px 34px rgba(11,79,79,.10)}
+  :root[data-theme="dark"] nav.tabs{box-shadow:0 -14px 34px rgba(0,0,0,.45)}
+  nav.tabs[data-thread="amber"]{--thread:#e8930c}
+  nav.tabs[data-thread="red"]{--thread:#d64541}
+  :root[data-theme="dark"] nav.tabs[data-thread="amber"]{--thread:#f5a94b}
+  :root[data-theme="dark"] nav.tabs[data-thread="red"]{--thread:#ff8a80}
+  .roofline{position:absolute;left:0;right:0;top:-17px;height:30px;width:100%;
+    pointer-events:none;overflow:visible}
+  .roofline .roof-fill{fill:var(--nav-bg)}
+  .roofline .roof-edge{fill:none;stroke:var(--line);stroke-width:1.5;
+    vector-effect:non-scaling-stroke}
+  .roofline .thread{fill:none;stroke:var(--thread);stroke-width:2;
+    stroke-linecap:round;opacity:.85;vector-effect:non-scaling-stroke;
+    transition:stroke var(--dur-theme) var(--ease-soft)}
+  .roofline .snow-line{fill:none;stroke:var(--snow);stroke-width:0;
+    stroke-linecap:round;vector-effect:non-scaling-stroke;
+    filter:drop-shadow(0 2px 2px var(--snow-shadow))}
+  html.season-snow .roofline .snow-line{stroke-width:6px}
+  .thread-knot{position:absolute;top:0;width:5px;height:5px;border-radius:50%;
+    background:var(--thread);opacity:.55;pointer-events:none;z-index:2;
+    transform:translate(-50%,-50%);transition:background-color var(--dur-theme) var(--ease-soft)}
+  .roof-bead{position:absolute;top:0;left:0;width:11px;height:11px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff8ec,var(--thread) 62%);
+    box-shadow:0 0 0 2.5px var(--nav-bg),0 2px 7px rgba(0,0,0,.28);
+    pointer-events:none;z-index:3;opacity:0;
+    transition:transform 580ms var(--ease),opacity 300ms var(--ease-soft),
+      background-color var(--dur-theme) var(--ease-soft)}
+  .roof-bead.no-anim{transition:none}
+  nav.tabs .inner{padding:15px 10px 8px}
+  /* Active tab = a lit window in the house. */
+  .tab-indicator{border-radius:20px 20px 14px 14px;
+    background:linear-gradient(180deg,var(--window-glow),rgba(246,179,82,.10));
+    box-shadow:inset 0 0 0 1.5px var(--window-ring),
+      0 6px 18px rgba(232,124,42,.20)}
+  .tab{font-size:11.5px;font-weight:600;gap:3px;padding:7px 2px 6px}
+  .tab svg{width:25px;height:25px}
+  .tab svg .win{fill:transparent;transition:fill var(--dur-ui) var(--ease-soft)}
+  .tab[aria-selected="true"]{color:var(--ink);font-weight:700}
+  .tab[aria-selected="true"] svg{color:var(--teal-text)}
+  .tab[aria-selected="true"] svg .win{fill:#f6b352}
+  /* Add = the front door: arched, planked, with a knob. */
+  .fab{position:relative;width:58px;height:72px;border-radius:29px 29px 16px 16px;
+    border:3px solid var(--cream);transform:translateY(-27px);overflow:visible;
+    background:
+      linear-gradient(90deg,transparent 31%,rgba(90,40,0,.18) 32%,transparent 34%,
+        transparent 64%,rgba(90,40,0,.18) 65%,transparent 67%),
+      linear-gradient(180deg,var(--door-1),var(--door-2));
+    box-shadow:0 14px 28px rgba(201,95,20,.42),inset 0 0 0 2px rgba(255,244,220,.35)}
+  .fab:active{transform:translateY(-27px) scale(.95)}
+  .fab svg{width:24px;height:24px;position:relative;z-index:2;margin-top:-8px}
+  .fab:active svg{transform:none}
+  .door-knob{position:absolute;inset-inline-end:7px;top:70%;width:7px;height:7px;
+    border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9bd,#c98a2d);
+    box-shadow:0 1px 3px rgba(0,0,0,.35);z-index:2}
+  .door-snow,.door-wreath{display:none}
+  html.season-snow .door-snow{display:block;position:absolute;top:-5px;left:50%;
+    transform:translateX(-50%);width:62px;height:17px;border-radius:50%;
+    background:var(--snow);box-shadow:0 3px 5px var(--snow-shadow);z-index:0}
+  html.season-snow .door-snow::after{content:"";position:absolute;top:8px;
+    inset-inline-start:9px;width:12px;height:10px;border-radius:0 0 8px 8px;
+    background:var(--snow)}
+  html.season-snow .door-wreath{display:block;position:absolute;top:15px;left:50%;
+    transform:translateX(-50%);width:38px;height:38px;border-radius:50%;
+    border:5px solid #1e7a4f;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25),
+      0 2px 6px rgba(0,0,0,.28);z-index:1}
+  .door-wreath i{position:absolute;width:6px;height:6px;border-radius:50%;
+    background:#d64541;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+  .door-wreath i:nth-child(1){top:-4px;left:50%;transform:translateX(-50%)}
+  .door-wreath i:nth-child(2){bottom:1px;inset-inline-start:-2px}
+  .door-wreath i:nth-child(3){bottom:1px;inset-inline-end:-2px}
+  html.season-snow .fab svg{margin-top:-4px;width:17px;height:17px}
+  .fab-wrap>span{font-size:11.5px;font-weight:600;color:var(--accent-text);
+    margin-top:-23px}
+  body{padding-bottom:calc(126px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* Snow settles on the hero's top edge too. */
+  html.season-snow header.hero::before{content:"";position:absolute;top:0;left:0;
+    right:0;height:20px;z-index:2;pointer-events:none;
+    background:
+      radial-gradient(ellipse 90px 15px at 8% -4px,var(--snow) 62%,transparent 63%),
+      radial-gradient(ellipse 130px 18px at 34% -6px,var(--snow) 62%,transparent 63%),
+      radial-gradient(ellipse 80px 13px at 58% -3px,var(--snow) 62%,transparent 63%),
+      radial-gradient(ellipse 140px 19px at 84% -7px,var(--snow) 62%,transparent 63%),
+      radial-gradient(ellipse 70px 12px at 99% -3px,var(--snow) 62%,transparent 63%);
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
+  /* Gentle falling flakes: transform-only, sparse, seasonal. */
+  .snowfall{position:fixed;inset:0;z-index:35;pointer-events:none;
+    overflow:hidden;display:none}
+  html.season-snow .snowfall{display:block}
+  .snowfall i{position:absolute;top:-4vh;border-radius:50%;background:var(--flake);
+    animation:snowFall linear infinite}
+  .snowfall.paused i{animation-play-state:paused}
+  @keyframes snowFall{
+    0%{transform:translate3d(0,-4vh,0)}
+    50%{transform:translate3d(var(--sway,18px),52vh,0)}
+    100%{transform:translate3d(calc(var(--sway,18px) * -.6),108vh,0)}}
+  @media(prefers-reduced-motion:reduce){
+    .snowfall{display:none !important}
+  }
+  /* ---------- Lighter type: buttons breathe ---------- */
+  .btn{font-size:15px;font-weight:600;padding:12px 18px;letter-spacing:0}
+  .btn svg{width:19px;height:19px}
+  .actions .btn,.add-alt .btn,.qc-btns .btn,.data-btns .btn,
+  .snooze-row .btn,.recovery-btns .btn{font-size:14.5px;font-weight:600}
+  .chip{font-size:14.5px;font-weight:600;padding:8px 14px}
+  .lang-chip{font-size:14.5px;font-weight:600}
+  .menu-btn{font-size:14.5px;font-weight:600;padding:9px 15px}
+  .link-btn{font-weight:600;font-size:15px}
+  .segment{font-weight:600}
+  .category-select,.category-option{font-weight:600}
+  .tpl .go{font-weight:600;font-size:14.5px}
+  .filter-label,.field-label,label{font-weight:700}
+  .qc-ai-toggle{font-weight:600}
+  html[lang="fa"] .btn,html[lang="ar"] .btn{font-size:14.5px}
+  html[lang="fa"] .tab,html[lang="ar"] .tab,
+  html[lang="fa"] .fab-wrap>span,html[lang="ar"] .fab-wrap>span{font-size:12px}
+  @media(max-width:420px){.tab{font-size:11px}html[lang="fa"] .tab,html[lang="ar"] .tab{font-size:11.5px}}
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
   }
 </style>
 </head>
 <body class="boot">
+<div class="snowfall" id="snowfall" aria-hidden="true"></div>
 
 <header class="hero">
   <div class="wrap">
@@ -1172,8 +1304,14 @@
   </section>
 </main>
 
-<nav class="tabs" id="mainNav" aria-label="Main">
+<nav class="tabs" id="mainNav" aria-label="Main" data-thread="green">
+  <svg class="roofline" viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true"><path class="roof-fill" d="M0 24 500 7 1000 24 1000 30 0 30Z"/><path class="thread" d="M6 27.5 500 11 994 27.5"/><path class="roof-edge" d="M0 24 500 7 1000 24"/><path class="snow-line" d="M2 21.5 500 4.5 998 21.5"/></svg>
   <div class="inner" role="tablist">
+    <span class="thread-knot" data-knot="home" aria-hidden="true"></span>
+    <span class="thread-knot" data-knot="templates" aria-hidden="true"></span>
+    <span class="thread-knot" data-knot="year" aria-hidden="true"></span>
+    <span class="thread-knot" data-knot="premium" aria-hidden="true"></span>
+    <span class="roof-bead" id="roofBead" aria-hidden="true"></span>
     <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
     <button class="tab" type="button" role="tab" id="tab-home" data-tab="home" aria-controls="view-home" aria-selected="true"></button>
     <button class="tab" type="button" role="tab" id="tab-templates" data-tab="templates" aria-controls="view-templates" aria-selected="false"></button>
@@ -2930,6 +3068,18 @@ var ICONS = {
   monitor: icon('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>'),
   contrast: icon('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/>'),
   alert: icon('<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".7" fill="currentColor"/>')
+};
+/* Roofline Dock icons: drawn for HavenDue at a finer 1.5px line —
+   a house with a window, blueprint plans, a year threaded with
+   beads, and the house key for Premium (never a crown). */
+function navIcon(paths){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';
+}
+var NAV_ICONS = {
+  home: navIcon('<path d="M3.5 11 12 3.8 20.5 11"/><path d="M5.8 9.4V20a.8.8 0 0 0 .8.8h10.8a.8.8 0 0 0 .8-.8V9.4"/><rect class="win" x="9.6" y="12.4" width="4.8" height="5.2" rx=".8"/><path d="M12 12.4v5.2M9.6 15h4.8"/>'),
+  templates: navIcon('<path d="M8.5 4.5h9a1.5 1.5 0 0 1 1.5 1.5v12"/><path d="M5.5 7h9A1.5 1.5 0 0 1 16 8.5V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 19V8.5A1.5 1.5 0 0 1 5.5 7z"/><path d="M7.2 12.2 10 9.8l2.8 2.4M8.4 12v3.6h3.2V12"/>'),
+  year: navIcon('<rect x="3.8" y="5.2" width="16.4" height="15" rx="2.4"/><path d="M3.8 9.6h16.4M8 3.4v3.4M16 3.4v3.4"/><path d="M6.4 16.8c2.4-2.6 4.8 1.8 7.2-.8 1.4-1.5 2.8-1.6 4-.6"/><circle cx="6.4" cy="16.8" r="1" fill="currentColor" stroke="none"/><circle cx="13.6" cy="16" r="1" fill="currentColor" stroke="none"/>'),
+  premium: navIcon('<circle cx="8" cy="8" r="4.6"/><path d="M5.9 9.6 8 7.6l2.1 2.1M6.7 8.9v2.4h2.6V8.9"/><path d="m11.3 11.3 8.2 8.2M16.6 16.6l2.6-2.6M14 14l2.2-2.2"/>')
 };
 var CAT_ICONS = {
   documents: icon('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'),
@@ -5142,10 +5292,10 @@ function exportCalendar(){
 
 /* ---------- tabs + language selector ---------- */
 var TAB_DEFS = [
-  {id:"home", labelKey:"tabHome", icon:ICONS.home},
-  {id:"templates", labelKey:"tabTemplates", icon:ICONS.grid},
-  {id:"year", labelKey:"tabYear", icon:ICONS.calendar},
-  {id:"premium", labelKey:"tabPremium", icon:ICONS.crown}
+  {id:"home", labelKey:"tabHome", icon:NAV_ICONS.home},
+  {id:"templates", labelKey:"tabTemplates", icon:NAV_ICONS.templates},
+  {id:"year", labelKey:"tabYear", icon:NAV_ICONS.year},
+  {id:"premium", labelKey:"tabPremium", icon:NAV_ICONS.premium}
 ];
 function renderTabs(){
   document.querySelectorAll(".tab").forEach(function(btn){
@@ -5178,6 +5328,15 @@ function renderTabs(){
       homeTab.removeAttribute("aria-label");
     }
   }
+  /* Deadline Thread: green when all is calm, amber inside the
+     due-soon window, red once something is overdue. */
+  var thread = "green";
+  active().forEach(function(r){
+    var st = statusOf(r.dueDate);
+    if (st === "red") thread = "red";
+    else if (st === "amber" && thread !== "red") thread = "amber";
+  });
+  $("mainNav").dataset.thread = thread;
   positionTabIndicator(true);
 }
 /* Glide the one indicator pill under the selected tab. First
@@ -5199,6 +5358,39 @@ function positionTabIndicator(animate){
     pill.classList.remove("no-anim");
   }
   indicatorPlaced = true;
+  positionRoofBead(animate);
+}
+/* The bead rides the roofline above the active tab; small knots
+   mark the other tabs on the thread. Roof slope: 17px at the
+   edges rising to the centre peak above the door. */
+function roofY(x, inner){
+  var half = inner.offsetWidth / 2;
+  var t = half ? Math.min(1, Math.abs(x - half) / half) : 0;
+  return -6 + t * 16.5;
+}
+function positionRoofBead(animate){
+  var inner = document.querySelector("nav.tabs .inner");
+  var bead = $("roofBead");
+  if (!inner || !bead) return;
+  document.querySelectorAll(".thread-knot").forEach(function(knot){
+    var b = document.querySelector('.tab[data-tab="' + knot.dataset.knot + '"]');
+    if (!b) return;
+    var x = b.offsetLeft + b.offsetWidth / 2;
+    knot.style.left = x + "px";
+    knot.style.top = roofY(x, inner) + "px";
+    knot.style.opacity = knot.dataset.knot === activeTab ? "0" : ".55";
+  });
+  var btn = document.querySelector('.tab[data-tab="' + activeTab + '"]');
+  if (!btn) return;
+  if (!animate || reducedMotion()) bead.classList.add("no-anim");
+  var bx = btn.offsetLeft + btn.offsetWidth / 2;
+  bead.style.transform = "translate(" + (bx - 5.5) + "px," +
+    (roofY(bx, inner) - 5.5) + "px)";
+  bead.style.opacity = "1";
+  if (bead.classList.contains("no-anim")){
+    void bead.offsetWidth;
+    bead.classList.remove("no-anim");
+  }
 }
 window.addEventListener("resize", function(){
   positionTabIndicator(false);
@@ -7414,7 +7606,41 @@ $("confirmYes").addEventListener("click", function(){
     });
   }, reducedMotion() ? 0 : 260);
 });
-$("fabAdd").innerHTML = ICONS.plus;
+/* Christmas season: snow from 20 December to 6 January.
+   ?snow=1 / ?snow=0 forces it on or off for testing. */
+(function initSnow(){
+  var now = new Date();
+  var md = (now.getMonth() + 1) * 100 + now.getDate();
+  var seasonal = md >= 1220 || md <= 106;
+  try{
+    var q = new URLSearchParams(location.search).get("snow");
+    if (q === "1") seasonal = true;
+    if (q === "0") seasonal = false;
+  }catch(e){}
+  if (!seasonal) return;
+  document.documentElement.classList.add("season-snow");
+  if (reducedMotion()) return;
+  var box = $("snowfall");
+  if (!box) return;
+  var html = "";
+  for (var i = 0; i < 26; i++){
+    var size = (2.5 + Math.random() * 3.5).toFixed(1);
+    html += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' +
+      size + 'px;height:' + size + 'px;opacity:' +
+      (0.35 + Math.random() * 0.45).toFixed(2) + ';--sway:' +
+      Math.round(10 + Math.random() * 26) + 'px;animation-duration:' +
+      (11 + Math.random() * 12).toFixed(1) + 's;animation-delay:-' +
+      (Math.random() * 18).toFixed(1) + 's"></i>';
+  }
+  box.innerHTML = html;
+  document.addEventListener("visibilitychange", function(){
+    box.classList.toggle("paused", document.hidden);
+  });
+})();
+$("fabAdd").innerHTML = '<span class="door-snow" aria-hidden="true"></span>' +
+  '<span class="door-wreath" aria-hidden="true"><i></i><i></i><i></i></span>' +
+  navIcon('<path d="M12 5.5v13M5.5 12h13"/>') +
+  '<span class="door-knob" aria-hidden="true"></span>';
 $("fabAdd").addEventListener("click", function(){ tryAdd(); });
 $("fabLabel").addEventListener("click", function(){ tryAdd(); });
 $("customAddBtn").addEventListener("click", function(){ tryAdd(); });
