@@ -1874,7 +1874,7 @@
   <section id="view-money" role="tabpanel" aria-labelledby="tab-money" hidden>
     <div class="section-head">
       <h2 data-i18n="moneyHeading">Income &amp; expenses</h2>
-      <p data-i18n="moneySub">Log income and expenses in seconds and see today and this month at a glance.</p>
+      <p data-i18n="moneySub">Log income and expenses in seconds — today, this week or this month at a glance. The annual view is Premium.</p>
     </div>
     <div class="money-how">
       <p class="money-how-title" data-i18n="moneyHowTitle">How to add an entry</p>
@@ -1893,10 +1893,10 @@
       <p class="hint" data-i18n="moneyCurrencyHint">Amounts are shown in this currency. Changing it only changes the label — your amounts stay the same.</p>
     </div>
     <div class="money-period" id="moneyPeriodGroup" role="group">
-      <button type="button" data-money-period="today" aria-pressed="false"></button>
-      <button type="button" data-money-period="week" aria-pressed="false"></button>
-      <button type="button" data-money-period="month" aria-pressed="true"></button>
-      <button type="button" data-money-period="year" aria-pressed="false"></button>
+      <button type="button" data-money-period="today" aria-pressed="false">Today</button>
+      <button type="button" data-money-period="week" aria-pressed="false">This week</button>
+      <button type="button" data-money-period="month" aria-pressed="true">This month</button>
+      <button type="button" data-money-period="year" aria-pressed="false">Year</button>
     </div>
     <div class="money-summary" id="moneySummary"></div>
     <div class="money-card money-form-card">
@@ -1907,7 +1907,7 @@
         <button type="button" data-money-type="income" aria-pressed="false"></button>
         <button type="button" data-money-type="expense" aria-pressed="true"></button>
       </div>
-      <p class="money-quick-title" id="moneyQuickTitle"></p>
+      <p class="money-quick-title" id="moneyQuickTitle">Quick add — tap an expense</p>
       <div class="money-quick" id="moneyQuick" role="group"></div>
       <form id="moneyForm" novalidate style="margin-top:0">
         <p class="money-step"><span class="n">2</span><span data-i18n="moneyStep2">How much, and what for?</span></p>
