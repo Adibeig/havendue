@@ -868,6 +868,18 @@
     font-size:17px;font-weight:700;color:var(--ink);min-height:54px}
   .qc-form input:focus{outline:none;border-color:var(--orange);
     box-shadow:0 0 0 4px rgba(232,124,42,.22)}
+  /* Clear (x) inside the box, only while there is text to clear. */
+  .qc-input-wrap.has-clear input{padding-inline-end:52px}
+  .qc-clear{position:absolute;inset-inline-end:7px;top:50%;
+    transform:translateY(-50%);width:40px;height:40px;min-height:40px;
+    border:0;border-radius:50%;background:var(--teal-soft);
+    color:var(--teal-text);display:grid;place-items:center;padding:0;z-index:2}
+  .qc-clear svg{width:18px;height:18px}
+  .qc-clear:active{transform:translateY(-50%) scale(.94)}
+  /* Cancel sits beside Check while checking / listening /
+     transcribing, so a slow check never traps her. */
+  .qc-form .btn.qc-stop{background:var(--red-bg);color:var(--red);
+    border:1.5px solid var(--red);min-height:54px}
   /* Voice mode: the example placeholder, the example chips and
      any red example/error text below the box all disappear —
      she is speaking, not typing. Inside the empty box a live
@@ -937,7 +949,9 @@
   .qc-ai-toggle[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal-text)}
   .qc-form .btn:disabled,.qc-mic:disabled{opacity:.5;cursor:default}
   @media(max-width:480px){.qc-input-wrap{flex-basis:150px}
-    .qc-form #qcCheckBtn{flex:1 1 100%}}
+    .qc-form #qcCheckBtn{flex:1 1 100%}
+    .qc-form.has-stop #qcCheckBtn{flex:1 1 0}
+    .qc-form.has-stop .qc-stop{flex:0 1 auto}}
   .qc-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .qc-examples .chip{font-size:14.5px;padding:8px 13px;min-height:42px}
   .qc-error{margin-top:12px}
@@ -1000,10 +1014,12 @@
         <span class="qc-input-wrap">
           <input type="text" id="qcInput" maxlength="160" autocomplete="off"
             data-i18n-ph="qcPh" placeholder="e.g. Tomorrow 9am call Thomas" />
+          <button class="qc-clear" type="button" id="qcClearBtn" hidden></button>
           <span class="qc-live" id="qcLive" aria-hidden="true"><span class="qc-wave"><i></i><i></i><i></i><i></i><i></i></span><span class="qc-live-text" id="qcLiveText"></span></span>
         </span>
         <button class="qc-mic" type="button" id="qcMicBtn" aria-pressed="false"></button>
         <button class="btn btn-primary" type="submit" id="qcCheckBtn" data-i18n="qcCheck">Check</button>
+        <button class="btn qc-stop" type="button" id="qcStopBtn" hidden>Cancel</button>
       </form>
       <div class="error qc-error" id="qcError" role="alert"></div>
       <p class="qc-voice-status" id="qcVoiceStatus" role="status" aria-live="polite" hidden></p>
@@ -1909,7 +1925,7 @@ var QC_STR = {
 en:{
   qcTitle:"Quick capture",
   qcSub:"Type it or say it — HavenDue works out the date. With your permission, AI (Cloudflare) can read it; on-device and manual entry always work free.",
-  qcPh:"e.g. Tomorrow 9am call Thomas", qcCheck:"Check",
+  qcPh:"e.g. Tomorrow 9am call Thomas", qcCheck:"Check", qcClear:"Clear text",
   qcEx1:"Tomorrow 9am call Thomas", qcEx2:"In 3 days renew car insurance",
   qcPreview:"Check this reminder", qcMore:"More details", qcTime:"Time (optional)",
   qcGuessed:"No date was mentioned, so we guessed — change it if needed.",
@@ -1931,7 +1947,7 @@ en:{
 fa:{
   qcTitle:"ثبت سریع",
   qcSub:"همان‌طور که می‌گویید بنویسید یا بگویید؛ تاریخش را HavenDue پیدا می‌کند. با اجازه‌ی شما هوش مصنوعی (Cloudflare) آن را می‌خواند؛ ثبت روی گوشی و دستی همیشه رایگان کار می‌کند.",
-  qcPh:"مثلاً: فردا ساعت ۹ به توماس زنگ بزنم", qcCheck:"بررسی کن",
+  qcPh:"مثلاً: فردا ساعت ۹ به توماس زنگ بزنم", qcCheck:"بررسی کن", qcClear:"پاک‌کردن متن",
   qcEx1:"فردا ساعت ۹ به توماس زنگ بزنم", qcEx2:"۳ روز دیگر بیمه ماشین را تمدید کنم",
   qcPreview:"این یادآور را بررسی کنید", qcMore:"جزئیات بیشتر", qcTime:"ساعت (اختیاری)",
   qcGuessed:"تاریخی گفته نشده بود، پس حدس زدیم؛ اگر لازم بود عوضش کنید.",
@@ -1953,7 +1969,7 @@ fa:{
 nl:{
   qcTitle:"Snel vastleggen",
   qcSub:"Typ het of zeg het zoals je het zou zeggen — HavenDue zoekt de datum erbij. Met je toestemming kan AI (Cloudflare) het lezen; op dit apparaat en handmatig werkt altijd gratis.",
-  qcPh:"bijv. Morgen om 9 uur Thomas bellen", qcCheck:"Controleren",
+  qcPh:"bijv. Morgen om 9 uur Thomas bellen", qcCheck:"Controleren", qcClear:"Tekst wissen",
   qcEx1:"Morgen om 9 uur Thomas bellen", qcEx2:"Over 3 dagen autoverzekering verlengen",
   qcPreview:"Controleer deze herinnering", qcMore:"Meer details", qcTime:"Tijd (optioneel)",
   qcGuessed:"Er stond geen datum in, dus we hebben gegokt — pas hem aan als dat nodig is.",
@@ -1975,7 +1991,7 @@ nl:{
 es:{
   qcTitle:"Captura rápida",
   qcSub:"Escríbelo o dilo como lo dirías: HavenDue encuentra la fecha. Con tu permiso, la IA (Cloudflare) puede leerlo; en este dispositivo y a mano siempre funciona gratis.",
-  qcPh:"p. ej. Mañana a las 9 llamar a Thomas", qcCheck:"Revisar",
+  qcPh:"p. ej. Mañana a las 9 llamar a Thomas", qcCheck:"Revisar", qcClear:"Borrar texto",
   qcEx1:"Mañana a las 9 llamar a Thomas", qcEx2:"En 3 días renovar el seguro del coche",
   qcPreview:"Revisa este recordatorio", qcMore:"Más detalles", qcTime:"Hora (opcional)",
   qcGuessed:"No mencionaste una fecha, así que la hemos supuesto: cámbiala si hace falta.",
@@ -1997,7 +2013,7 @@ es:{
 ar:{
   qcTitle:"تسجيل سريع",
   qcSub:"اكتبه أو قله كما تقوله، وسيجد HavenDue التاريخ. بإذنك يمكن للذكاء الاصطناعي (Cloudflare) قراءته؛ أما على هذا الجهاز ويدويًا فيعمل دائمًا مجانًا.",
-  qcPh:"مثال: غدًا الساعة ٩ أتصل بتوماس", qcCheck:"تحقق",
+  qcPh:"مثال: غدًا الساعة ٩ أتصل بتوماس", qcCheck:"تحقق", qcClear:"مسح النص",
   qcEx1:"غدًا الساعة ٩ أتصل بتوماس", qcEx2:"بعد ٣ أيام أجدد تأمين السيارة",
   qcPreview:"تحقق من هذا التذكير", qcMore:"تفاصيل أكثر", qcTime:"الوقت (اختياري)",
   qcGuessed:"لم يُذكر تاريخ، فخمّنّاه — غيّره إن لزم.",
@@ -2019,7 +2035,7 @@ ar:{
 tr:{
   qcTitle:"Hızlı kayıt",
   qcSub:"Söylediğiniz gibi yazın ya da söyleyin — HavenDue tarihi bulsun. İzninizle yapay zekâ (Cloudflare) okuyabilir; bu cihazda ve elle eklemek her zaman ücretsiz çalışır.",
-  qcPh:"örn. Yarın saat 9'da Thomas'ı ara", qcCheck:"Kontrol et",
+  qcPh:"örn. Yarın saat 9'da Thomas'ı ara", qcCheck:"Kontrol et", qcClear:"Metni temizle",
   qcEx1:"Yarın saat 9'da Thomas'ı ara", qcEx2:"3 gün sonra araba sigortasını yenile",
   qcPreview:"Bu hatırlatmayı kontrol edin", qcMore:"Daha fazla ayrıntı", qcTime:"Saat (isteğe bağlı)",
   qcGuessed:"Tarih belirtilmemişti, biz tahmin ettik — gerekirse değiştirin.",
@@ -5821,6 +5837,11 @@ var qcRenderedLang = null;
 var qcAiNote = "";
 var qcAiRepeat = "never";
 var qcAiBusy = false;
+var qcFetchAbort = null; /* cancels the in-flight AI request */
+var qcCancelGeneration = 0; /* bumped on Cancel; stale async
+  completions (mic permission, recognition, recorder) check it */
+var qcTextBeforeVoice = ""; /* typed text restored on voice Cancel */
+var qcTypingText = ""; /* full transcript while it types itself in */
 var qcAiPending = null; /* "text" | "voice" | null */
 var qcAiStatusState = null; /* {key, vars, tone} */
 var qcLocalOnlyOnce = false;
@@ -5880,6 +5901,27 @@ function renderQcAiStatus(){
    "listening", "transcribing", null (typing again). */
 var qcLiveMode = null;
 var qcTypeTimer = null;
+function qcIsCancellable(){
+  return qcAiBusy || qcRecording || qcListening ||
+    qcLiveMode === "starting" || qcLiveMode === "listening" ||
+    qcLiveMode === "transcribing";
+}
+/* The x inside the box (text present, idle) and the Cancel
+   button beside Check (checking / listening / transcribing). */
+function updateQcControls(){
+  var input = $("qcInput"), clear = $("qcClearBtn"),
+    stop = $("qcStopBtn"), form = $("qcForm");
+  if (!input || !clear || !stop || !form) return;
+  var cancellable = qcIsCancellable();
+  clear.hidden = !input.value || cancellable || !!qcLiveMode;
+  input.parentNode.classList.toggle("has-clear", !clear.hidden);
+  clear.innerHTML = ICONS.x;
+  clear.setAttribute("aria-label", t("qcClear"));
+  clear.title = t("qcClear");
+  stop.hidden = !cancellable;
+  stop.textContent = t("cancel");
+  form.classList.toggle("has-stop", cancellable);
+}
 function setQcLive(mode){
   qcLiveMode = mode;
   var form = $("qcForm"), box = $("quickCapture"), input = $("qcInput");
@@ -5900,6 +5942,7 @@ function setQcLive(mode){
     : "qcListeningShort";
   $("qcLiveText").textContent = overlay ? t(key) : "";
   if (!overlay) $("qcLive").classList.remove("has-text");
+  updateQcControls();
 }
 /* The Check button must never look dead: while AI (or voice
    transcription) is working it shows a spinner and
@@ -5927,30 +5970,40 @@ function setQcAiBusy(busy){
   }
   updateQcCheckBtn();
   updateQcMicBtn();
+  updateQcControls();
 }
 function qcFetchJson(path, options, timeoutMs){
   return new Promise(function(resolve, reject){
-    var controller = null, settled = false;
+    var controller = null, settled = false, timer = null;
     if (window.AbortController){
       controller = new AbortController();
       options.signal = controller.signal;
     }
+    function cleanup(){
+      if (timer) clearTimeout(timer);
+      if (qcFetchAbort === abortCurrent) qcFetchAbort = null;
+    }
     /* Hard deadline whatever the browser supports: a blocked
        origin (CORS), a dead network or a slow worker must end
-       in the on-device fallback, never in a silent hang. */
-    var timer = setTimeout(function(){
+       in the on-device fallback, never in a silent hang. The
+       same path serves the Cancel button (code "cancelled"),
+       which callers treat as "back to idle", never fallback. */
+    function abortWith(code){
+      if (settled) return;
+      settled = true;
+      cleanup();
       if (controller){ try { controller.abort(); } catch(e){} }
-      if (!settled){
-        settled = true;
-        var err = new Error("ai");
-        err.code = "timeout";
-        reject(err);
-      }
-    }, timeoutMs);
+      var err = new Error("ai");
+      err.code = code;
+      reject(err);
+    }
+    function abortCurrent(){ abortWith("cancelled"); }
+    qcFetchAbort = abortCurrent;
+    timer = setTimeout(function(){ abortWith("timeout"); }, timeoutMs);
     fetch(QC_AI_URL + path, options).then(function(resp){
       return resp.json().catch(function(){ return null; })
         .then(function(data){
-          clearTimeout(timer);
+          cleanup();
           if (settled) return;
           settled = true;
           if (!resp.ok || !data || data.ok === false){
@@ -5962,7 +6015,7 @@ function qcFetchJson(path, options, timeoutMs){
           resolve(data);
         });
     }).catch(function(e){
-      clearTimeout(timer);
+      cleanup();
       if (settled) return;
       settled = true;
       if (!e.code) e.code = "network";
@@ -6063,6 +6116,7 @@ function runQuickCaptureAi(raw){
     showQcPreview(parsed);
   }).catch(function(e){
     setQcAiBusy(false);
+    if (e && e.code === "cancelled") return; /* she cancelled */
     runQuickCaptureLocal(raw,
       qcIsQuotaError(e) ? "qcAiQuotaFallback" : "qcAiFallback");
   });
@@ -6143,6 +6197,58 @@ function stopQcRecording(discard){
     try { qcRecorder.stop(); } catch(e){}
   }
 }
+/* Cancel while checking / transcribing / listening: abort the
+   AI request or discard the recording and return to idle at
+   once. Her text is preserved — the typed sentence, any words
+   already recognised, or the full transcript if it was still
+   typing itself in. Nothing falls back, errors or previews. */
+function cancelQcOperation(){
+  if (!qcIsCancellable()) return;
+  qcCancelGeneration++;
+  var preserved = $("qcInput").value;
+  var wasVoice = qcRecording || qcListening ||
+    qcLiveMode === "starting" || qcLiveMode === "listening";
+  if (qcFetchAbort){
+    var abortFetch = qcFetchAbort;
+    qcFetchAbort = null;
+    abortFetch();
+  }
+  if (qcTypeTimer){
+    clearInterval(qcTypeTimer);
+    qcTypeTimer = null;
+    if (qcTypingText) preserved = qcTypingText;
+  }
+  qcTypingText = "";
+  if (qcRecording) stopQcRecording(true);
+  if (qcRecognition) stopQcVoice(true);
+  stopQcSilenceWatch();
+  qcRecording = false;
+  qcListening = false;
+  qcRecognition = null;
+  if (wasVoice && !preserved.trim()) preserved = qcTextBeforeVoice;
+  $("qcInput").value = preserved;
+  setQcAiBusy(false);
+  setQcLive(null);
+  setQcVoiceStatus(null);
+  setQcAiStatus(null);
+  showQcError("qcError", null);
+  updateQcMicBtn();
+  updateQcControls();
+  $("qcCheckBtn").focus({preventScroll:true});
+}
+/* The x inside the box: clear the sentence, any preview and
+   any error in one tap, ready to type again. */
+function clearQcText(){
+  if (qcIsCancellable()) return;
+  $("qcInput").value = "";
+  $("qcInput").classList.remove("qc-invalid");
+  hideQcPreview(false);
+  showQcError("qcError", null);
+  setQcVoiceStatus(null);
+  setQcAiStatus(null);
+  updateQcControls();
+  $("qcInput").focus({preventScroll:true});
+}
 function toggleQcVoice(){
   if (qcRecording){ stopQcRecording(false); return; }
   if (qcListening){ stopQcVoice(false); return; }
@@ -6157,6 +6263,7 @@ function toggleQcVoice(){
   /* Immediately: example placeholder, example chips and the red
      example/error text below the box disappear, and the box
      shows it is waiting for the microphone. */
+  qcTextBeforeVoice = $("qcInput").value;
   setQcLive("starting");
   setQcVoiceStatus(null);
   showQcError("qcError", null);
@@ -6244,10 +6351,17 @@ function startQcSilenceWatch(stream){
 function startQcRecording(){
   qcVoiceLang = lang;
   qcRecordDiscard = false;
+  if ($("qcInput").value) qcTextBeforeVoice = $("qcInput").value;
+  var gen = qcCancelGeneration;
   setQcLive("starting");
   setQcVoiceStatus(null);
   navigator.mediaDevices.getUserMedia({audio:true})
     .then(function(stream){
+      if (gen !== qcCancelGeneration){
+        /* Cancelled while waiting for microphone permission. */
+        stream.getTracks().forEach(function(tr){ tr.stop(); });
+        return;
+      }
       qcRecordStream = stream;
       var mime = "";
       var candidates = ["audio/webm;codecs=opus", "audio/webm",
@@ -6270,26 +6384,30 @@ function startQcRecording(){
         return;
       }
       qcRecorder = rec;
-      qcRecordChunks = [];
+      var chunks = [];
+      qcRecordChunks = chunks;
       rec.ondataavailable = function(e){
-        if (e.data && e.data.size) qcRecordChunks.push(e.data);
+        if (e.data && e.data.size) chunks.push(e.data);
       };
       rec.onstop = function(){
-        stopQcSilenceWatch();
+        var cancelled = gen !== qcCancelGeneration;
+        var wasCurrent = qcRecorder === rec;
+        if (wasCurrent) stopQcSilenceWatch();
         var discard = qcRecordDiscard;
         var type = rec.mimeType || mime || "audio/webm";
-        var blob = new Blob(qcRecordChunks, {type:type});
-        qcRecording = false;
-        qcRecorder = null;
-        qcRecordChunks = [];
-        if (qcRecordTimer){
-          clearTimeout(qcRecordTimer); qcRecordTimer = null;
+        var blob = new Blob(chunks, {type:type});
+        if (wasCurrent){
+          qcRecording = false;
+          qcRecorder = null;
+          qcRecordChunks = [];
+          if (qcRecordTimer){
+            clearTimeout(qcRecordTimer); qcRecordTimer = null;
+          }
         }
-        if (qcRecordStream){
-          qcRecordStream.getTracks().forEach(function(tr){ tr.stop(); });
-          qcRecordStream = null;
-        }
-        updateQcMicBtn();
+        stream.getTracks().forEach(function(tr){ tr.stop(); });
+        if (qcRecordStream === stream) qcRecordStream = null;
+        if (wasCurrent){ updateQcMicBtn(); updateQcControls(); }
+        if (cancelled) return; /* Cancel already returned to idle */
         if (discard){ setQcLive(null); return; }
         if (!blob.size || blob.size < 1000 ||
             (qcSilenceWatchRan && !qcHeardSpeech)){
@@ -6300,6 +6418,7 @@ function startQcRecording(){
         transcribeQcAudio(blob);
       };
       rec.onerror = function(){
+        if (gen !== qcCancelGeneration) return;
         stopQcSilenceWatch();
         qcPreferBrowserVoice = !!qcSpeechCtor();
         showQcVoiceError("qcVoiceError");
@@ -6318,6 +6437,7 @@ function startQcRecording(){
       }, 30000);
     })
     .catch(function(e){
+      if (gen !== qcCancelGeneration) return; /* cancelled */
       var name = e && e.name ? e.name : "";
       if (name === "NotAllowedError" || name === "SecurityError")
         showQcVoiceError("qcVoiceDenied");
@@ -6329,8 +6449,10 @@ function startQcRecording(){
 }
 function typeQcTranscript(text, done){
   var input = $("qcInput");
+  qcTypingText = text;
   setQcLive(null);
   if (reducedMotion() || !text){
+    qcTypingText = "";
     input.value = text;
     if (done) done();
     return;
@@ -6346,6 +6468,7 @@ function typeQcTranscript(text, done){
     if (i >= text.length){
       clearInterval(qcTypeTimer);
       qcTypeTimer = null;
+      qcTypingText = "";
       input.readOnly = false;
       if (done) done();
     }
@@ -6394,6 +6517,7 @@ function transcribeQcAudio(blob){
       behavior:reducedMotion() ? "auto" : "smooth", block:"nearest"});
   }).catch(function(e){
     setQcAiBusy(false);
+    if (e && e.code === "cancelled") return; /* she cancelled */
     qcPreferBrowserVoice = !!qcSpeechCtor();
     qcLocalOnlyOnce = true;
     /* Honest error right under the box — never a silent
@@ -6417,6 +6541,8 @@ function startQcVoice(){
   qcVoiceLang = lang;
   qcVoiceGotSpeech = false;
   qcVoiceFailed = false;
+  if ($("qcInput").value) qcTextBeforeVoice = $("qcInput").value;
+  var gen = qcCancelGeneration;
   var finalText = "";
   setQcLive("starting");
   setQcVoiceStatus(null);
@@ -6425,6 +6551,10 @@ function startQcVoice(){
   rec.continuous = false;
   rec.maxAlternatives = 1;
   rec.onstart = function(){
+    if (gen !== qcCancelGeneration){
+      try { rec.abort(); } catch(e){}
+      return;
+    }
     qcListening = true;
     $("qcInput").value = "";
     setQcLive("listening");
@@ -6433,6 +6563,7 @@ function startQcVoice(){
     showQcError("qcError", null);
   };
   rec.onresult = function(e){
+    if (gen !== qcCancelGeneration) return;
     var interim = "";
     for (var i = e.resultIndex; i < e.results.length; i++){
       var text = e.results[i][0] ? e.results[i][0].transcript : "";
@@ -6449,6 +6580,7 @@ function startQcVoice(){
     }
   };
   rec.onerror = function(e){
+    if (gen !== qcCancelGeneration) return;
     var code = e && e.error ? e.error : "";
     if (code === "aborted") return; /* user pressed stop */
     qcVoiceFailed = true;
@@ -6462,6 +6594,15 @@ function startQcVoice(){
       showQcVoiceError("qcVoiceError");
   };
   rec.onend = function(){
+    if (gen !== qcCancelGeneration){
+      /* Cancelled: idle already restored; don't clobber a
+         newer session or run the recognised words. */
+      if (qcRecognition === rec){
+        qcRecognition = null;
+        qcListening = false;
+      }
+      return;
+    }
     qcListening = false;
     qcRecognition = null;
     updateQcMicBtn();
@@ -6522,6 +6663,7 @@ function renderQuickCapture(){
     qcAiConsentState === "yes" ? "true" : "false");
   renderQcAiStatus();
   updateQcCheckBtn();
+  updateQcControls();
   $("qcInput").placeholder = qcLiveMode ? "" : t("qcPh");
   if (qcLiveMode && qcLiveMode !== "consent")
     $("qcLiveText").textContent = t(
@@ -6602,6 +6744,7 @@ function hideQcPreview(clearInput){
   qcAiRepeat = "never";
   showQcError("qcPreviewError", null);
   if (clearInput) $("qcInput").value = "";
+  updateQcControls();
 }
 function saveQuickCapture(){
   var prefill = qcPrefill();
@@ -6664,9 +6807,12 @@ $("qcForm").addEventListener("submit", function(e){
   runQuickCapture();
 });
 $("qcMicBtn").addEventListener("click", toggleQcVoice);
+$("qcClearBtn").addEventListener("click", clearQcText);
+$("qcStopBtn").addEventListener("click", cancelQcOperation);
 $("qcInput").addEventListener("input", function(){
   $("qcInput").classList.remove("qc-invalid");
   showQcError("qcError", null);
+  updateQcControls();
 });
 $("qcAiUseBtn").addEventListener("click", function(){
   var pending = qcAiPending;
