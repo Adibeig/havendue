@@ -5,7 +5,7 @@
 <!-- Pi Network: the SDK script origin, its internal socialchain.app
      calls, and the App Studio token exchange are the only external
      connections allowed, besides Google Fonts. No wildcards. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" id="themeColor" content="#0b4f4f" />
@@ -25,6 +25,8 @@
   }catch(e){ document.documentElement.dataset.theme = "light"; }
 })();
 </script>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="HavenDue">
 <link rel="icon" href="data:image/png;base64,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" />
 <title>HavenDue — Home &amp; life deadlines</title>
 <!-- Pi SDK: deferred so it never blocks first paint or the app
@@ -188,6 +190,23 @@
   .data-btns{display:grid;gap:10px;margin-top:14px}
   @media(min-width:560px){.data-btns{grid-template-columns:1fr 1fr 1fr}}
   .data-btns .btn{margin-top:0;padding:13px 12px;font-size:15.5px}
+  /* Recovery of a raw copy kept when saved data couldn't be read.
+     Only rendered while such a copy exists on this device. */
+  .recovery-box{margin-top:14px;background:var(--amber-bg);border:1.5px solid var(--amber);
+    border-radius:16px;padding:14px 16px}
+  .recovery-box h3{font-size:18.5px;overflow-wrap:anywhere}
+  .recovery-box>p{margin:6px 0 0;font-weight:700;overflow-wrap:anywhere}
+  .recovery-item{margin-top:12px;background:var(--card);border:1.5px solid var(--line);
+    border-radius:14px;padding:12px 14px}
+  .recovery-item .when{font-weight:900;overflow-wrap:anywhere}
+  .recovery-item .kind{color:var(--muted);font-weight:700;font-size:14.5px;overflow-wrap:anywhere}
+  .recovery-item .what{margin:6px 0 0;font-weight:700;overflow-wrap:anywhere}
+  .recovery-btns{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+  .recovery-btns .btn{padding:11px 14px;font-size:15.5px}
+  .recovery-btns .btn:first-child{flex:1 1 170px}
+  .recovery-btns .btn:last-child{flex:0 1 auto}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn:disabled:active{transform:none;filter:none}
   .card-note{margin:10px 0 0;color:var(--muted);font-weight:700}
   .card-note.ok{color:var(--green)} .card-note.warn{color:var(--red)}
   #reminderList{scroll-margin-top:14px}
@@ -481,7 +500,8 @@
   header.hero,.premium-card,.menu-row,.done-box{transition:background-color var(--dur-theme) var(--ease-soft),color var(--dur-theme) var(--ease-soft),border-color var(--dur-theme) var(--ease-soft),box-shadow var(--dur-theme) var(--ease-soft)}
   .card,.tpl,.month,.usage,.guide-item,.history-item,.done-row,.empty,.alert-banner,
   .stat,.badge,.cat,.next-up,.search-box input,.bar,.done-toggle .ic,.done-toggle .count,
-  .group-head .count,.month h4 span,.lock-tag,.alert-main .ic,.guide-item .ic,.history-item .ic,.done-row .ic{
+  .group-head .count,.month h4 span,.lock-tag,.alert-main .ic,.guide-item .ic,.history-item .ic,.done-row .ic,
+  .recovery-box,.recovery-item{
     transition:background-color var(--dur-theme) var(--ease-soft),color var(--dur-theme) var(--ease-soft),
       border-color var(--dur-theme) var(--ease-soft),box-shadow var(--dur-theme) var(--ease-soft)}
   nav.tabs{transition:background-color var(--dur-theme) var(--ease-soft),border-color var(--dur-theme) var(--ease-soft)}
@@ -1098,6 +1118,12 @@
    Hebrew, Buddhist, Chinese, Indian National, Ethiopian, Coptic, Japanese.
    Stored dates always stay Gregorian ISO. */
 var STORE_KEY = "havendue.reminders.v1";
+/* Raw copies kept aside instead of destroying data: ".corrupt.<ts>"
+   when saved data couldn't be fully read (see keepRawCopy), and
+   ".before-restore.<ts>" holding the current reminders from just
+   before a recovery restore, so a restore can be switched back. */
+var RAW_COPY_PREFIX = STORE_KEY + ".corrupt.";
+var BEFORE_RESTORE_PREFIX = STORE_KEY + ".before-restore.";
 var PREMIUM_KEY = "havendue.premiumPreview.v1";
 var LANG_KEY = "havendue.language.v1";
 var APPEARANCE_KEY = "havendue.appearance.v1";
@@ -2087,6 +2113,139 @@ Object.keys(QA_STR).forEach(function(l){
   if (!STR[l]) STR[l] = {};
   Object.keys(QA_STR[l]).forEach(function(k){ STR[l][k] = QA_STR[l][k]; });
 });
+/* ---------- strings for recovering a saved raw copy ----------
+   Shown in Menu → Your data only while a copy kept by
+   keepRawCopy (or a pre-restore copy) exists on this device. */
+var RECOVERY_STR = {
+en:{
+  recoveryTitle:"Saved copy of your data found",
+  recoveryText:"When HavenDue couldn't fully read your saved reminders, it kept a copy instead of throwing it away. You can restore what's readable in it, or delete it.",
+  recoveryKindUnread:"Kept when your data couldn't be fully read",
+  recoveryKindBefore:"Your reminders from before a restore",
+  recoverySavedOn:"Saved on {date}",
+  recoveryCount:{one:"{n} reminder can be restored from this copy.",other:"{n} reminders can be restored from this copy."},
+  recoveryUnreadable:"No reminders could be read from this copy, so there's nothing to restore. You can safely delete it.",
+  recoveryRestore:"Restore this copy", recoveryDelete:"Delete copy",
+  recoveryConfirmTitle:"Restore this saved copy?",
+  recoveryConfirmText:"This replaces your current reminders ({current}) with the ones in this copy ({n}). Your current reminders are kept as a saved copy first, so you can switch back.",
+  recoveryConfirmTextEmpty:"You have no reminders right now, so the {n} in this copy will simply become your reminders.",
+  recoveryConfirmYes:"Yes, restore",
+  recoveryDeleteTitle:"Delete this saved copy?",
+  recoveryDeleteText:"This copy will be removed from this device. Your current reminders won't change.",
+  toastRecoveryRestored:{one:"Saved copy restored — {n} reminder.",other:"Saved copy restored — {n} reminders."},
+  toastRecoveryDeleted:"Saved copy deleted.",
+  errRecoveryInvalid:"That copy couldn't be read, so nothing was changed.",
+  errRecoveryBackup:"Couldn't keep a copy of your current reminders first, so nothing was changed."
+},
+fa:{
+  recoveryTitle:"نسخهٔ ذخیره‌شدهٔ داده‌هایتان پیدا شد",
+  recoveryText:"وقتی HavenDue نتوانست یادآورهای ذخیره‌شده‌تان را کامل بخواند، به‌جای دور انداختنشان یک نسخه از آن‌ها نگه داشت. می‌توانید بخش خوانای آن را برگردانید یا نسخه را حذف کنید.",
+  recoveryKindUnread:"وقتی داده‌ها کامل خوانده نشدند نگه داشته شده",
+  recoveryKindBefore:"یادآورهای شما پیش از بازیابی",
+  recoverySavedOn:"ذخیره‌شده در {date}",
+  recoveryCount:{one:"{n} یادآور از این نسخه قابل برگرداندن است.",other:"{n} یادآور از این نسخه قابل برگرداندن است."},
+  recoveryUnreadable:"از این نسخه هیچ یادآوری خوانده نشد، پس چیزی برای برگرداندن نیست. می‌توانید با خیال راحت حذفش کنید.",
+  recoveryRestore:"برگرداندن این نسخه", recoveryDelete:"حذف نسخه",
+  recoveryConfirmTitle:"این نسخهٔ ذخیره‌شده برگردانده شود؟",
+  recoveryConfirmText:"یادآورهای فعلی شما ({current} مورد) با یادآورهای این نسخه ({n} مورد) جایگزین می‌شوند. یادآورهای فعلی‌تان اول به‌صورت یک نسخهٔ ذخیره‌شده نگه داشته می‌شوند تا بتوانید برگردید.",
+  recoveryConfirmTextEmpty:"الان هیچ یادآوری ندارید، پس {n} یادآور این نسخه همان یادآورهای شما می‌شوند.",
+  recoveryConfirmYes:"بله، برگردان",
+  recoveryDeleteTitle:"این نسخهٔ ذخیره‌شده حذف شود؟",
+  recoveryDeleteText:"این نسخه از این دستگاه حذف می‌شود. یادآورهای فعلی شما تغییری نمی‌کنند.",
+  toastRecoveryRestored:{one:"نسخهٔ ذخیره‌شده برگردانده شد — {n} یادآور.",other:"نسخهٔ ذخیره‌شده برگردانده شد — {n} یادآور."},
+  toastRecoveryDeleted:"نسخهٔ ذخیره‌شده حذف شد.",
+  errRecoveryInvalid:"آن نسخه خوانده نشد، پس هیچ چیزی تغییر نکرد.",
+  errRecoveryBackup:"نشد اول از یادآورهای فعلی‌تان نسخه نگه داریم، پس هیچ چیزی تغییر نکرد."
+},
+nl:{
+  recoveryTitle:"Opgeslagen kopie van je gegevens gevonden",
+  recoveryText:"Toen HavenDue je opgeslagen herinneringen niet volledig kon lezen, heeft de app een kopie bewaard in plaats van die weg te gooien. Je kunt herstellen wat er leesbaar in staat, of de kopie verwijderen.",
+  recoveryKindUnread:"Bewaard toen je gegevens niet volledig leesbaar waren",
+  recoveryKindBefore:"Je herinneringen van vóór een herstel",
+  recoverySavedOn:"Bewaard op {date}",
+  recoveryCount:{one:"{n} herinnering kan uit deze kopie worden hersteld.",other:"{n} herinneringen kunnen uit deze kopie worden hersteld."},
+  recoveryUnreadable:"Er konden geen herinneringen uit deze kopie worden gelezen, dus er valt niets te herstellen. Je kunt hem gerust verwijderen.",
+  recoveryRestore:"Deze kopie herstellen", recoveryDelete:"Kopie verwijderen",
+  recoveryConfirmTitle:"Deze bewaarde kopie herstellen?",
+  recoveryConfirmText:"Hiermee vervang je je huidige herinneringen ({current}) door die in deze kopie ({n}). Je huidige herinneringen worden eerst als kopie bewaard, zodat je terug kunt.",
+  recoveryConfirmTextEmpty:"Je hebt nu geen herinneringen, dus de {n} in deze kopie worden gewoon je herinneringen.",
+  recoveryConfirmYes:"Ja, herstellen",
+  recoveryDeleteTitle:"Deze bewaarde kopie verwijderen?",
+  recoveryDeleteText:"Deze kopie wordt van dit apparaat verwijderd. Je huidige herinneringen veranderen niet.",
+  toastRecoveryRestored:{one:"Kopie hersteld — {n} herinnering.",other:"Kopie hersteld — {n} herinneringen."},
+  toastRecoveryDeleted:"Kopie verwijderd.",
+  errRecoveryInvalid:"Die kopie kon niet worden gelezen, dus er is niets veranderd.",
+  errRecoveryBackup:"Het lukte niet om eerst een kopie van je huidige herinneringen te bewaren, dus er is niets veranderd."
+},
+es:{
+  recoveryTitle:"Copia guardada de tus datos encontrada",
+  recoveryText:"Cuando HavenDue no pudo leer del todo tus recordatorios guardados, conservó una copia en lugar de descartarla. Puedes restaurar lo que se pueda leer de ella o eliminarla.",
+  recoveryKindUnread:"Guardada cuando tus datos no se pudieron leer del todo",
+  recoveryKindBefore:"Tus recordatorios de antes de una restauración",
+  recoverySavedOn:"Guardada el {date}",
+  recoveryCount:{one:"Se puede restaurar {n} recordatorio de esta copia.",other:"Se pueden restaurar {n} recordatorios de esta copia."},
+  recoveryUnreadable:"No se pudo leer ningún recordatorio de esta copia, así que no hay nada que restaurar. Puedes eliminarla sin problema.",
+  recoveryRestore:"Restaurar esta copia", recoveryDelete:"Eliminar copia",
+  recoveryConfirmTitle:"¿Restaurar esta copia guardada?",
+  recoveryConfirmText:"Esto reemplaza tus recordatorios actuales ({current}) por los de esta copia ({n}). Tus recordatorios actuales se guardan primero como copia, para que puedas volver atrás.",
+  recoveryConfirmTextEmpty:"Ahora no tienes recordatorios, así que los {n} de esta copia pasarán a ser tus recordatorios.",
+  recoveryConfirmYes:"Sí, restaurar",
+  recoveryDeleteTitle:"¿Eliminar esta copia guardada?",
+  recoveryDeleteText:"Esta copia se eliminará de este dispositivo. Tus recordatorios actuales no cambiarán.",
+  toastRecoveryRestored:{one:"Copia guardada restaurada: {n} recordatorio.",other:"Copia guardada restaurada: {n} recordatorios."},
+  toastRecoveryDeleted:"Copia guardada eliminada.",
+  errRecoveryInvalid:"Esa copia no se pudo leer, así que no se cambió nada.",
+  errRecoveryBackup:"No se pudo guardar primero una copia de tus recordatorios actuales, así que no se cambió nada."
+},
+ar:{
+  recoveryTitle:"وُجدت نسخة محفوظة من بياناتك",
+  recoveryText:"عندما لم يستطع HavenDue قراءة تذكيراتك المحفوظة بالكامل، احتفظ بنسخة منها بدلًا من حذفها. يمكنك استعادة ما يمكن قراءته منها أو حذفها.",
+  recoveryKindUnread:"حُفظت عندما لم تُقرأ بياناتك بالكامل",
+  recoveryKindBefore:"تذكيراتك من قبل عملية استعادة",
+  recoverySavedOn:"حُفظت في {date}",
+  recoveryCount:{one:"يمكن استعادة تذكير واحد من هذه النسخة.",two:"يمكن استعادة تذكيرين من هذه النسخة.",
+    few:"يمكن استعادة {n} تذكيرات من هذه النسخة.",many:"يمكن استعادة {n} تذكيرًا من هذه النسخة.",
+    other:"يمكن استعادة {n} تذكير من هذه النسخة."},
+  recoveryUnreadable:"لم تُقرأ أي تذكيرات من هذه النسخة، فلا شيء لاستعادته. يمكنك حذفها بأمان.",
+  recoveryRestore:"استعادة هذه النسخة", recoveryDelete:"حذف النسخة",
+  recoveryConfirmTitle:"استعادة هذه النسخة المحفوظة؟",
+  recoveryConfirmText:"سيستبدل هذا تذكيراتك الحالية ({current}) بتلك الموجودة في هذه النسخة ({n}). ستُحفظ تذكيراتك الحالية أولًا كنسخة محفوظة، حتى تتمكن من الرجوع.",
+  recoveryConfirmTextEmpty:"ليس لديك أي تذكيرات الآن، فستصبح التذكيرات ({n}) في هذه النسخة هي تذكيراتك.",
+  recoveryConfirmYes:"نعم، استعد",
+  recoveryDeleteTitle:"حذف هذه النسخة المحفوظة؟",
+  recoveryDeleteText:"ستُزال هذه النسخة من هذا الجهاز. لن تتغير تذكيراتك الحالية.",
+  toastRecoveryRestored:{one:"استُعيدت النسخة المحفوظة — تذكير واحد.",two:"استُعيدت النسخة المحفوظة — تذكيران.",
+    few:"استُعيدت النسخة المحفوظة — {n} تذكيرات.",many:"استُعيدت النسخة المحفوظة — {n} تذكيرًا.",
+    other:"استُعيدت النسخة المحفوظة — {n} تذكير."},
+  toastRecoveryDeleted:"حُذفت النسخة المحفوظة.",
+  errRecoveryInvalid:"تعذّرت قراءة تلك النسخة، فلم يتغير شيء.",
+  errRecoveryBackup:"تعذّر حفظ نسخة من تذكيراتك الحالية أولًا، فلم يتغير شيء."
+},
+tr:{
+  recoveryTitle:"Verilerinizin kaydedilmiş bir kopyası bulundu",
+  recoveryText:"HavenDue kaydedilmiş hatırlatmalarınızı tam olarak okuyamadığında, onları silmek yerine bir kopyasını sakladı. Okunabilen kısmı geri yükleyebilir veya kopyayı silebilirsiniz.",
+  recoveryKindUnread:"Verileriniz tam okunamadığında saklandı",
+  recoveryKindBefore:"Geri yüklemeden önceki hatırlatmalarınız",
+  recoverySavedOn:"{date} tarihinde saklandı",
+  recoveryCount:{one:"Bu kopyadan {n} hatırlatma geri yüklenebilir.",other:"Bu kopyadan {n} hatırlatma geri yüklenebilir."},
+  recoveryUnreadable:"Bu kopyadan hiçbir hatırlatma okunamadı, yani geri yüklenecek bir şey yok. Güvenle silebilirsiniz.",
+  recoveryRestore:"Bu kopyayı geri yükle", recoveryDelete:"Kopyayı sil",
+  recoveryConfirmTitle:"Bu kaydedilmiş kopya geri yüklensin mi?",
+  recoveryConfirmText:"Bu işlem, mevcut hatırlatmalarınızı ({current}) bu kopyadakilerle ({n}) değiştirir. Mevcut hatırlatmalarınız önce kaydedilmiş bir kopya olarak saklanır, böylece geri dönebilirsiniz.",
+  recoveryConfirmTextEmpty:"Şu anda hiç hatırlatmanız yok, bu yüzden bu kopyadaki {n} hatırlatma sizin hatırlatmalarınız olacak.",
+  recoveryConfirmYes:"Evet, geri yükle",
+  recoveryDeleteTitle:"Bu kaydedilmiş kopya silinsin mi?",
+  recoveryDeleteText:"Bu kopya bu cihazdan kaldırılacak. Mevcut hatırlatmalarınız değişmeyecek.",
+  toastRecoveryRestored:{one:"Kaydedilmiş kopya geri yüklendi — {n} hatırlatma.",other:"Kaydedilmiş kopya geri yüklendi — {n} hatırlatma."},
+  toastRecoveryDeleted:"Kaydedilmiş kopya silindi.",
+  errRecoveryInvalid:"O kopya okunamadı, bu yüzden hiçbir şey değişmedi.",
+  errRecoveryBackup:"Önce mevcut hatırlatmalarınızın bir kopyası saklanamadığı için hiçbir şey değişmedi."
+}
+};
+Object.keys(RECOVERY_STR).forEach(function(l){
+  if (!STR[l]) STR[l] = {};
+  Object.keys(RECOVERY_STR[l]).forEach(function(k){ STR[l][k] = RECOVERY_STR[l][k]; });
+});
 /* Guide additions for the QA-pass features (undo, quick dates,
    last-backup date and delete-all). */
 var GUIDE_APPEND = {
@@ -2614,7 +2773,10 @@ function addDaysISO(iso, days){
   d.setDate(d.getDate() + days); return toISO(d);
 }
 function parseDate(iso){
-  var p = String(iso || "").split("-");
+  /* Canonical YYYY-MM-DD only: loose forms ("2027-1-5", padded or
+     hex years) would break string sorting and the ICS export. */
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return null;
+  var p = String(iso).split("-");
   if (p.length !== 3) return null;
   var y = +p[0], m = +p[1], day = +p[2];
   if (!y || m < 1 || m > 12 || day < 1 || day > 31) return null;
@@ -2702,11 +2864,19 @@ function addCycleDate(d, repeat, count, anchorDay){
 }
 /* Next occurrence after marking done: at least one cycle forward, and
    never left in the past (even if it was overdue for a long time). */
-function advanceDate(iso, repeat){
+/* The day of month a repeat is meant to fall on. A stored anchor
+   counts only while the due date is a month end that clamped it. */
+function anchorOf(r){
+  var d = parseDate(r.dueDate);
+  if (!d) return 0;
+  var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  return d.getDate() === last && r.anchorDay > last ? r.anchorDay : d.getDate();
+}
+function advanceDate(iso, repeat, anchorDay){
   var d = parseDate(iso);
   if (!d || !repeat || repeat === "never") return iso;
   var today = todayStart();
-  var anchor = d.getDate();
+  var anchor = anchorDay || d.getDate();
   var next = addCycleDate(d, repeat, 1, anchor);
   if (next > today) return toISO(next);
   if (repeat === "weekly"){
@@ -2732,7 +2902,7 @@ function occurrencesInRange(r, startISO, endISO){
   var start = parseDate(startISO), end = parseDate(endISO);
   if (!r.repeat || r.repeat === "never")
     return (r.dueDate >= startISO && r.dueDate <= endISO) ? [r.dueDate] : [];
-  var anchor = d.getDate();
+  var anchor = anchorOf(r);
   if (d < start){
     if (r.repeat === "weekly"){
       d = addCycleDate(d, r.repeat, Math.floor((start - d) / (7 * 86400000)));
@@ -2757,18 +2927,24 @@ function occurrencesInRange(r, startISO, endISO){
 function uid(){ return "r" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function normalizeCategory(c){
   if (CATEGORIES.indexOf(c) >= 0) return c;
-  return LEGACY_CATEGORIES[c] || "other";
+  /* Own keys only: a crafted backup category of "constructor" or
+     "__proto__" must not resolve through Object.prototype. */
+  return Object.prototype.hasOwnProperty.call(LEGACY_CATEGORIES, c)
+    ? LEGACY_CATEGORIES[c] : "other";
 }
-/* Repair anything unexpected in saved data instead of crashing on it,
+/* Repair anything unexpected in saved data instead of crashing on it
+   (cleanText also strips bidi override/isolate controls, which can
+   spoof how a title reads; ZWNJ/ZWJ are kept for Persian/emoji),
    and migrate old English category names to language-neutral ids. */
 function cleanText(v, max){
   return typeof v === "string"
-    ? v.replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, max) : "";
+    ? v.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, " ")
+        .slice(0, max) : "";
 }
 function sanitize(list, opts){
   if (!Array.isArray(list)) return [];
   var seen = {}, out = [];
-  list.slice(0, 1000).forEach(function(r){
+  (opts && opts.strictRange ? list.slice(0, 1000) : list).forEach(function(r){
     if (!r || typeof r !== "object") return;
     var title = cleanText(r.title, 80).trim();
     if (!title || !parseDate(r.dueDate)) return;
@@ -2795,6 +2971,8 @@ function sanitize(list, opts){
     }) : [];
     out.push({
       id:id, title:title, category:normalizeCategory(r.category), dueDate:r.dueDate,
+      anchorDay:r.anchorDay >= 1 && r.anchorDay <= 31 ? Math.floor(r.anchorDay)
+        : parseDate(r.dueDate).getDate(),
       repeat:REPEAT_IDS.indexOf(r.repeat) >= 0 ? r.repeat : "never",
       note:cleanText(r.note, 240),
       status:r.status === "done" ? "done" : "active",
@@ -2803,26 +2981,31 @@ function sanitize(list, opts){
         : (tplId && TPL_ALERT_DAYS[tplId] != null ? TPL_ALERT_DAYS[tplId] : 7),
       snoozeUntil:parseDate(r.snoozeUntil) ? r.snoozeUntil : null,
       history:hist,
-      createdAt:typeof r.createdAt === "string" && !isNaN(Date.parse(r.createdAt)) ? r.createdAt : null,
-      completedAt:typeof r.completedAt === "string" && !isNaN(Date.parse(r.completedAt)) ? r.completedAt : null
+      /* Length-capped: Date.parse tolerates huge padded strings,
+         which would bloat localStorage from a crafted backup. */
+      createdAt:typeof r.createdAt === "string" && r.createdAt.length <= 35 &&
+        !isNaN(Date.parse(r.createdAt)) ? r.createdAt : null,
+      completedAt:typeof r.completedAt === "string" && r.completedAt.length <= 35 &&
+        !isNaN(Date.parse(r.completedAt)) ? r.completedAt : null
     });
   });
   return out;
 }
+var saveBlocked = false;
+/* Never silently destroy data: keep the raw copy aside before the app
+   writes over it. If that copy can't be made, don't write at all. */
+function keepRawCopy(raw){
+  try { localStorage.setItem(RAW_COPY_PREFIX + Date.now(), raw); }
+  catch(e){ saveBlocked = true; }
+}
 function load(){
   var raw = null;
-  try { raw = localStorage.getItem(STORE_KEY); } catch(e){}
+  try { raw = localStorage.getItem(STORE_KEY); } catch(e){ saveBlocked = true; }
   if (!raw) return [];
-  try { return sanitize(JSON.parse(raw)); }
-  catch(e){
-    /* Never silently destroy unreadable data: keep the raw copy
-       aside before the app writes anything new. */
-    try {
-      if (!localStorage.getItem(STORE_KEY + ".corrupt"))
-        localStorage.setItem(STORE_KEY + ".corrupt", raw);
-    } catch(e2){}
-    return [];
-  }
+  var parsed = null, list = [];
+  try { parsed = JSON.parse(raw); list = sanitize(parsed); } catch(e){ list = []; parsed = null; }
+  if (!Array.isArray(parsed) || list.length < parsed.length) keepRawCopy(raw);
+  return list;
 }
 var reminders = load();
 var premium = false;
@@ -2841,9 +3024,29 @@ function resetYearShown(){
 }
 resetYearShown();
 var pendingDeleteId = null;
-var confirmMode = "delete"; /* delete | deleteAll | discard */
+var pendingRawKey = null;
+var confirmMode = "delete"; /* delete | deleteAll | discard | restoreRaw | deleteRaw */
 function fillConfirm(){
-  if (confirmMode === "deleteAll"){
+  /* Restore is a replacement, not a deletion: its confirm button
+     is the primary action, the destructive ones stay red. */
+  $("confirmYes").className = confirmMode === "restoreRaw"
+    ? "btn btn-primary" : "btn btn-danger";
+  if (confirmMode === "restoreRaw"){
+    var incoming = parseRawCopy(readRawCopy(pendingRawKey));
+    $("confirmTitle").textContent = t("recoveryConfirmTitle");
+    $("confirmText").textContent = !incoming
+      ? t("errRecoveryInvalid")
+      : reminders.length
+        ? t("recoveryConfirmText", {current:reminders.length, n:incoming.length})
+        : t("recoveryConfirmTextEmpty", {n:incoming.length});
+    $("confirmCancel").textContent = t("cancel");
+    $("confirmYes").textContent = t("recoveryConfirmYes");
+  } else if (confirmMode === "deleteRaw"){
+    $("confirmTitle").textContent = t("recoveryDeleteTitle");
+    $("confirmText").textContent = t("recoveryDeleteText");
+    $("confirmCancel").textContent = t("keepIt");
+    $("confirmYes").textContent = t("yesDelete");
+  } else if (confirmMode === "deleteAll"){
     $("confirmTitle").textContent = t("deleteAllTitle");
     $("confirmText").textContent = t("deleteAllText", {n:reminders.length});
     $("confirmCancel").textContent = t("keepIt");
@@ -2870,16 +3073,17 @@ function openConfirm(mode){
 var premiumReasonKey = "pitchTitle";
 var pendingPremiumAction = null;
 
-var lastSaveErrorAt = 0;
 function save(){
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(reminders)); return true; }
+  try {
+    if (saveBlocked) throw new Error("save blocked");
+    localStorage.setItem(STORE_KEY, JSON.stringify(reminders)); return true; }
   catch(e){
-    var now = Date.now();
-    if (now - lastSaveErrorAt > 6000 && typeof toast === "function" &&
-        document.getElementById("toast")){
-      lastSaveErrorAt = now;
-      toast(function(){ return t("toastStorageError"); });
-    }
+    /* Deferred, so the warning lands after (and replaces) any
+       success message the caller shows. */
+    setTimeout(function(){
+      if (typeof toast === "function" && document.getElementById("toast"))
+        toast(function(){ return t("toastStorageError"); });
+    }, 0);
     return false;
   }
 }
@@ -3046,7 +3250,7 @@ function matchesSearch(r){
     if (tpl.text[l.id]) parts.push(tpl.text[l.id][0], tpl.text[l.id][2] || "");
   });
   LANGS.forEach(function(l){
-    if (STR[l] && STR[l]["cat_" + r.category]) parts.push(STR[l]["cat_" + r.category]);
+    if (STR[l.id] && STR[l.id]["cat_" + r.category]) parts.push(STR[l.id]["cat_" + r.category]);
   });
   var hay = normalizeSearch(parts.join(" "));
   return q.split(/\s+/).every(function(word){ return hay.indexOf(word) >= 0; });
@@ -3540,8 +3744,55 @@ function sendNotification(title, body, tag){
     var n = new Notification(title, {body:body, tag:tag, icon:"data:image/png;base64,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"});
     n.onclick = function(){ try { window.focus(); } catch(e){} try { n.close(); } catch(e){} };
     return true;
-  } catch(e){ notifBroken = true; return false; }
+  } catch(e){
+    /* Android Chrome (and installed iOS PWAs) reject the page
+       Notification constructor; the service worker registration
+       is the supported path there. */
+    if (swRegistration && typeof swRegistration.showNotification === "function"){
+      try {
+        var shown = swRegistration.showNotification(title,
+          {body:body, tag:tag, icon:"apple-touch-icon.png"});
+        if (shown && typeof shown.catch === "function")
+          shown.catch(function(){
+            notifBroken = true; renderNotifCard(); renderAlertBanner();
+          });
+        return true;
+      } catch(e2){ /* fall through to broken */ }
+    }
+    notifBroken = true; return false;
+  }
 }
+
+/* ---------- service worker (offline shell only) ----------
+   Registers sw.js (same directory, so the scope is the app folder
+   on GitHub Pages and "/" on PiNet) purely for an offline app
+   shell and registration.showNotification above. It caches no
+   reminders, no Pi auth and no backend calls, and it cannot wake
+   a closed app: reliable closed-app alerts still need a push
+   server, so the calendar (ICS) export remains that path.
+   Every guard fails soft — Pi Browser or any webview without a
+   usable service worker simply keeps today's behaviour. */
+var swRegistration = null;
+(function registerServiceWorker(){
+  try {
+    if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
+    if (window.top !== window.self) return; /* never inside an embed */
+    var proto = window.location.protocol;
+    var host = window.location.hostname;
+    if (proto !== "https:" &&
+        !(proto === "http:" && (host === "localhost" || host === "127.0.0.1")))
+      return;
+    var register = function(){
+      try {
+        navigator.serviceWorker.register("sw.js").then(function(reg){
+          swRegistration = reg;
+        }).catch(function(){ /* unsupported/blocked: carry on */ });
+      } catch(e){ /* carry on without it */ }
+    };
+    if (document.readyState === "complete") register();
+    else window.addEventListener("load", register, {once:true});
+  } catch(e){ /* carry on without it */ }
+})();
 function checkNotifications(){
   if (notifState() !== "granted") return;
   var today = todayISO(), log = notifLog(), changed = false;
@@ -3610,6 +3861,130 @@ function renderNotifCard(){
 
 /* ---------- backup export / import + calendar export ---------- */
 var LAST_BACKUP_KEY = "havendue.lastBackup.v1";
+/* ---------- recovery of saved raw copies ----------
+   keepRawCopy parks unreadable/partial data under a timestamped
+   key instead of destroying it; this is the way back. A copy is
+   only ever restored after confirmation, the current reminders
+   are parked as a ".before-restore." copy first (so the restore
+   itself can be switched back), and a copy with nothing readable
+   in it changes nothing. Restoring brings back every readable
+   reminder, even past the free limit — like backup import. */
+function isRawCopyKey(key){
+  if (typeof key !== "string") return false;
+  var rest = key.indexOf(RAW_COPY_PREFIX) === 0
+    ? key.slice(RAW_COPY_PREFIX.length)
+    : key.indexOf(BEFORE_RESTORE_PREFIX) === 0
+      ? key.slice(BEFORE_RESTORE_PREFIX.length) : null;
+  return rest !== null && /^\d+$/.test(rest);
+}
+function listRawCopies(){
+  var out = [];
+  try {
+    for (var i = 0; i < localStorage.length; i++){
+      var key = localStorage.key(i);
+      if (!isRawCopyKey(key)) continue;
+      var at = parseInt(key.slice(key.lastIndexOf(".") + 1), 10);
+      out.push({key:key, at:isNaN(at) ? 0 : at,
+        beforeRestore:key.indexOf(BEFORE_RESTORE_PREFIX) === 0});
+    }
+  } catch(e){ return []; }
+  out.sort(function(a, b){ return b.at - a.at; });
+  return out;
+}
+function readRawCopy(key){
+  if (!isRawCopyKey(key)) return null;
+  try { return localStorage.getItem(key); } catch(e){ return null; }
+}
+/* Parse + sanitize a raw copy exactly like saved data. Returns the
+   readable reminders, or null when there is nothing safe to
+   restore (unparseable, not a reminder list, or all invalid). */
+function parseRawCopy(raw){
+  if (!raw) return null;
+  var parsed;
+  try { parsed = JSON.parse(raw); } catch(e){ return null; }
+  var list = Array.isArray(parsed) ? parsed
+    : (parsed && Array.isArray(parsed.reminders) ? parsed.reminders : null);
+  if (!list) return null;
+  var clean = sanitize(list);
+  return clean.length ? clean : null;
+}
+function fmtSavedAt(at){
+  var d = new Date(at);
+  if (!at || isNaN(d.getTime())) return "";
+  var time = "";
+  try {
+    time = new Intl.DateTimeFormat(locale(),
+      {hour:"2-digit", minute:"2-digit"}).format(d);
+  } catch(e){}
+  return fmtDate(toISO(d)) + (time ? " · " + time : "");
+}
+function recoveryHtml(){
+  var copies = listRawCopies();
+  if (!copies.length) return "";
+  var html = '<div class="recovery-box">' +
+    '<h3>'+esc(t("recoveryTitle"))+'</h3>' +
+    '<p>'+esc(t("recoveryText"))+'</p>';
+  copies.forEach(function(copy){
+    var incoming = parseRawCopy(readRawCopy(copy.key));
+    html += '<div class="recovery-item">' +
+      '<div class="when">'+esc(t("recoverySavedOn", {date:fmtSavedAt(copy.at)}))+'</div>' +
+      '<div class="kind">'+esc(t(copy.beforeRestore
+        ? "recoveryKindBefore" : "recoveryKindUnread"))+'</div>' +
+      '<p class="what">'+esc(incoming
+        ? t("recoveryCount", {n:incoming.length})
+        : t("recoveryUnreadable"))+'</p>' +
+      '<div class="recovery-btns">' +
+        '<button class="btn btn-teal" type="button" data-restore-raw="'+esc(copy.key)+'"'+
+          (incoming ? "" : " disabled")+'>'+ICONS.refresh+esc(t("recoveryRestore"))+'</button>' +
+        '<button class="btn btn-danger" type="button" data-delete-raw="'+esc(copy.key)+'">'+
+          ICONS.trash+esc(t("recoveryDelete"))+'</button>' +
+      '</div></div>';
+  });
+  return html + '</div>';
+}
+function restoreRawCopy(key){
+  var incoming = parseRawCopy(readRawCopy(key));
+  if (!incoming){
+    /* Nothing readable: current data stays exactly as it is. */
+    renderDataCard();
+    toast(function(){ return t("errRecoveryInvalid"); });
+    return;
+  }
+  var previous = reminders;
+  var backupKey = null;
+  if (previous.length){
+    backupKey = BEFORE_RESTORE_PREFIX + Date.now();
+    try { localStorage.setItem(backupKey, JSON.stringify(previous)); }
+    catch(e){
+      toast(function(){ return t("errRecoveryBackup"); });
+      return;
+    }
+  }
+  reminders = incoming;
+  if (!save()){
+    /* Couldn't persist the restore: roll back, keep the raw copy,
+       and drop the pre-restore copy we just made. save() has
+       already queued the storage warning. */
+    reminders = previous;
+    if (backupKey){ try { localStorage.removeItem(backupKey); } catch(e){} }
+    render();
+    return;
+  }
+  try { localStorage.removeItem(key); } catch(e){}
+  filterCat = "all"; statusFilter = "all"; searchQuery = "";
+  $("searchInput").value = "";
+  var n = incoming.length;
+  render();
+  toast(function(){ return t("toastRecoveryRestored", {n:n}); });
+  checkNotifications();
+}
+function deleteRawCopy(key){
+  if (!isRawCopyKey(key)) return;
+  try { localStorage.removeItem(key); }
+  catch(e){ toast(function(){ return t("toastStorageError"); }); return; }
+  renderDataCard();
+  toast(function(){ return t("toastRecoveryDeleted"); });
+}
 function renderDataCard(){
   var last = null;
   try { last = localStorage.getItem(LAST_BACKUP_KEY); } catch(e){}
@@ -3623,6 +3998,7 @@ function renderDataCard(){
       '<button class="btn btn-ghost" type="button" data-import-backup>'+ICONS.upload+esc(t("importBackup"))+'</button>' +
       '<button class="btn btn-ghost" type="button" data-export-calendar>'+ICONS.calendar+esc(t("exportCalendar"))+'</button>' +
     '</div>' +
+    recoveryHtml() +
     (reminders.length
       ? '<button class="btn btn-danger btn-block" type="button" data-delete-all style="margin-top:14px">' +
           ICONS.trash+esc(t("deleteAll"))+'</button>'
@@ -3745,7 +4121,9 @@ function importBackupFile(file){
   reader.readAsText(file);
 }
 function icsEscape(text){
-  return String(text || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;")
+  return String(text || "")
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, " ")
+    .replace(/\\/g, "\\\\").replace(/;/g, "\\;")
     .replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 }
 function icsFold(line){
@@ -3795,7 +4173,7 @@ function exportCalendar(){
        the last day of short months in HavenDue; RRULE would skip
        those months instead, so export the exact occurrences for
        the next ten years. */
-    var anchorDay = parseDate(r.dueDate).getDate();
+    var anchorDay = anchorOf(r);
     if (r.repeat && r.repeat !== "never" && r.repeat !== "weekly" && anchorDay >= 29){
       var horizon = (parseDate(r.dueDate).getFullYear() + 10) + "-12-31";
       var occ = occurrencesInRange(r, r.dueDate, horizon).slice(1);
@@ -4546,6 +4924,9 @@ $("reminderForm").addEventListener("submit", function(e){
   }
   var alertDays = parseInt($("fAlert").value, 10);
   if (ALERT_DAY_OPTIONS.indexOf(alertDays) < 0) alertDays = 7;
+  /* Deleted in another tab while being edited: save it as new. */
+  if (editingId && !reminders.some(function(r){ return r.id === editingId; }))
+    editingId = null;
   var titleTplId = formTemplateId && titleMatchesTemplate(title, tplById(formTemplateId))
     ? formTemplateId : inferTemplateId(title);
   var duplicate = reminders.some(function(r){
@@ -4572,6 +4953,7 @@ $("reminderForm").addEventListener("submit", function(e){
     reminders = reminders.map(function(r){
       return r.id === editingId
         ? Object.assign({}, r, {title:title, category:pickedCategory, dueDate:due,
+            anchorDay:r.dueDate === due ? anchorOf(r) : parsed.getDate(),
             repeat:$("fRepeat").value, alertDays:alertDays,
             snoozeUntil:r.dueDate === due ? r.snoozeUntil : null,
             note:$("fNote").value.trim().slice(0,240),
@@ -4582,6 +4964,7 @@ $("reminderForm").addEventListener("submit", function(e){
   } else {
     savedId = uid();
     reminders.push({id:savedId, title:title, category:pickedCategory, dueDate:due,
+      anchorDay:parsed.getDate(),
       repeat:$("fRepeat").value, alertDays:alertDays, snoozeUntil:null, history:[],
       note:$("fNote").value.trim().slice(0,240),
       status:"active", templateId:titleTplId,
@@ -4645,9 +5028,9 @@ function markDone(id){
     save(); render(); highlightCard(id);
   };
   if (r.repeat && r.repeat !== "never"){
-    var next = advanceDate(r.dueDate, r.repeat);
+    var next = advanceDate(r.dueDate, r.repeat, anchorOf(r));
     reminders = reminders.map(function(x){
-      return x.id === id ? Object.assign({}, x, {dueDate:next, snoozeUntil:null,
+      return x.id === id ? Object.assign({}, x, {dueDate:next, anchorDay:anchorOf(r), snoozeUntil:null,
         history:(x.history || []).concat([{type:"renewed", atDate:todayISO(),
           dueDate:r.dueDate, nextDueDate:next}]).slice(-50)}) : x;
     });
@@ -4769,6 +5152,16 @@ document.addEventListener("click", function(e){
     return;
   }
   if (e.target.closest("[data-delete-all]")){ openConfirm("deleteAll"); return; }
+  if ((el = e.target.closest("[data-restore-raw]"))){
+    if (!isRawCopyKey(el.dataset.restoreRaw)) return;
+    pendingRawKey = el.dataset.restoreRaw;
+    openConfirm("restoreRaw"); return;
+  }
+  if ((el = e.target.closest("[data-delete-raw]"))){
+    if (!isRawCopyKey(el.dataset.deleteRaw)) return;
+    pendingRawKey = el.dataset.deleteRaw;
+    openConfirm("deleteRaw"); return;
+  }
   if ((el = e.target.closest("[data-quick-date]"))){
     $("fDate").value = quickDateISO(el.dataset.quickDate);
     syncFormDatePicker();
@@ -4922,6 +5315,18 @@ $("confirmYes").addEventListener("click", function(){
     closeSheet("formOverlay");
     return;
   }
+  if (mode === "restoreRaw"){
+    var restoreKey = pendingRawKey;
+    pendingRawKey = null;
+    restoreRawCopy(restoreKey);
+    return;
+  }
+  if (mode === "deleteRaw"){
+    var rawKey = pendingRawKey;
+    pendingRawKey = null;
+    deleteRawCopy(rawKey);
+    return;
+  }
   if (mode === "deleteAll"){
     var all = reminders.slice();
     reminders = [];
@@ -5004,6 +5409,18 @@ document.addEventListener("keydown", function(e){
   } else if (!e.shiftKey && document.activeElement === last){
     e.preventDefault(); first.focus();
   }
+});
+
+/* Another tab changed the data: reload it, so this tab never writes a
+   stale list over it. A pending Undo belongs to the old list. */
+window.addEventListener("storage", function(e){
+  /* A raw recovery copy appearing/disappearing in another tab
+     only changes the data card, not the reminders themselves. */
+  if (e.key && isRawCopyKey(e.key)){ renderDataCard(); return; }
+  if (e.key !== STORE_KEY && e.key !== null) return;
+  reminders = load();
+  dismissToast();
+  render();
 });
 
 /* Persist the sanitized/migrated reminders once, then paint. */
