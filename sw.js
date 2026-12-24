@@ -26,7 +26,7 @@
  */
 "use strict";
 
-var VERSION = "havendue-shell-v2"; /* 1.2.0 */
+var VERSION = "havendue-shell-v4"; /* budget/invoice/photo release */
 var SHELL = ["./", "./index.html", "./privacy.html", "./apple-touch-icon.png"];
 
 self.addEventListener("install", function (event) {
