@@ -842,7 +842,7 @@
   .cat-row .ic{border-radius:15px 15px 8px 8px}
   .cat-row[aria-pressed="true"]{box-shadow:inset 0 3px 0 var(--orange)}
 
-  /* ---------- Quick capture ----------
+  /* ---------- Unified add-a-reminder card ----------
      Type it like you'd say it: one sentence in, an editable
      preview out. With the user's consent the HavenDue AI worker
      (Cloudflare) reads it first; on any failure or quota limit
@@ -976,6 +976,25 @@
   .qc-btns{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
   .qc-btns .btn{flex:1 1 150px;padding:13px 12px;font-size:16px}
   .qc-btns .btn-ghost{flex:0 1 auto}
+  /* One unified add card: type/speak with AI above, manual and
+     template entry in the very same card below — never a
+     separate "quick capture" section. */
+  .add-or{display:flex;align-items:center;gap:12px;margin:18px 0 12px;
+    color:var(--muted);font-weight:900;font-size:14px}
+  .add-or::before,.add-or::after{content:"";flex:1;height:1.5px;
+    background:var(--line);border-radius:99px}
+  .add-alt{display:flex;flex-wrap:wrap;gap:10px}
+  .add-alt .btn{flex:1 1 160px;padding:13px 14px;font-size:16px}
+  .add-legend{margin-top:16px}
+  .quick-capture.voice-mode .add-or,
+  .quick-capture.voice-mode .add-alt,
+  .quick-capture.voice-mode .add-legend{display:none !important}
+  .quick-capture:has(#qcPreview:not([hidden])) .add-or,
+  .quick-capture:has(#qcPreview:not([hidden])) .add-alt,
+  .quick-capture:has(#qcAiConsent:not([hidden])) .add-or,
+  .quick-capture:has(#qcAiConsent:not([hidden])) .add-alt,
+  .quick-capture:has(#qcVoiceConsent:not([hidden])) .add-or,
+  .quick-capture:has(#qcVoiceConsent:not([hidden])) .add-alt{display:none}
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
   }
@@ -1006,8 +1025,8 @@
       <div class="qc-head">
         <span class="ic" id="qcIcon"></span>
         <div>
-          <h2 data-i18n="qcTitle">Quick capture</h2>
-          <p data-i18n="qcSub">Type it like you'd say it — HavenDue works out the date.</p>
+          <h2 id="addCardTitle">Add your first reminder</h2>
+          <p id="addCardSub">Type it, say it, add it manually or pick a template.</p>
         </div>
       </div>
       <form class="qc-form" id="qcForm" novalidate>
@@ -1067,6 +1086,12 @@
           <button class="btn btn-ghost" type="button" id="qcCancelBtn" data-i18n="cancel">Cancel</button>
         </div>
       </div>
+      <div class="add-or" aria-hidden="true"><span id="addOrText">or</span></div>
+      <div class="add-alt">
+        <button class="btn btn-teal" type="button" data-add="" id="addManualBtn"></button>
+        <button class="btn btn-ghost" type="button" data-goto="templates" id="addTemplateBtn"></button>
+      </div>
+      <div class="legend add-legend" id="addLegend" hidden></div>
     </div>
     <div class="section-head" id="deadlinesHead">
       <h2 data-i18n="yourDeadlines">Your deadlines</h2>
@@ -1444,7 +1469,7 @@ fa:{
   wasDue:"موعدش {date} بود", doneBadge:"انجام شد",
   emptyTitle:"هیچ موعد مهمی از یادتان نمی‌رود",
   emptyText:"پاسپورت، بیمه، گارانتی، پکیج، ماشین — تاریخ‌ها را یک بار وارد کنید و HavenDue روزشماری می‌کند.",
-  addFirst:"اولین یادآورتان را اضافه کنید",
+  addFirst:"اولین یادآورتان را ثبت کنید",
   legendSafe:"امن — بیش از {n} روز", legendSoon:"نزدیک موعد — {n} روز یا کمتر", legendOverdue:"گذشته از موعد",
   emptyCatTitle:"هنوز چیزی در «{cat}» نیست", emptyCatText:"در این دسته یادآور فعالی ندارید.", addOne:"یکی اضافه کنید",
   usageFree:"پلن رایگان", usageUsed:"{used} از {limit} یادآور استفاده شده است.", usagePremium:"پلن پریمیوم",
@@ -1923,8 +1948,10 @@ Object.keys(EXTRA_STR).forEach(function(l){
 /* ---------- strings for quick capture (text-to-reminder) ---------- */
 var QC_STR = {
 en:{
-  qcTitle:"Quick capture",
-  qcSub:"Type it or say it — HavenDue works out the date. With your permission, AI (Cloudflare) can read it; on-device and manual entry always work free.",
+  qcTitle:"Add a reminder",
+  qcSub:"Type it or say it and HavenDue works out the date — or add it manually or from a template, all right here. With your permission, AI (Cloudflare) can read it; on-device and manual entry always work free.",
+  addCardSubFirst:"Passports, insurance, warranties, the boiler, the car — type it, say it, add it manually or pick a template, and HavenDue counts down for you.",
+  addManual:"Add manually", addFromTemplate:"Use a template", addOr:"or",
   qcPh:"e.g. Tomorrow 9am call Thomas", qcCheck:"Check", qcClear:"Clear text",
   qcEx1:"Tomorrow 9am call Thomas", qcEx2:"In 3 days renew car insurance",
   qcPreview:"Check this reminder", qcMore:"More details", qcTime:"Time (optional)",
@@ -1941,12 +1968,14 @@ en:{
   qcVoiceError:"Voice recognition stopped with an error. Please try again, or type your sentence.",
   qcVoiceConsent:"Browser voice recognition is provided by your browser, and some browsers send your audio to their own speech service to turn it into text. Use browser voice input?",
   qcVoiceUse:"Use voice", qcVoiceNotNow:"Not now",
-  gQuickT:"Quick capture",
-  gQuick:"On the home screen, type or say a sentence the way you'd say it — “Tomorrow 9am call Thomas” or “In 3 days renew car insurance” — and tap Check. The first time, HavenDue asks whether AI may help: with your permission your sentence or voice recording is sent to Cloudflare AI to build the reminder, HavenDue does not store your text or voice, and the free quota is 10 text and 5 voice per day. If AI is off, unreachable or out of quota, the on-device reader takes over and tells you so; adding reminders manually is always free. Either way you get an editable preview, and nothing is saved until you confirm it."
+  gQuickT:"Adding by voice or text",
+  gQuick:"In the “Add a reminder” card at the top of the home screen — the same place where you add manually or from a template — type or say a sentence the way you'd say it — “Tomorrow 9am call Thomas” or “In 3 days renew car insurance” — and tap Check. The first time, HavenDue asks whether AI may help: with your permission your sentence or voice recording is sent to Cloudflare AI to build the reminder, HavenDue does not store your text or voice, and the free quota is 10 text and 5 voice per day. If AI is off, unreachable or out of quota, the on-device reader takes over and tells you so; adding reminders manually is always free. Either way you get an editable preview, and nothing is saved until you confirm it."
 },
 fa:{
-  qcTitle:"ثبت سریع",
-  qcSub:"همان‌طور که می‌گویید بنویسید یا بگویید؛ تاریخش را HavenDue پیدا می‌کند. با اجازه‌ی شما هوش مصنوعی (Cloudflare) آن را می‌خواند؛ ثبت روی گوشی و دستی همیشه رایگان کار می‌کند.",
+  qcTitle:"افزودن یادآور",
+  qcSub:"همان‌طور که می‌گویید بنویسید یا بگویید تا تاریخش پیدا شود، یا همین‌جا دستی یا با قالب اضافه کنید. با اجازه‌ی شما هوش مصنوعی (Cloudflare) آن را می‌خواند؛ ثبت روی گوشی و دستی همیشه رایگان کار می‌کند.",
+  addCardSubFirst:"پاسپورت، بیمه، گارانتی، پکیج، ماشین — بنویسید، بگویید، دستی اضافه کنید یا از قالب انتخاب کنید؛ HavenDue روزشماری می‌کند.",
+  addManual:"ثبت دستی", addFromTemplate:"انتخاب از قالب‌ها", addOr:"یا",
   qcPh:"مثلاً: فردا ساعت ۹ به توماس زنگ بزنم", qcCheck:"بررسی کن", qcClear:"پاک‌کردن متن",
   qcEx1:"فردا ساعت ۹ به توماس زنگ بزنم", qcEx2:"۳ روز دیگر بیمه ماشین را تمدید کنم",
   qcPreview:"این یادآور را بررسی کنید", qcMore:"جزئیات بیشتر", qcTime:"ساعت (اختیاری)",
@@ -1963,12 +1992,14 @@ fa:{
   qcVoiceError:"تشخیص صدا با خطا متوقف شد. دوباره تلاش کنید، یا جمله‌تان را بنویسید.",
   qcVoiceConsent:"تشخیص صدای مرورگر را مرورگرتان انجام می‌دهد و بعضی مرورگرها صدای شما را برای تبدیل به متن به سرویس گفتاری خودشان می‌فرستند. از صدای مرورگر استفاده شود؟",
   qcVoiceUse:"استفاده از صدا", qcVoiceNotNow:"الان نه",
-  gQuickT:"ثبت سریع",
-  gQuick:"در صفحه اصلی، جمله‌تان را همان‌طور که می‌گویید بنویسید یا بگویید؛ مثلاً «فردا ساعت ۹ به توماس زنگ بزنم» یا «۳ روز دیگر بیمه ماشین را تمدید کنم» و «بررسی کن» را بزنید. بار اول HavenDue می‌پرسد که هوش مصنوعی کمک کند یا نه: با اجازه‌ی شما جمله یا صدای ضبط‌شده‌تان برای ساختن یادآور به هوش مصنوعی Cloudflare فرستاده می‌شود، HavenDue متن یا صدای شما را ذخیره نمی‌کند و سهمیه‌ی رایگان روزی ۱۰ متن و ۵ صداست. اگر هوش مصنوعی خاموش باشد، در دسترس نباشد یا سهمیه‌اش تمام شده باشد، تشخیص‌دهنده‌ی روی گوشی کار را ادامه می‌دهد و به شما می‌گوید؛ ساخت دستی یادآور همیشه رایگان است. در هر حال پیش‌نمایشی قابل ویرایش می‌بینید و تا تأیید نکنید چیزی ذخیره نمی‌شود."
+  gQuickT:"ثبت با صدا یا متن",
+  gQuick:"در کارت «افزودن یادآور» بالای صفحه اصلی — همان جایی که دستی یا با قالب هم اضافه می‌کنید — جمله‌تان را همان‌طور که می‌گویید بنویسید یا بگویید؛ مثلاً «فردا ساعت ۹ به توماس زنگ بزنم» یا «۳ روز دیگر بیمه ماشین را تمدید کنم» و «بررسی کن» را بزنید. بار اول HavenDue می‌پرسد که هوش مصنوعی کمک کند یا نه: با اجازه‌ی شما جمله یا صدای ضبط‌شده‌تان برای ساختن یادآور به هوش مصنوعی Cloudflare فرستاده می‌شود، HavenDue متن یا صدای شما را ذخیره نمی‌کند و سهمیه‌ی رایگان روزی ۱۰ متن و ۵ صداست. اگر هوش مصنوعی خاموش باشد، در دسترس نباشد یا سهمیه‌اش تمام شده باشد، تشخیص‌دهنده‌ی روی گوشی کار را ادامه می‌دهد و به شما می‌گوید؛ ساخت دستی یادآور همیشه رایگان است. در هر حال پیش‌نمایشی قابل ویرایش می‌بینید و تا تأیید نکنید چیزی ذخیره نمی‌شود."
 },
 nl:{
-  qcTitle:"Snel vastleggen",
-  qcSub:"Typ het of zeg het zoals je het zou zeggen — HavenDue zoekt de datum erbij. Met je toestemming kan AI (Cloudflare) het lezen; op dit apparaat en handmatig werkt altijd gratis.",
+  qcTitle:"Herinnering toevoegen",
+  qcSub:"Typ of zeg het zoals je het zou zeggen en HavenDue zoekt de datum erbij — of voeg het hier handmatig of met een sjabloon toe. Met je toestemming kan AI (Cloudflare) het lezen; op dit apparaat en handmatig werkt altijd gratis.",
+  addCardSubFirst:"Paspoorten, verzekeringen, garanties, de cv-ketel, de auto — typ het, zeg het, voeg het handmatig toe of kies een sjabloon, en HavenDue telt af voor je.",
+  addManual:"Handmatig toevoegen", addFromTemplate:"Sjabloon gebruiken", addOr:"of",
   qcPh:"bijv. Morgen om 9 uur Thomas bellen", qcCheck:"Controleren", qcClear:"Tekst wissen",
   qcEx1:"Morgen om 9 uur Thomas bellen", qcEx2:"Over 3 dagen autoverzekering verlengen",
   qcPreview:"Controleer deze herinnering", qcMore:"Meer details", qcTime:"Tijd (optioneel)",
@@ -1985,12 +2016,14 @@ nl:{
   qcVoiceError:"Spraakherkenning stopte met een fout. Probeer het opnieuw, of typ je zin.",
   qcVoiceConsent:"Spraakherkenning van de browser komt van je browser, en sommige browsers sturen je audio naar hun eigen spraakdienst om er tekst van te maken. Browserstem gebruiken?",
   qcVoiceUse:"Stem gebruiken", qcVoiceNotNow:"Nu niet",
-  gQuickT:"Snel vastleggen",
-  gQuick:"Typ of zeg op het startscherm een zin zoals je hem zou zeggen — “Morgen om 9 uur Thomas bellen” of “Over 3 dagen autoverzekering verlengen” — en tik op Controleren. De eerste keer vraagt HavenDue of AI mag helpen: met je toestemming wordt je zin of stemopname naar Cloudflare AI gestuurd om de herinnering te maken, HavenDue bewaart je tekst of stem niet, en het gratis tegoed is 10 teksten en 5 stemopnames per dag. Als AI uit staat, onbereikbaar is of het tegoed op is, neemt de lezer op dit apparaat het over en zegt dat ook; handmatig toevoegen is altijd gratis. Hoe dan ook krijg je een voorbeeld dat je kunt aanpassen, en er wordt niets opgeslagen tot je het bevestigt."
+  gQuickT:"Toevoegen met stem of tekst",
+  gQuick:"Typ of zeg in de kaart “Herinnering toevoegen” bovenaan het startscherm — dezelfde plek waar je handmatig of met een sjabloon toevoegt — een zin zoals je hem zou zeggen — “Morgen om 9 uur Thomas bellen” of “Over 3 dagen autoverzekering verlengen” — en tik op Controleren. De eerste keer vraagt HavenDue of AI mag helpen: met je toestemming wordt je zin of stemopname naar Cloudflare AI gestuurd om de herinnering te maken, HavenDue bewaart je tekst of stem niet, en het gratis tegoed is 10 teksten en 5 stemopnames per dag. Als AI uit staat, onbereikbaar is of het tegoed op is, neemt de lezer op dit apparaat het over en zegt dat ook; handmatig toevoegen is altijd gratis. Hoe dan ook krijg je een voorbeeld dat je kunt aanpassen, en er wordt niets opgeslagen tot je het bevestigt."
 },
 es:{
-  qcTitle:"Captura rápida",
-  qcSub:"Escríbelo o dilo como lo dirías: HavenDue encuentra la fecha. Con tu permiso, la IA (Cloudflare) puede leerlo; en este dispositivo y a mano siempre funciona gratis.",
+  qcTitle:"Añadir un recordatorio",
+  qcSub:"Escríbelo o dilo como lo dirías y HavenDue encuentra la fecha, o añádelo aquí a mano o con una plantilla. Con tu permiso, la IA (Cloudflare) puede leerlo; en este dispositivo y a mano siempre funciona gratis.",
+  addCardSubFirst:"Pasaportes, seguros, garantías, la caldera, el coche: escríbelo, dilo, añádelo a mano o elige una plantilla, y HavenDue cuenta los días por ti.",
+  addManual:"Añadir a mano", addFromTemplate:"Usar una plantilla", addOr:"o",
   qcPh:"p. ej. Mañana a las 9 llamar a Thomas", qcCheck:"Revisar", qcClear:"Borrar texto",
   qcEx1:"Mañana a las 9 llamar a Thomas", qcEx2:"En 3 días renovar el seguro del coche",
   qcPreview:"Revisa este recordatorio", qcMore:"Más detalles", qcTime:"Hora (opcional)",
@@ -2007,12 +2040,14 @@ es:{
   qcVoiceError:"El reconocimiento de voz se detuvo con un error. Inténtalo de nuevo o escribe tu frase.",
   qcVoiceConsent:"El reconocimiento de voz del navegador lo ofrece tu navegador, y algunos navegadores envían tu audio a su propio servicio de voz para convertirlo en texto. ¿Usar la voz del navegador?",
   qcVoiceUse:"Usar la voz", qcVoiceNotNow:"Ahora no",
-  gQuickT:"Captura rápida",
-  gQuick:"En la pantalla de inicio, escribe o di una frase como la dirías —«Mañana a las 9 llamar a Thomas» o «En 3 días renovar el seguro del coche»— y toca Revisar. La primera vez, HavenDue pregunta si la IA puede ayudar: con tu permiso, tu frase o tu grabación de voz se envía a la IA de Cloudflare para crear el recordatorio, HavenDue no guarda tu texto ni tu voz, y la cuota gratuita es de 10 textos y 5 voces al día. Si la IA está apagada, no responde o se acabó la cuota, el lector del dispositivo toma el relevo y te lo dice; añadir recordatorios a mano siempre es gratis. En cualquier caso verás una vista previa editable, y no se guarda nada hasta que lo confirmes."
+  gQuickT:"Añadir por voz o texto",
+  gQuick:"En la tarjeta «Añadir un recordatorio» de la parte superior de la pantalla de inicio —el mismo sitio donde añades a mano o con una plantilla—, escribe o di una frase como la dirías —«Mañana a las 9 llamar a Thomas» o «En 3 días renovar el seguro del coche»— y toca Revisar. La primera vez, HavenDue pregunta si la IA puede ayudar: con tu permiso, tu frase o tu grabación de voz se envía a la IA de Cloudflare para crear el recordatorio, HavenDue no guarda tu texto ni tu voz, y la cuota gratuita es de 10 textos y 5 voces al día. Si la IA está apagada, no responde o se acabó la cuota, el lector del dispositivo toma el relevo y te lo dice; añadir recordatorios a mano siempre es gratis. En cualquier caso verás una vista previa editable, y no se guarda nada hasta que lo confirmes."
 },
 ar:{
-  qcTitle:"تسجيل سريع",
-  qcSub:"اكتبه أو قله كما تقوله، وسيجد HavenDue التاريخ. بإذنك يمكن للذكاء الاصطناعي (Cloudflare) قراءته؛ أما على هذا الجهاز ويدويًا فيعمل دائمًا مجانًا.",
+  qcTitle:"إضافة تذكير",
+  qcSub:"اكتبه أو قله كما تقوله وسيجد HavenDue التاريخ، أو أضفه هنا يدويًا أو بقالب. بإذنك يمكن للذكاء الاصطناعي (Cloudflare) قراءته؛ أما على هذا الجهاز ويدويًا فيعمل دائمًا مجانًا.",
+  addCardSubFirst:"جوازات السفر والتأمين والضمانات والغلاية والسيارة — اكتبه أو قله أو أضفه يدويًا أو اختر قالبًا، وسيعدّ HavenDue الأيام عنك.",
+  addManual:"إضافة يدوية", addFromTemplate:"استخدام قالب", addOr:"أو",
   qcPh:"مثال: غدًا الساعة ٩ أتصل بتوماس", qcCheck:"تحقق", qcClear:"مسح النص",
   qcEx1:"غدًا الساعة ٩ أتصل بتوماس", qcEx2:"بعد ٣ أيام أجدد تأمين السيارة",
   qcPreview:"تحقق من هذا التذكير", qcMore:"تفاصيل أكثر", qcTime:"الوقت (اختياري)",
@@ -2029,12 +2064,14 @@ ar:{
   qcVoiceError:"توقف التعرف على الصوت بسبب خطأ. حاول مرة أخرى، أو اكتب جملتك.",
   qcVoiceConsent:"يوفر متصفحك التعرف على الصوت في المتصفح، وبعض المتصفحات ترسل صوتك إلى خدمة الكلام الخاصة بها لتحويله إلى نص. هل تريد استخدام صوت المتصفح؟",
   qcVoiceUse:"استخدام الصوت", qcVoiceNotNow:"ليس الآن",
-  gQuickT:"تسجيل سريع",
-  gQuick:"في الشاشة الرئيسية، اكتب أو قل جملة كما تقولها — «غدًا الساعة ٩ أتصل بتوماس» أو «بعد ٣ أيام أجدد تأمين السيارة» — واضغط «تحقق». في المرة الأولى يسألك HavenDue إن كان يمكن للذكاء الاصطناعي المساعدة: بإذنك تُرسَل جملتك أو تسجيل صوتك إلى ذكاء Cloudflare الاصطناعي لبناء التذكير، ولا يخزّن HavenDue نصك أو صوتك، والحصة المجانية ١٠ نصوص و٥ أصوات يوميًا. إذا كان الذكاء الاصطناعي متوقفًا أو لا يمكن الوصول إليه أو انتهت حصته، يتولى قارئ الجهاز المهمة ويخبرك بذلك؛ وإضافة التذكيرات يدويًا مجانية دائمًا. وفي كل الأحوال ترى معاينة قابلة للتحرير، ولا يُحفظ شيء حتى تؤكده."
+  gQuickT:"الإضافة بالصوت أو النص",
+  gQuick:"في بطاقة «إضافة تذكير» أعلى الشاشة الرئيسية — المكان نفسه الذي تضيف منه يدويًا أو بقالب — اكتب أو قل جملة كما تقولها — «غدًا الساعة ٩ أتصل بتوماس» أو «بعد ٣ أيام أجدد تأمين السيارة» — واضغط «تحقق». في المرة الأولى يسألك HavenDue إن كان يمكن للذكاء الاصطناعي المساعدة: بإذنك تُرسَل جملتك أو تسجيل صوتك إلى ذكاء Cloudflare الاصطناعي لبناء التذكير، ولا يخزّن HavenDue نصك أو صوتك، والحصة المجانية ١٠ نصوص و٥ أصوات يوميًا. إذا كان الذكاء الاصطناعي متوقفًا أو لا يمكن الوصول إليه أو انتهت حصته، يتولى قارئ الجهاز المهمة ويخبرك بذلك؛ وإضافة التذكيرات يدويًا مجانية دائمًا. وفي كل الأحوال ترى معاينة قابلة للتحرير، ولا يُحفظ شيء حتى تؤكده."
 },
 tr:{
-  qcTitle:"Hızlı kayıt",
-  qcSub:"Söylediğiniz gibi yazın ya da söyleyin — HavenDue tarihi bulsun. İzninizle yapay zekâ (Cloudflare) okuyabilir; bu cihazda ve elle eklemek her zaman ücretsiz çalışır.",
+  qcTitle:"Hatırlatma ekle",
+  qcSub:"Söylediğiniz gibi yazın ya da söyleyin, HavenDue tarihi bulsun — ya da buradan elle veya şablonla ekleyin. İzninizle yapay zekâ (Cloudflare) okuyabilir; bu cihazda ve elle eklemek her zaman ücretsiz çalışır.",
+  addCardSubFirst:"Pasaportlar, sigortalar, garantiler, kombi, araba — yazın, söyleyin, elle ekleyin ya da bir şablon seçin; HavenDue sizin için geri saysın.",
+  addManual:"Elle ekle", addFromTemplate:"Şablon kullan", addOr:"veya",
   qcPh:"örn. Yarın saat 9'da Thomas'ı ara", qcCheck:"Kontrol et", qcClear:"Metni temizle",
   qcEx1:"Yarın saat 9'da Thomas'ı ara", qcEx2:"3 gün sonra araba sigortasını yenile",
   qcPreview:"Bu hatırlatmayı kontrol edin", qcMore:"Daha fazla ayrıntı", qcTime:"Saat (isteğe bağlı)",
@@ -2051,8 +2088,8 @@ tr:{
   qcVoiceError:"Ses tanıma bir hatayla durdu. Lütfen tekrar deneyin ya da cümlenizi yazın.",
   qcVoiceConsent:"Tarayıcı ses tanımayı tarayıcınız sağlar ve bazı tarayıcılar sesinizi metne çevirmek için kendi konuşma hizmetlerine gönderir. Tarayıcı sesi kullanılsın mı?",
   qcVoiceUse:"Sesi kullan", qcVoiceNotNow:"Şimdi değil",
-  gQuickT:"Hızlı kayıt",
-  gQuick:"Ana ekranda cümlenizi söylediğiniz gibi yazın ya da söyleyin — “Yarın saat 9'da Thomas'ı ara” ya da “3 gün sonra araba sigortasını yenile” — ve Kontrol et düğmesine dokunun. İlk seferde HavenDue yapay zekânın yardım edip edemeyeceğini sorar: izninizle cümleniz veya ses kaydınız hatırlatmayı oluşturmak için Cloudflare yapay zekâsına gönderilir, HavenDue metninizi veya sesinizi saklamaz ve ücretsiz kota günde 10 metin ve 5 sestir. Yapay zekâ kapalıysa, ulaşılamıyorsa veya kotası bittiyse cihaz üzerindeki okuyucu devralır ve bunu size söyler; elle hatırlatma eklemek her zaman ücretsizdir. Her durumda düzenlenebilir bir önizleme görürsünüz ve siz onaylayana kadar hiçbir şey kaydedilmez."
+  gQuickT:"Sesle veya metinle ekleme",
+  gQuick:"Ana ekranın üstündeki “Hatırlatma ekle” kartında — elle veya şablonla da eklediğiniz aynı yerde — cümlenizi söylediğiniz gibi yazın ya da söyleyin — “Yarın saat 9'da Thomas'ı ara” ya da “3 gün sonra araba sigortasını yenile” — ve Kontrol et düğmesine dokunun. İlk seferde HavenDue yapay zekânın yardım edip edemeyeceğini sorar: izninizle cümleniz veya ses kaydınız hatırlatmayı oluşturmak için Cloudflare yapay zekâsına gönderilir, HavenDue metninizi veya sesinizi saklamaz ve ücretsiz kota günde 10 metin ve 5 sestir. Yapay zekâ kapalıysa, ulaşılamıyorsa veya kotası bittiyse cihaz üzerindeki okuyucu devralır ve bunu size söyler; elle hatırlatma eklemek her zaman ücretsizdir. Her durumda düzenlenebilir bir önizleme görürsünüz ve siz onaylayana kadar hiçbir şey kaydedilmez."
 }
 };
 Object.keys(QC_STR).forEach(function(l){
@@ -2063,7 +2100,7 @@ Object.keys(QC_STR).forEach(function(l){
 /* ---------- strings for AI quick capture (Cloudflare worker) ---------- */
 var QC_AI_STR = {
 en:{
-  qcAiConsent:"Use AI for quick capture? Your sentence or voice recording is sent to Cloudflare AI to turn it into a reminder. HavenDue does not store your text or voice. Free AI quota: 10 text and 5 voice per day. Adding reminders manually or with the on-device reader is always free and sends nothing.",
+  qcAiConsent:"Use AI to add this reminder? Your sentence or voice recording is sent to Cloudflare AI to turn it into a reminder. HavenDue does not store your text or voice. Free AI quota: 10 text and 5 voice per day. Adding reminders manually or with the on-device reader is always free and sends nothing.",
   qcAiUse:"Use AI", qcAiOnDevice:"On-device only",
   qcAiThinking:"AI is reading your sentence…",
   qcAiTranscribing:"AI is turning your voice into a reminder…",
@@ -2076,7 +2113,7 @@ en:{
   qcAiOn:"AI on", qcAiOff:"AI off · on-device only", qcAiNotSet:"AI not chosen yet"
 },
 fa:{
-  qcAiConsent:"برای ثبت سریع از هوش مصنوعی استفاده شود؟ جمله یا صدای ضبط‌شده‌ی شما برای تبدیل‌شدن به یادآور به هوش مصنوعی Cloudflare فرستاده می‌شود. HavenDue متن یا صدای شما را ذخیره نمی‌کند. سهمیه‌ی رایگان هوش مصنوعی: روزی ۱۰ متن و ۵ صدا. ساخت دستی یادآور یا با تشخیص‌دهنده‌ی روی گوشی همیشه رایگان است و چیزی ارسال نمی‌کند.",
+  qcAiConsent:"برای ثبت این یادآور از هوش مصنوعی استفاده شود؟ جمله یا صدای ضبط‌شده‌ی شما برای تبدیل‌شدن به یادآور به هوش مصنوعی Cloudflare فرستاده می‌شود. HavenDue متن یا صدای شما را ذخیره نمی‌کند. سهمیه‌ی رایگان هوش مصنوعی: روزی ۱۰ متن و ۵ صدا. ساخت دستی یادآور یا با تشخیص‌دهنده‌ی روی گوشی همیشه رایگان است و چیزی ارسال نمی‌کند.",
   qcAiUse:"استفاده از هوش مصنوعی", qcAiOnDevice:"فقط روی گوشی",
   qcAiThinking:"هوش مصنوعی دارد جمله‌تان را می‌خواند…",
   qcAiTranscribing:"هوش مصنوعی دارد صدایتان را به یادآور تبدیل می‌کند…",
@@ -2089,7 +2126,7 @@ fa:{
   qcAiOn:"هوش مصنوعی روشن است", qcAiOff:"هوش مصنوعی خاموش است · فقط روی گوشی", qcAiNotSet:"هوش مصنوعی هنوز انتخاب نشده است"
 },
 nl:{
-  qcAiConsent:"AI gebruiken voor snel vastleggen? Je zin of stemopname wordt naar Cloudflare AI gestuurd om er een herinnering van te maken. HavenDue bewaart je tekst of stem niet. Gratis AI-tegoed: 10 teksten en 5 stemopnames per dag. Handmatig toevoegen of de lezer op dit apparaat gebruiken is altijd gratis en verzendt niets.",
+  qcAiConsent:"AI gebruiken om deze herinnering toe te voegen? Je zin of stemopname wordt naar Cloudflare AI gestuurd om er een herinnering van te maken. HavenDue bewaart je tekst of stem niet. Gratis AI-tegoed: 10 teksten en 5 stemopnames per dag. Handmatig toevoegen of de lezer op dit apparaat gebruiken is altijd gratis en verzendt niets.",
   qcAiUse:"AI gebruiken", qcAiOnDevice:"Alleen op dit apparaat",
   qcAiThinking:"AI leest je zin…",
   qcAiTranscribing:"AI maakt van je stem een herinnering…",
@@ -2102,7 +2139,7 @@ nl:{
   qcAiOn:"AI aan", qcAiOff:"AI uit · alleen op dit apparaat", qcAiNotSet:"AI nog niet gekozen"
 },
 es:{
-  qcAiConsent:"¿Usar la IA para la captura rápida? Tu frase o tu grabación de voz se envía a la IA de Cloudflare para convertirla en un recordatorio. HavenDue no guarda tu texto ni tu voz. Cuota gratuita de IA: 10 textos y 5 voces al día. Añadir recordatorios a mano o con el lector del dispositivo siempre es gratis y no envía nada.",
+  qcAiConsent:"¿Usar la IA para añadir este recordatorio? Tu frase o tu grabación de voz se envía a la IA de Cloudflare para convertirla en un recordatorio. HavenDue no guarda tu texto ni tu voz. Cuota gratuita de IA: 10 textos y 5 voces al día. Añadir recordatorios a mano o con el lector del dispositivo siempre es gratis y no envía nada.",
   qcAiUse:"Usar la IA", qcAiOnDevice:"Solo en este dispositivo",
   qcAiThinking:"La IA está leyendo tu frase…",
   qcAiTranscribing:"La IA está convirtiendo tu voz en un recordatorio…",
@@ -2115,7 +2152,7 @@ es:{
   qcAiOn:"IA activada", qcAiOff:"IA desactivada · solo en este dispositivo", qcAiNotSet:"IA aún sin elegir"
 },
 ar:{
-  qcAiConsent:"هل تريد استخدام الذكاء الاصطناعي للتسجيل السريع؟ تُرسَل جملتك أو تسجيل صوتك إلى ذكاء Cloudflare الاصطناعي لتحويلها إلى تذكير. لا يخزّن HavenDue نصك أو صوتك. حصة الذكاء الاصطناعي المجانية: ١٠ نصوص و٥ أصوات يوميًا. إضافة التذكيرات يدويًا أو بقارئ الجهاز مجانية دائمًا ولا ترسل شيئًا.",
+  qcAiConsent:"هل تريد استخدام الذكاء الاصطناعي لإضافة هذا التذكير؟ تُرسَل جملتك أو تسجيل صوتك إلى ذكاء Cloudflare الاصطناعي لتحويلها إلى تذكير. لا يخزّن HavenDue نصك أو صوتك. حصة الذكاء الاصطناعي المجانية: ١٠ نصوص و٥ أصوات يوميًا. إضافة التذكيرات يدويًا أو بقارئ الجهاز مجانية دائمًا ولا ترسل شيئًا.",
   qcAiUse:"استخدام الذكاء الاصطناعي", qcAiOnDevice:"على هذا الجهاز فقط",
   qcAiThinking:"الذكاء الاصطناعي يقرأ جملتك…",
   qcAiTranscribing:"الذكاء الاصطناعي يحوّل صوتك إلى تذكير…",
@@ -2128,7 +2165,7 @@ ar:{
   qcAiOn:"الذكاء الاصطناعي يعمل", qcAiOff:"الذكاء الاصطناعي متوقف · على هذا الجهاز فقط", qcAiNotSet:"لم يُختَر الذكاء الاصطناعي بعد"
 },
 tr:{
-  qcAiConsent:"Hızlı kayıt için yapay zekâ kullanılsın mı? Cümleniz veya ses kaydınız hatırlatmaya dönüştürülmek için Cloudflare yapay zekâsına gönderilir. HavenDue metninizi veya sesinizi saklamaz. Ücretsiz yapay zekâ kotası: günde 10 metin ve 5 ses. Elle veya cihaz üzerindeki okuyucuyla hatırlatma eklemek her zaman ücretsizdir ve hiçbir şey göndermez.",
+  qcAiConsent:"Bu hatırlatmayı eklemek için yapay zekâ kullanılsın mı? Cümleniz veya ses kaydınız hatırlatmaya dönüştürülmek için Cloudflare yapay zekâsına gönderilir. HavenDue metninizi veya sesinizi saklamaz. Ücretsiz yapay zekâ kotası: günde 10 metin ve 5 ses. Elle veya cihaz üzerindeki okuyucuyla hatırlatma eklemek her zaman ücretsizdir ve hiçbir şey göndermez.",
   qcAiUse:"Yapay zekâyı kullan", qcAiOnDevice:"Yalnızca bu cihazda",
   qcAiThinking:"Yapay zekâ cümlenizi okuyor…",
   qcAiTranscribing:"Yapay zekâ sesinizi hatırlatmaya dönüştürüyor…",
@@ -4258,6 +4295,7 @@ function renderHome(){
   var hasAny = list.length > 0;
   $("searchBox").hidden = !hasAny;
   $("filterBar").hidden = !hasAny;
+  $("deadlinesHead").hidden = !hasAny;
 
   /* Segmented status control: same six statuses and counts as
      before, contained in one deck. Updated in place so the
@@ -4343,16 +4381,10 @@ function renderHome(){
   }
 
   if (!list.length){
-    $("emptyState").innerHTML =
-      '<div class="empty"><img src="assets/logo.png" alt="" />' +
-      '<h3>'+esc(t("emptyTitle"))+'</h3>' +
-      '<p>'+esc(t("emptyText"))+'</p>' +
-      '<button class="btn btn-primary" type="button" data-add="">'+ICONS.plus+esc(t("addFirst"))+'</button>' +
-      '<div class="legend">' +
-        '<span><i style="background:var(--green)"></i>'+esc(t("legendSafe", {n:DUE_SOON_DAYS}))+'</span>' +
-        '<span><i style="background:var(--amber)"></i>'+esc(t("legendSoon", {n:DUE_SOON_DAYS}))+'</span>' +
-        '<span><i style="background:var(--red)"></i>'+esc(t("legendOverdue"))+'</span>' +
-      '</div></div>';
+    /* No separate empty card: the unified add card above is
+       where the first reminder is added, by voice/text, manually
+       or from a template. */
+    $("emptyState").innerHTML = "";
   } else if (!shown.length){
     $("emptyState").innerHTML =
       '<div class="empty"><h3>'+esc(t("noResultsTitle"))+'</h3>' +
@@ -6637,6 +6669,28 @@ function qcPrefill(){
 function renderQuickCapture(){
   var box = $("quickCapture");
   if (!box) return;
+  /* One unified add card. Empty home: "Add your first
+     reminder"; afterwards: "Add a reminder". Voice/text with
+     AI, manual entry and templates all live in this card. */
+  var isFirst = active().length === 0;
+  box.classList.toggle("is-first", isFirst);
+  $("addCardTitle").textContent =
+    t(isFirst ? "addFirst" : "formAddTitle");
+  $("addCardSub").textContent =
+    t(isFirst ? "addCardSubFirst" : "qcSub");
+  $("addOrText").textContent = t("addOr");
+  $("addManualBtn").innerHTML = ICONS.pencil + esc(t("addManual"));
+  $("addTemplateBtn").innerHTML =
+    ICONS.grid + esc(t("addFromTemplate"));
+  var legend = $("addLegend");
+  legend.hidden = !isFirst;
+  if (isFirst) legend.innerHTML =
+    '<span><i style="background:var(--green)"></i>' +
+      esc(t("legendSafe", {n:DUE_SOON_DAYS})) + '</span>' +
+    '<span><i style="background:var(--amber)"></i>' +
+      esc(t("legendSoon", {n:DUE_SOON_DAYS})) + '</span>' +
+    '<span><i style="background:var(--red)"></i>' +
+      esc(t("legendOverdue")) + '</span>';
   $("qcIcon").innerHTML = ICONS.sparkle;
   $("qcInput").setAttribute("aria-label", t("qcTitle"));
   $("qcTitle").setAttribute("aria-label", t("fTitle"));
