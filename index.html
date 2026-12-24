@@ -1207,13 +1207,47 @@
   /* ---------- Money (income & expenses) ----------
      Free: quick entry, today/month totals, recent list.
      Premium preview: breakdown, reports + chart, budget,
-     recurring payments. Same cards, glass dock gains a
-     sixth slot; labels stay short so nothing scrolls sideways. */
-  nav.tabs .inner{grid-template-columns:1fr 1fr 60px 1fr 1fr 1fr;padding-inline:8px}
+     recurring payments. Same cards; the glass dock keeps five
+     equal slots (Year moved into Home), so nothing scrolls
+     sideways. */
+  /* Five equal slots: Home | Templates | Add | Budget | Premium.
+     The yearly overview is a view of Home (glass toggle at its
+     top, plus a Menu entry), so Add sits exactly in the middle
+     and stays modest — a door, not a billboard. */
+  nav.tabs .inner{grid-template-columns:repeat(5,1fr);padding-inline:8px}
   @media(max-width:420px){nav.tabs{padding-inline:10px}
-    nav.tabs .inner{grid-template-columns:1fr 1fr 56px 1fr 1fr 1fr;padding-inline:6px}
-    .tab{font-size:10.5px}html[lang="fa"] .tab,html[lang="ar"] .tab{font-size:11px}
-    .fab{width:50px;height:56px}}
+    nav.tabs .inner{grid-template-columns:repeat(5,1fr);padding-inline:6px}
+    .tab{font-size:11px}html[lang="fa"] .tab,html[lang="ar"] .tab{font-size:11.5px}
+    .fab{width:48px;height:54px}}
+  /* Reminders | Year view: a small frosted-glass switch at the
+     top of Home (and of the Year view itself, to switch back). */
+  .home-view-toggle{display:flex;gap:3px;width:fit-content;max-width:100%;
+    margin:0 auto 18px;padding:3px;border-radius:999px;
+    background:linear-gradient(165deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%),rgba(255,253,248,.42);
+    -webkit-backdrop-filter:blur(18px) saturate(1.6);
+    backdrop-filter:blur(18px) saturate(1.6);
+    border:1px solid rgba(255,255,255,.72);
+    box-shadow:0 10px 26px rgba(11,79,79,.13),inset 0 1px 0 rgba(255,255,255,.65),
+      inset 0 0 0 1px rgba(11,79,79,.07)}
+  :root[data-theme="dark"] .home-view-toggle{
+    background:linear-gradient(165deg,rgba(190,230,220,.13),rgba(190,230,220,0) 52%),rgba(16,40,40,.42);
+    border-color:rgba(190,230,220,.26);
+    box-shadow:0 10px 26px rgba(0,0,0,.34),inset 0 1px 0 rgba(220,245,238,.26),
+      inset 0 0 0 1px rgba(0,0,0,.30)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .home-view-toggle{background:var(--card)}
+  }
+  .home-view-toggle button{border:0;background:transparent;color:var(--muted);
+    border-radius:999px;padding:7px 16px;min-height:38px;font-size:13.5px;
+    font-weight:700;white-space:nowrap;
+    transition:background-color var(--dur-ui) var(--ease-soft),
+      color var(--dur-ui) var(--ease-soft),box-shadow var(--dur-ui) var(--ease-soft),
+      transform var(--dur-press) var(--ease-out)}
+  .home-view-toggle button[aria-pressed="true"]{background:var(--teal-btn);
+    color:#fdf8ee;box-shadow:0 6px 16px rgba(11,79,79,.28),
+      inset 0 1px 0 rgba(255,255,255,.30)}
+  .home-view-toggle button:active{transform:scale(.96)}
+  .menu-section .menu-row + .menu-row{margin-top:10px}
   .money-how{background:var(--teal-soft);color:var(--teal-text);border-radius:var(--radius);padding:16px 18px;font-weight:750;margin:0 0 18px;overflow-wrap:anywhere}
   .money-how-title{margin:0 0 10px;font-weight:900;font-size:17px}
   .money-how-steps{list-style:none;counter-reset:howstep;margin:0;padding:0;display:grid;gap:9px}
@@ -1619,6 +1653,10 @@
 <main class="wrap">
   <!-- HOME -->
   <section id="view-home" role="tabpanel" aria-labelledby="tab-home">
+    <div class="home-view-toggle" role="group" aria-label="Home view">
+      <button type="button" data-home-view="home" aria-pressed="true" data-i18n="homeViewReminders">Reminders</button>
+      <button type="button" data-home-view="year" aria-pressed="false" data-i18n="homeViewYear">Year view</button>
+    </div>
     <div id="alertBanner"></div>
     <div class="quick-capture" id="quickCapture">
       <div class="qc-head">
@@ -1756,7 +1794,11 @@
   </section>
 
   <!-- YEAR -->
-  <section id="view-year" role="tabpanel" aria-labelledby="tab-year" hidden>
+  <section id="view-year" role="tabpanel" aria-labelledby="tab-home" hidden>
+    <div class="home-view-toggle" role="group" aria-label="Home view">
+      <button type="button" data-home-view="home" aria-pressed="true" data-i18n="homeViewReminders">Reminders</button>
+      <button type="button" data-home-view="year" aria-pressed="false" data-i18n="homeViewYear">Year view</button>
+    </div>
     <div class="section-head">
       <h2 data-i18n="yearHeading">Yearly overview</h2>
       <p data-i18n="yearSub">Every deadline, month by month.</p>
@@ -1860,7 +1902,6 @@
       <span id="fabLabel" data-i18n="tabAdd" aria-hidden="true">Add</span>
     </div>
     <button class="tab" type="button" role="tab" id="tab-money" data-tab="money" aria-controls="view-money" aria-selected="false"></button>
-    <button class="tab" type="button" role="tab" id="tab-year" data-tab="year" aria-controls="view-year" aria-selected="false"></button>
     <button class="tab" type="button" role="tab" id="tab-premium" data-tab="premium" aria-controls="view-premium" aria-selected="false"></button>
   </div>
 </nav>
@@ -1880,6 +1921,11 @@
           <span class="ic" id="helpRowIcon"></span>
           <span class="txt"><b data-i18n="helpGuide">Help &amp; guide</b><span data-i18n="helpSub">How everything in HavenDue works</span></span>
           <span class="chev" id="helpRowChev"></span>
+        </button>
+        <button class="menu-row" type="button" data-menu-year id="yearRowBtn">
+          <span class="ic" id="yearRowIcon"></span>
+          <span class="txt"><b data-i18n="yearHeading">Yearly overview</b><span data-i18n="menuYearSub">Every deadline, month by month</span></span>
+          <span class="chev" id="yearRowChev"></span>
         </button>
       </div>
       <div class="menu-section">
@@ -1907,7 +1953,7 @@
         <h3 data-i18n="yourPlan">Your plan</h3>
         <div class="usage" id="usageCard"></div>
       </div>
-      <p class="menu-foot">HavenDue · v1.4.1</p>
+      <p class="menu-foot">HavenDue · v1.4.2</p>
     </div>
     <div id="menuGuide" hidden>
       <div class="menu-head">
@@ -5150,6 +5196,69 @@ tr:{tourReplayTitle:"Bir rehberi yeniden göster",
 Object.keys(TOUR3_STR).forEach(function(l){
   if (!STR[l]) STR[l] = {};
   Object.keys(TOUR3_STR[l]).forEach(function(k){ STR[l][k] = TOUR3_STR[l][k]; });
+});
+
+/* Year lives inside Home now: the glass Reminders | Year view
+   switch, its Menu entry, guide item and tour steps. */
+var NAV_STR = {
+en:{homeViewLabel:"Home view", homeViewReminders:"Reminders", homeViewYear:"Year view",
+  menuYearSub:"Every deadline, month by month",
+  gYear:"The yearly overview lives at the top of Home: switch between Reminders and Year view with the small glass toggle, or open it from the Menu. Use the arrows to move between years; Premium lists every reminder, the free plan shows the count.",
+  tourHome0T:"Reminders or Year",
+  tourHome0:"This small glass switch at the top of Home flips between your reminder list and the yearly overview.",
+  tourYear0T:"Back to Reminders",
+  tourYear0:"The same glass switch brings you back to your reminder list. Home stays lit below, because the year is part of Home.",
+  tourMenuYearT:"Yearly overview",
+  tourMenuYear:"Jump straight to the year from here — it also lives in the glass switch at the top of Home."},
+fa:{homeViewLabel:"نمای خانه", homeViewReminders:"یادآورها", homeViewYear:"نمای سالانه",
+  menuYearSub:"همه موعدها، ماه‌به‌ماه",
+  gYear:"نمای سالانه بالای صفحه خانه است: با کلید شیشه‌ای کوچک بین «یادآورها» و «نمای سالانه» جابه‌جا شوید یا از منو بازش کنید. با پیکان‌ها بین سال‌ها حرکت کنید؛ پریمیوم همه یادآورها را نشان می‌دهد و نسخه رایگان تعدادشان را.",
+  tourHome0T:"یادآورها یا سال",
+  tourHome0:"این کلید شیشه‌ای کوچک بالای خانه، بین فهرست یادآورها و نمای سالانه جابه‌جا می‌شود.",
+  tourYear0T:"بازگشت به یادآورها",
+  tourYear0:"همین کلید شیشه‌ای شما را به فهرست یادآورها برمی‌گرداند. «خانه» پایین روشن می‌ماند، چون سال بخشی از خانه است.",
+  tourMenuYearT:"نمای سالانه",
+  tourMenuYear:"از اینجا مستقیم به نمای سال بروید؛ بالای خانه هم با کلید شیشه‌ای در دسترس است."},
+nl:{homeViewLabel:"Homeweergave", homeViewReminders:"Herinneringen", homeViewYear:"Jaarweergave",
+  menuYearSub:"Elke deadline, maand voor maand",
+  gYear:"Het jaaroverzicht staat bovenaan Home: wissel met de kleine glazen schakelaar tussen Herinneringen en Jaarweergave, of open het via het Menu. Met de pijlen ga je tussen jaren heen en weer; Premium toont elke herinnering, gratis toont het aantal.",
+  tourHome0T:"Herinneringen of Jaar",
+  tourHome0:"Deze kleine glazen schakelaar bovenaan Home wisselt tussen je herinneringenlijst en het jaaroverzicht.",
+  tourYear0T:"Terug naar Herinneringen",
+  tourYear0:"Dezelfde glazen schakelaar brengt je terug naar je herinneringenlijst. Home blijft onderaan verlicht, want het jaar hoort bij Home.",
+  tourMenuYearT:"Jaaroverzicht",
+  tourMenuYear:"Ga hier direct naar het jaar — het zit ook in de glazen schakelaar bovenaan Home."},
+es:{homeViewLabel:"Vista de inicio", homeViewReminders:"Recordatorios", homeViewYear:"Vista anual",
+  menuYearSub:"Cada vencimiento, mes a mes",
+  gYear:"El resumen anual está arriba en Inicio: cambia entre Recordatorios y Vista anual con el pequeño interruptor de cristal, o ábrelo desde el Menú. Usa las flechas para moverte entre años; Premium lista cada recordatorio y la versión gratuita muestra el número.",
+  tourHome0T:"Recordatorios o Año",
+  tourHome0:"Este pequeño interruptor de cristal, arriba en Inicio, cambia entre tu lista de recordatorios y el resumen anual.",
+  tourYear0T:"Volver a Recordatorios",
+  tourYear0:"El mismo interruptor de cristal te devuelve a tu lista de recordatorios. Inicio sigue iluminado abajo, porque el año forma parte de Inicio.",
+  tourMenuYearT:"Resumen anual",
+  tourMenuYear:"Salta directamente al año desde aquí; también está en el interruptor de cristal de arriba en Inicio."},
+ar:{homeViewLabel:"عرض الرئيسية", homeViewReminders:"التذكيرات", homeViewYear:"العرض السنوي",
+  menuYearSub:"كل المواعيد، شهرًا بشهر",
+  gYear:"النظرة السنوية في أعلى الصفحة الرئيسية: بدّل بين «التذكيرات» و«العرض السنوي» بالمفتاح الزجاجي الصغير، أو افتحها من القائمة. استخدم الأسهم للتنقل بين السنوات؛ Premium يسرد كل تذكير، والمجاني يُظهر العدد.",
+  tourHome0T:"التذكيرات أو السنة",
+  tourHome0:"هذا المفتاح الزجاجي الصغير في أعلى الرئيسية يبدّل بين قائمة تذكيراتك والنظرة السنوية.",
+  tourYear0T:"العودة إلى التذكيرات",
+  tourYear0:"المفتاح الزجاجي نفسه يعيدك إلى قائمة التذكيرات. تبقى «الرئيسية» مضيئة في الأسفل، لأن السنة جزء منها.",
+  tourMenuYearT:"النظرة السنوية",
+  tourMenuYear:"انتقل مباشرة إلى السنة من هنا؛ وهي موجودة أيضًا في المفتاح الزجاجي أعلى الرئيسية."},
+tr:{homeViewLabel:"Ana sayfa görünümü", homeViewReminders:"Hatırlatmalar", homeViewYear:"Yıl görünümü",
+  menuYearSub:"Her son tarih, ay ay",
+  gYear:"Yıllık genel bakış, Ana sayfanın üstündedir: küçük cam anahtarla Hatırlatmalar ile Yıl görünümü arasında geçiş yapın ya da Menüden açın. Yıllar arasında oklarla gezinin; Premium her hatırlatmayı listeler, ücretsiz sürüm sayıyı gösterir.",
+  tourHome0T:"Hatırlatmalar mı, Yıl mı",
+  tourHome0:"Ana sayfanın üstündeki bu küçük cam anahtar, hatırlatma listeniz ile yıllık genel bakış arasında geçiş yapar.",
+  tourYear0T:"Hatırlatmalara dönün",
+  tourYear0:"Aynı cam anahtar sizi hatırlatma listenize geri getirir. Yıl, Ana sayfanın bir parçası olduğu için altta Ana sayfa yanık kalır.",
+  tourMenuYearT:"Yıllık genel bakış",
+  tourMenuYear:"Buradan doğrudan yıla gidin; Ana sayfanın üstündeki cam anahtarda da bulunur."}
+};
+Object.keys(NAV_STR).forEach(function(l){
+  if (!STR[l]) STR[l] = {};
+  Object.keys(NAV_STR[l]).forEach(function(k){ STR[l][k] = NAV_STR[l][k]; });
 });
 
 var PREP_STEPS = {
@@ -10110,13 +10219,25 @@ function exportCalendar(){
 }
 
 /* ---------- tabs + language selector ---------- */
+/* Five dock tabs. "year" is not one of them any more: it is a
+   view of Home, reached by the glass toggle at the top of Home
+   or the Menu entry, and Home stays lit while it is open. */
 var TAB_DEFS = [
   {id:"home", labelKey:"tabHome", icon:NAV_ICONS.home},
   {id:"templates", labelKey:"tabTemplates", icon:NAV_ICONS.templates},
   {id:"money", labelKey:"tabMoney", icon:NAV_ICONS.money},
-  {id:"year", labelKey:"tabYear", icon:NAV_ICONS.year},
   {id:"premium", labelKey:"tabPremium", icon:NAV_ICONS.premium}
 ];
+function navTabId(id){ return id === "year" ? "home" : id; }
+function renderHomeViewToggle(){
+  document.querySelectorAll(".home-view-toggle").forEach(function(group){
+    group.setAttribute("aria-label", t("homeViewLabel"));
+    group.querySelectorAll("[data-home-view]").forEach(function(btn){
+      btn.setAttribute("aria-pressed",
+        btn.dataset.homeView === activeTab ? "true" : "false");
+    });
+  });
+}
 function renderTabs(){
   document.querySelectorAll(".tab").forEach(function(btn){
     var def = TAB_DEFS.filter(function(x){ return x.id === btn.dataset.tab; })[0];
@@ -10126,8 +10247,8 @@ function renderTabs(){
     } else if (label.textContent !== t(def.labelKey)){
       label.textContent = t(def.labelKey);
     }
-    btn.setAttribute("aria-selected", btn.dataset.tab === activeTab ? "true" : "false");
-    btn.tabIndex = btn.dataset.tab === activeTab ? 0 : -1;
+    btn.setAttribute("aria-selected", btn.dataset.tab === navTabId(activeTab) ? "true" : "false");
+    btn.tabIndex = btn.dataset.tab === navTabId(activeTab) ? 0 : -1;
   });
   var homeTab = $("tab-home");
   if (homeTab){
@@ -10148,6 +10269,7 @@ function renderTabs(){
       homeTab.removeAttribute("aria-label");
     }
   }
+  renderHomeViewToggle();
   positionTabIndicator(true);
 }
 /* Glide the one indicator pill under the selected tab. First
@@ -10155,7 +10277,7 @@ function renderTabs(){
 var indicatorPlaced = false;
 function positionTabIndicator(animate){
   var pill = $("tabIndicator");
-  var btn = document.querySelector('.tab[data-tab="' + activeTab + '"]');
+  var btn = document.querySelector('.tab[data-tab="' + navTabId(activeTab) + '"]');
   if (!pill || !btn) return;
   if (!animate || !indicatorPlaced || reducedMotion())
     pill.classList.add("no-anim");
@@ -10180,8 +10302,8 @@ document.querySelectorAll(".tab").forEach(function(btn){
 /* Arrow keys move between tabs, as a tablist should. */
 $("mainNav").addEventListener("keydown", function(e){
   if (["ArrowRight","ArrowLeft","Home","End"].indexOf(e.key) < 0) return;
-  var order = ["home","templates","money","year","premium"];
-  var idx = order.indexOf(activeTab);
+  var order = ["home","templates","money","premium"];
+  var idx = order.indexOf(navTabId(activeTab));
   var rtl = document.documentElement.dir === "rtl";
   if (e.key === "Home") idx = 0;
   else if (e.key === "End") idx = order.length - 1;
@@ -10192,7 +10314,9 @@ $("mainNav").addEventListener("keydown", function(e){
   $("tab-" + order[idx]).focus({preventScroll:true});
 });
 function showTab(id, scrollMode){
-  var order = ["home","templates","money","year","premium"];
+  /* Year sits beside Home in travel order: it is Home's other
+     face, so Home -> Year steps forward and Year -> Home back. */
+  var order = ["home","year","templates","money","premium"];
   var direction = order.indexOf(id) >= order.indexOf(activeTab) ? 1 : -1;
   var changed = activeTab !== id;
   activeTab = id;
@@ -10224,6 +10348,7 @@ var GUIDE_ITEMS = [
   {icon:"sparkle", titleKey:"gQuickT", textKey:"gQuick"},
   {icon:"plus", titleKey:"gAddT", textKey:"gAdd"},
   {icon:"grid", titleKey:"gTplT", textKey:"gTpl"},
+  {icon:"calendar", titleKey:"yearHeading", textKey:"gYear"},
   {icon:"alert", titleKey:"gAlertT", textKey:"gAlert"},
   {icon:"moon", titleKey:"gSnoozeT", textKey:"gSnooze"},
   {icon:"check", titleKey:"gDoneT", textKey:"gDone"},
@@ -10242,6 +10367,8 @@ function renderMenu(){
   $("menuBtn").setAttribute("aria-label", t("menu"));
   $("helpRowIcon").innerHTML = ICONS.help;
   $("helpRowChev").innerHTML = ICONS.chevR;
+  $("yearRowIcon").innerHTML = NAV_ICONS.year;
+  $("yearRowChev").innerHTML = ICONS.chevR;
   $("menuCloseBtn").innerHTML = ICONS.x;
   $("menuCloseBtn").setAttribute("aria-label", t("menuClose"));
   $("guideCloseBtn").innerHTML = ICONS.x;
@@ -10340,6 +10467,7 @@ var TOURS = {
     {sel:"#tab-premium", titleKey:"tour5T", textKey:"tour5"}
   ]},
   home:{key:"havendue.tour.home.v1", labelKey:"tourHomeLabel", tab:"home", steps:[
+    {sel:"#view-home .home-view-toggle", titleKey:"tourHome0T", textKey:"tourHome0"},
     {sels:["#reminderList .card","#deadlinesHead","#quickCapture"], titleKey:"tourHome1T", textKey:"tourHome1"},
     {sels:["#searchBox","#quickCapture"], titleKey:"tourHome2T", textKey:"tourHome2"},
     {sels:["#filterBar","#quickCapture"], titleKey:"tourHome3T", textKey:"tourHome3"}
@@ -10375,6 +10503,7 @@ var TOURS = {
       titleKey:"tourPhoto3T", textKey:"tourPhoto3"}
   ]},
   year:{key:"havendue.tour.year.v1", labelKey:"tourYearLabel", tab:"year", steps:[
+    {sel:"#view-year .home-view-toggle", titleKey:"tourYear0T", textKey:"tourYear0"},
     {sels:[".year-bar","#yearContent"], titleKey:"tourYear1T", textKey:"tourYear1"},
     {sels:["#yearContent .months","#yearContent"], titleKey:"tourYear2T", textKey:"tourYear2"},
     {sel:"#menuBtn", titleKey:"tourYear3T", textKey:"tourYear3"}
@@ -10388,6 +10517,7 @@ var TOURS = {
   ]},
   menu:{key:"havendue.tour.menu.v1", labelKey:"tourMenuLabel", open:"menu", steps:[
     {sel:"#helpRowBtn", titleKey:"tourMenu1T", textKey:"tourMenu1"},
+    {sel:"#yearRowBtn", titleKey:"tourMenuYearT", textKey:"tourMenuYear"},
     {sels:["#langRow","#appearanceRow"], titleKey:"tourMenu2T", textKey:"tourMenu2"},
     {sel:"#calendarSelect", titleKey:"tourMenu3T", textKey:"tourMenu3"},
     {sel:"#notifCard", titleKey:"tourMenu4T", textKey:"tourMenu4"}
@@ -10469,7 +10599,7 @@ function endTour(){
   else if ($("menuOverlay").classList.contains("open"))
     $("menuCloseBtn").focus({preventScroll:true});
   else {
-    var tabBtn = $("tab-" + (tourDef().tab || "home"));
+    var tabBtn = $("tab-" + navTabId(tourDef().tab || "home"));
     (tabBtn || $("menuBtn")).focus({preventScroll:true});
   }
 }
@@ -12674,6 +12804,15 @@ document.addEventListener("click", function(e){
   }
   if (e.target.closest("[data-menu-close]")){ closeMenu(); return; }
   if (e.target.closest("[data-menu-help]")){ showMenuView("guide"); return; }
+  if (e.target.closest("[data-menu-year]")){
+    closeMenu();
+    setTimeout(function(){ showTab("year"); }, 430);
+    return;
+  }
+  if ((el = e.target.closest("[data-home-view]"))){
+    showTab(el.dataset.homeView);
+    return;
+  }
   if ((el = e.target.closest("[data-tour-replay]"))){
     var replayId = el.dataset.tourReplay || "welcome";
     closeMenu();
