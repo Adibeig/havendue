@@ -7,7 +7,7 @@
      connections allowed, besides Google Fonts and the HavenDue AI
      worker (quick capture, only after the user's consent). No
      wildcards. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://havendue-ai.mortalstar314.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://socialchain.app https://*.minepi.com https://*.pinet.com https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://havendue-ai.mortalstar314.workers.dev; frame-src https://*.minepi.com https://*.pinet.com https://socialchain.app; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" id="themeColor" content="#0b4f4f" />
@@ -15416,6 +15416,19 @@ document.addEventListener("visibilitychange", function(){
       });
     return piAuthPromise;
   }
+  /* Initialize the SDK once on page load (Pi docs), but do NOT
+     authenticate until the Buy tap. */
+  (function initPiOnLoad(){
+    function go(){
+      if (!window.Pi || typeof window.Pi.init !== "function" || piInitDone) return;
+      piInitDone = true;
+      var inSandbox = location.hostname === "sandbox.minepi.com" ||
+        /[?&]sandbox=1(?:&|$)/.test(location.search);
+      try { window.Pi.init({ version: "2.0", sandbox: inSandbox }); } catch(e){}
+    }
+    if (document.readyState === "loading")
+      document.addEventListener("DOMContentLoaded", go); else go();
+  })();
   /* Do NOT authenticate on page load. Pi Browser may not show the
      consent dialog without a user gesture, leaving the promise
      pending forever; a later Buy tap would reuse that stuck
