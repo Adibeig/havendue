@@ -15224,27 +15224,74 @@ document.addEventListener("visibilitychange", function(){
   }
   /* Testnet Premium purchase: 1 Test Pi. Premium unlocks on this
      device only after the backend confirms completion with Pi. */
+  function piMsg(fa, en){
+    var lang = document.documentElement.lang || "en";
+    var msg = lang === "fa" ? fa : en;
+    if (typeof window.toast === "function") window.toast(msg);
+    else alert(msg);
+  }
+  function piErrText(err){
+    var m = err && (err.message || err.code || String(err));
+    return m ? " (" + String(m).slice(0, 120) + ")" : "";
+  }
+  var piPayBusy = false;
   window.__havenduePiPay = function(){
-    if (!window.Pi || typeof window.Pi.createPayment !== "function") return;
-    window.Pi.createPayment(
-      { amount: 1, memo: "HavenDue Premium (Testnet)", metadata: { product: "premium" } },
-      {
-        onReadyForServerApproval: function(paymentId){
-          backend("pi-payment-approve", { paymentId: paymentId }).catch(function(){});
-        },
-        onReadyForServerCompletion: function(paymentId, txid){
-          backend("pi-payment-complete", { paymentId: paymentId, txid: txid })
-            .then(function(data){
-              if (data && data.premium){
-                try { localStorage.setItem("havendue.premiumPreview.v1", "1"); } catch(e){}
-                location.reload();
-              }
-            }).catch(function(){});
-        },
-        onCancel: function(){},
-        onError: function(){}
-      }
-    );
+    if (piPayBusy) return;
+    if (!window.Pi || typeof window.Pi.createPayment !== "function"){
+      piMsg("Pi در دسترس نیست؛ اپ را داخل Pi Browser باز کن.",
+            "Pi is not available; open the app inside Pi Browser.");
+      return;
+    }
+    piPayBusy = true;
+    piMsg("در حال آماده‌سازی پرداخت تست…", "Preparing test payment…");
+    ensurePiAuth()
+      .then(function(){
+        window.Pi.createPayment(
+          { amount: 1, memo: "HavenDue Premium (Testnet)", metadata: { product: "premium" } },
+          {
+            onReadyForServerApproval: function(paymentId){
+              backend("pi-payment-approve", { paymentId: paymentId })
+                .catch(function(err){
+                  piPayBusy = false;
+                  piMsg("تأیید سرور ناموفق بود" + piErrText(err),
+                        "Server approval failed" + piErrText(err));
+                });
+            },
+            onReadyForServerCompletion: function(paymentId, txid){
+              backend("pi-payment-complete", { paymentId: paymentId, txid: txid })
+                .then(function(data){
+                  piPayBusy = false;
+                  if (data && data.premium){
+                    try { localStorage.setItem("havendue.premiumPreview.v1", "1"); } catch(e){}
+                    piMsg("پرداخت تست موفق بود؛ Premium فعال شد.",
+                          "Test payment succeeded; Premium is on.");
+                    setTimeout(function(){ location.reload(); }, 1200);
+                  } else {
+                    piMsg("پرداخت کامل نشد.", "Payment did not complete.");
+                  }
+                }).catch(function(err){
+                  piPayBusy = false;
+                  piMsg("تکمیل پرداخت ناموفق بود" + piErrText(err),
+                        "Payment completion failed" + piErrText(err));
+                });
+            },
+            onCancel: function(){
+              piPayBusy = false;
+              piMsg("پرداخت لغو شد.", "Payment cancelled.");
+            },
+            onError: function(err){
+              piPayBusy = false;
+              piMsg("خطای پرداخت Pi" + piErrText(err),
+                    "Pi payment error" + piErrText(err));
+            }
+          }
+        );
+      })
+      .catch(function(err){
+        piPayBusy = false;
+        piMsg("ورود Pi ناموفق بود" + piErrText(err),
+              "Pi sign-in failed" + piErrText(err));
+      });
   };
 
   function showPiUser(){
@@ -15275,31 +15322,51 @@ document.addEventListener("visibilitychange", function(){
     });
   }
 
+  var piInitDone = false;
+  var piAuthPromise = null;
+  function ensurePiAuth(){
+    if (piAccessToken) return Promise.resolve(piAccessToken);
+    if (piAuthPromise) return piAuthPromise;
+    if (!window.Pi || typeof window.Pi.init !== "function" ||
+        typeof window.Pi.authenticate !== "function"){
+      return Promise.reject(new Error("Pi SDK unavailable"));
+    }
+    /* sandbox:true is ONLY for the desktop sandbox iframe
+       (sandbox.minepi.com). Inside Pi Browser it breaks auth and
+       payments; the Testnet/Mainnet network comes from the app
+       registration in the Developer Portal, not this flag. */
+    var inSandbox = location.hostname === "sandbox.minepi.com" ||
+      /[?&]sandbox=1(?:&|$)/.test(location.search);
+    piAuthPromise = Promise.resolve()
+      .then(function(){
+        if (piInitDone) return null;
+        piInitDone = true;
+        return window.Pi.init({ version: "2.0", sandbox: inSandbox });
+      })
+      .then(function(){
+        return window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
+      })
+      .then(function(auth){
+        var accessToken = auth && auth.accessToken;
+        if (typeof accessToken !== "string" || !accessToken)
+          throw new Error("No Pi access token");
+        piAccessToken = accessToken;
+        /* App Studio exchange is best-effort for showing the user;
+           payment backend verifies the token itself. */
+        exchangeAccessToken(accessToken).catch(function(){});
+        return accessToken;
+      })
+      .catch(function(err){
+        piAuthPromise = null; /* allow retry on next tap */
+        throw err;
+      });
+    return piAuthPromise;
+  }
   function startPiAuth(){
     if (piAuthStarted) return;
     piAuthStarted = true;
-    try {
-      if (!window.Pi || typeof window.Pi.init !== "function" ||
-          typeof window.Pi.authenticate !== "function"){
-        return; /* SDK absent/blocked: not a Pi context, carry on. */
-      }
-      Promise.resolve()
-        .then(function(){ return window.Pi.init({ version: "2.0", sandbox: true }); })
-        .then(function(){
-          return window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
-        })
-        .then(function(auth){
-          /* Keep only the accessToken; ignore auth.user entirely. */
-          var accessToken = auth && auth.accessToken;
-          piAccessToken = accessToken;
-          if (typeof accessToken !== "string" || !accessToken) return null;
-          return exchangeAccessToken(accessToken);
-        })
-        .catch(function(){
-          /* Outside Pi, declined, offline, or exchange failed:
-             stay signed out and let the app work normally. */
-        });
-    } catch (e) { /* Never let sign-in break the app. */ }
+    /* Quiet on load; errors surface when the user taps Buy. */
+    ensurePiAuth().catch(function(){});
   }
 
   /* The SDK script is deferred, so by DOMContentLoaded it has
