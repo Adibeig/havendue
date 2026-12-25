@@ -9060,8 +9060,7 @@ function piPayBtnHTML(){
      tapping explains payment is coming soon; nothing is
      charged and no fake payment flow opens. */
   return '<button class="btn btn-teal btn-block" type="button" data-pi-pay '+
-    'style="margin-top:12px">'+ICONS.wallet+esc(t("piPayBtn"))+
-    ' <span style="opacity:.75;font-weight:600">· '+esc(t("piPaySoon").split("— ")[1]||"")+'</span></button>';
+    'style="margin-top:12px">'+ICONS.wallet+esc(t("piPayBtn"))+'</button>';
 }
 function premiumPitchHTML(reasonKey, headingId, showPiPay){
   return '<div class="premium-card">' +
@@ -9078,7 +9077,7 @@ function premiumPitchHTML(reasonKey, headingId, showPiPay){
     '</ul>' +
     (showPiPay ? piPayBtnHTML() : "") +
     '<button class="btn btn-primary btn-block" type="button" data-preview-premium style="margin-top:10px">'+ICONS.sparkle+esc(t("previewPremium"))+'</button>' +
-    '<p class="fine" style="margin-top:12px">'+esc(t("pitchFine"))+'</p>' +
+    (showPiPay ? "" : '<p class="fine" style="margin-top:12px">'+esc(t("pitchFine"))+'</p>') +
   '</div>';
 }
 
@@ -9087,7 +9086,7 @@ function renderPremium(){
     ? '<div class="premium-card"><h3>'+esc(t("premiumOnTitle"))+'</h3>' +
       '<p>'+esc(t("premiumOnText", {n:TEMPLATES.length}))+'</p>' +
       '<button class="btn btn-ghost btn-block" type="button" data-end-preview style="margin-top:18px">'+esc(t("backToFree"))+'</button></div>'
-    : premiumPitchHTML("pitchTitle");
+    : premiumPitchHTML("pitchTitle", null, true);
 }
 /* ---------- money rendering ---------- */
 function moneySummaryCard(title, totals){
