@@ -3,12 +3,23 @@
 // variable (set in Netlify site settings). Never hardcode it.
 const PI_API_BASE = "https://api.minepi.com/v2";
 
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+};
+
 export function json(statusCode, body) {
   return {
     statusCode,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...CORS_HEADERS },
     body: JSON.stringify(body),
   };
+}
+
+export function preflight(event) {
+  if (event.httpMethod !== "OPTIONS") return null;
+  return { statusCode: 204, headers: { ...CORS_HEADERS, "Access-Control-Max-Age": "86400" }, body: "" };
 }
 
 export function premiumPrice(env) {
@@ -61,6 +72,7 @@ function validatePayment(payment, env, user) {
 
 export function createApproveHandler({ fetchImpl = fetch, env = process.env } = {}) {
   return async (event) => {
+    const pre = preflight(event); if (pre) return pre;
     if (event.httpMethod !== "POST") return json(405, { error: "method not allowed" });
     try {
       const { paymentId } = parseBody(event);
@@ -79,6 +91,7 @@ export function createApproveHandler({ fetchImpl = fetch, env = process.env } = 
 
 export function createCompleteHandler({ fetchImpl = fetch, env = process.env } = {}) {
   return async (event) => {
+    const pre = preflight(event); if (pre) return pre;
     if (event.httpMethod !== "POST") return json(405, { error: "method not allowed" });
     try {
       const { paymentId, txid } = parseBody(event);
@@ -104,6 +117,7 @@ export function createCompleteHandler({ fetchImpl = fetch, env = process.env } =
 // (that payment must be completed, not cancelled).
 export function createCancelHandler({ fetchImpl = fetch, env = process.env } = {}) {
   return async (event) => {
+    const pre = preflight(event); if (pre) return pre;
     if (event.httpMethod !== "POST") return json(405, { error: "method not allowed" });
     try {
       const { paymentId } = parseBody(event);

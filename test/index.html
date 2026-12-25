@@ -7,7 +7,7 @@
      connections allowed, besides Google Fonts and the HavenDue AI
      worker (quick capture, only after the user's consent). No
      wildcards. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://socialchain.app https://*.minepi.com https://*.pinet.com https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://havendue-ai.mortalstar314.workers.dev; frame-src https://*.minepi.com https://*.pinet.com https://socialchain.app; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://havendue-test.netlify.app https://socialchain.app https://*.minepi.com https://*.pinet.com https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://havendue-ai.mortalstar314.workers.dev; frame-src https://*.minepi.com https://*.pinet.com https://socialchain.app; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" id="themeColor" content="#0b4f4f" />
@@ -15203,14 +15203,28 @@ document.addEventListener("visibilitychange", function(){
   var piUser = null;
 
   function backend(path, body){
-    return fetch("/.netlify/functions/" + path, {
+    /* On PiNet (*.pinet.com) a relative URL would hit the PiNet
+       origin, not Netlify, and hang/fail; use the absolute
+       backend origin there. Same-origin elsewhere. */
+    var base = /(^|\.)pinet\.com$/.test(location.hostname)
+      ? "https://havendue-test.netlify.app" : "";
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
+    return fetch(base + "/.netlify/functions/" + path, {
       method: "POST",
       headers: { "Content-Type": "application/json",
                  "Authorization": "Bearer " + (piAccessToken || "") },
-      body: JSON.stringify(body)
+      body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined
     }).then(function(res){
-      if (!res.ok) throw new Error(path + " failed");
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error(path + " failed (" + res.status + ")");
       return res.json();
+    }).catch(function(err){
+      if (timer) clearTimeout(timer);
+      if (err && err.name === "AbortError")
+        throw new Error(path + " timeout");
+      throw err;
     });
   }
   var pendingIncompletePayment = null;
@@ -15243,7 +15257,7 @@ document.addEventListener("visibilitychange", function(){
   function piMsg(fa, en){
     var lang = document.documentElement.lang || "en";
     var msg = lang === "fa" ? fa : en;
-    if (typeof window.toast === "function") window.toast(msg);
+    if (typeof window.toast === "function") window.toast(msg, "OK", function(){});
     else alert(msg);
   }
   function piErrText(err){
@@ -15275,9 +15289,9 @@ document.addEventListener("visibilitychange", function(){
               "Signed in; opening Pi payment…");
         var watchdog = setTimeout(function(){
           piPayBusy = false;
-          piMsg("پرداخت Pi پاسخ نداد (timeout). دوباره تلاش کن؛ اگر باز هم شد، دامنه اپ Testnet در پورتال تأیید نشده است.",
-                "Pi payment did not respond (timeout). Try again; if it persists, the Testnet app domain is not verified in the portal.");
-        }, 45000);
+          piMsg("پرداخت Pi پاسخ نداد (timeout). دوباره دکمه خرید را بزن.",
+                "Pi payment did not respond (timeout). Tap Buy again.");
+        }, 30000);
         function clearWatchdog(){ clearTimeout(watchdog); }
         try {
         window.Pi.createPayment(
@@ -15401,6 +15415,8 @@ document.addEventListener("visibilitychange", function(){
            payment backend verifies the token itself. */
         exchangeAccessToken(accessToken).catch(function(){});
         if (pendingIncompletePayment){
+          piMsg("در حال تعیین تکلیف پرداخت قبلی…",
+                "Resolving previous payment…");
           var incomplete = pendingIncompletePayment;
           pendingIncompletePayment = null;
           /* Wait for resolution: Pi rejects a new payment while
