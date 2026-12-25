@@ -1,0 +1,11 @@
+[build]
+  functions = "netlify/functions"
+
+# NOTE: the two Netlify sites share this repo.
+# - havendue.netlify.app       publish directory: /    (main app)
+# - havendue-test.netlify.app  publish directory: test (Testnet copy)
+# Set PI_API_KEY (and optionally PREMIUM_PRICE_PI) per site in
+# Netlify > Site configuration > Environment variables.
+# The test site must use the Testnet app's Server API Key;
+# the main site must use the Mainnet app's key, only after the
+# Incoming Multisig Wallet is approved and connected.

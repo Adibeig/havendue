@@ -14711,7 +14711,7 @@ document.addEventListener("click", function(e){
     return;
   }
   if (e.target.closest("[data-premium]")){ closeMenu(); openPremium("pitchTitle"); return; }
-  if (e.target.closest("[data-pi-pay]")){ toast(t("pitchFine")); return; }
+  if (e.target.closest("[data-pi-pay]")){ if (window.__havenduePiPay) window.__havenduePiPay(); else toast(t("pitchFine")); return; }
   if (e.target.closest("[data-preview-premium]")){ setPremium(true); return; }
   if (e.target.closest("[data-end-preview]")){ setPremium(false); return; }
   if (e.target.closest("[data-close-premium]")){ pendingPremiumAction = null; closeSheet("premiumOverlay"); return; }
@@ -15200,15 +15200,53 @@ document.addEventListener("visibilitychange", function(){
 (function(){
   "use strict";
   var piSessionToken = null;
+  var piAccessToken = null;
   var piUser = null;
   var piAuthStarted = false;
 
-  function onIncompletePaymentFound(payment){
-    /* HavenDue takes no Pi payments yet (no "payments" scope is
-       requested), so there is never an incomplete payment to
-       complete. The handler exists because Pi.authenticate takes
-       one; it must simply never throw. */
+  function backend(path, body){
+    return fetch("/.netlify/functions/" + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json",
+                 "Authorization": "Bearer " + (piAccessToken || "") },
+      body: JSON.stringify(body)
+    }).then(function(res){
+      if (!res.ok) throw new Error(path + " failed");
+      return res.json();
+    });
   }
+  function onIncompletePaymentFound(payment){
+    /* Testnet copy: finish any incomplete payment via backend. */
+    try {
+      if (payment && payment.identifier && payment.transaction && payment.transaction.txid){
+        backend("pi-payment-complete", { paymentId: payment.identifier, txid: payment.transaction.txid }).catch(function(){});
+      }
+    } catch(e){}
+  }
+  /* Testnet Premium purchase: 1 Test Pi. Premium unlocks on this
+     device only after the backend confirms completion with Pi. */
+  window.__havenduePiPay = function(){
+    if (!window.Pi || typeof window.Pi.createPayment !== "function") return;
+    window.Pi.createPayment(
+      { amount: 1, memo: "HavenDue Premium (Testnet)", metadata: { product: "premium" } },
+      {
+        onReadyForServerApproval: function(paymentId){
+          backend("pi-payment-approve", { paymentId: paymentId }).catch(function(){});
+        },
+        onReadyForServerCompletion: function(paymentId, txid){
+          backend("pi-payment-complete", { paymentId: paymentId, txid: txid })
+            .then(function(data){
+              if (data && data.premium){
+                try { localStorage.setItem("havendue.premiumPreview.v1", "1"); } catch(e){}
+                location.reload();
+              }
+            }).catch(function(){});
+        },
+        onCancel: function(){},
+        onError: function(){}
+      }
+    );
+  };
 
   function showPiUser(){
     var el = document.getElementById("piUser");
@@ -15247,13 +15285,14 @@ document.addEventListener("visibilitychange", function(){
         return; /* SDK absent/blocked: not a Pi context, carry on. */
       }
       Promise.resolve()
-        .then(function(){ return window.Pi.init({ version: "2.0" }); })
+        .then(function(){ return window.Pi.init({ version: "2.0", sandbox: true }); })
         .then(function(){
-          return window.Pi.authenticate(["username"], onIncompletePaymentFound);
+          return window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
         })
         .then(function(auth){
           /* Keep only the accessToken; ignore auth.user entirely. */
           var accessToken = auth && auth.accessToken;
+          piAccessToken = accessToken;
           if (typeof accessToken !== "string" || !accessToken) return null;
           return exchangeAccessToken(accessToken);
         })
