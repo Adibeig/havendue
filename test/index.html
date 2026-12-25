@@ -7,7 +7,7 @@
      connections allowed, besides Google Fonts and the HavenDue AI
      worker (quick capture, only after the user's consent). No
      wildcards. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://havendue-test.netlify.app https://socialchain.app https://*.minepi.com https://*.pinet.com https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://havendue-ai.mortalstar314.workers.dev; frame-src https://*.minepi.com https://*.pinet.com https://socialchain.app; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://havendue-test.pages.dev https://havendue-test.netlify.app https://socialchain.app https://*.minepi.com https://*.pinet.com https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://havendue-ai.mortalstar314.workers.dev; frame-src https://*.minepi.com https://*.pinet.com https://socialchain.app; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" id="themeColor" content="#0b4f4f" />
@@ -15202,15 +15202,20 @@ document.addEventListener("visibilitychange", function(){
   var piAccessToken = null;
   var piUser = null;
 
+  /* Cloudflare Pages test project origin. TODO: confirm the exact
+     pages.dev project name when the Cloudflare project is created;
+     if it differs, change ONLY this constant (and the matching
+     connect-src entry in the CSP meta tag above). */
+  var HAVENDUE_TEST_BACKEND_ORIGIN = "https://havendue-test.pages.dev";
   function backend(path, body){
     /* On PiNet (*.pinet.com) a relative URL would hit the PiNet
-       origin, not Netlify, and hang/fail; use the absolute
+       origin, not Cloudflare, and hang/fail; use the absolute
        backend origin there. Same-origin elsewhere. */
     var base = /(^|\.)pinet\.com$/.test(location.hostname)
-      ? "https://havendue-test.netlify.app" : "";
+      ? HAVENDUE_TEST_BACKEND_ORIGIN : "";
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
-    return fetch(base + "/.netlify/functions/" + path, {
+    return fetch(base + "/api/" + path, {
       method: "POST",
       headers: { "Content-Type": "application/json",
                  "Authorization": "Bearer " + (piAccessToken || "") },
