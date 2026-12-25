@@ -470,7 +470,8 @@
   .grab{width:52px;height:6px;border-radius:99px;background:var(--dashed);margin:0 auto 16px}
   .sheet h2{font-size:27px}
   .sheet .sub{color:var(--muted);font-weight:700;margin:6px 0 0}
-  form{margin-top:18px;display:grid;gap:16px}
+  form{margin-top:18px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+  form>*{min-width:0}
   label{font-weight:900;display:grid;gap:7px}
   label small{color:var(--muted);font-weight:700}
   input[type="text"],input[type="date"],select,textarea{width:100%;border:2px solid var(--line);background:var(--card);
@@ -508,12 +509,16 @@
     box-shadow:0 0 0 4px rgba(232,124,42,.22)}
   .ymd-grid{display:grid;grid-template-columns:1.05fr 1.45fr .75fr;gap:9px}
   .ymd-grid label{gap:5px;font-size:14px;color:var(--muted)}
-  .ymd-grid select{width:100%;border:2px solid var(--line);background:var(--card);border-radius:15px;
-    padding:13px 10px;font-size:16.5px;font-weight:800;color:var(--ink);min-height:54px;min-width:0}
+  .ymd-grid select{width:100%;border:2px solid var(--line);background-color:var(--card);border-radius:15px;
+    padding:13px 28px 13px 10px;font-size:16px;font-weight:800;color:var(--ink);min-height:54px;min-width:0;
+    -webkit-appearance:none;appearance:none;text-align:start;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 10px center}
+  [dir="rtl"] .ymd-grid select{padding:13px 10px 13px 28px;background-position:left 10px center}
   .ymd-grid select:focus{outline:none;border-color:var(--orange);
     box-shadow:0 0 0 4px rgba(232,124,42,.22)}
   .date-equiv{color:var(--muted);font-weight:700}
-  @media(max-width:420px){.ymd-grid{gap:7px}.ymd-grid select{padding:12px 7px;font-size:15.5px}.cal-pick select{max-width:175px}}
+  @media(max-width:420px){.ymd-grid{gap:7px}.ymd-grid select{padding-top:12px;padding-bottom:12px;font-size:15px}.cal-pick select{max-width:175px}}
 
   /* ---------- Done & history accordion ---------- */
   .done-box{margin-top:34px;background:var(--card);border:1.5px solid var(--line);
@@ -1028,7 +1033,8 @@
   .qc-preview h3{font-size:19px;overflow-wrap:anywhere}
   .qc-meta{margin:4px 0 0;color:var(--muted);font-weight:800;overflow-wrap:anywhere}
   .qc-guessed{margin:8px 0 0;color:var(--amber);font-weight:800;font-size:14.5px;overflow-wrap:anywhere}
-  .qc-fields{display:grid;gap:13px;margin-top:14px}
+  .qc-fields{display:grid;gap:13px;margin-top:14px;grid-template-columns:minmax(0,1fr)}
+  .qc-fields>*{min-width:0}
   @media(min-width:560px){.qc-fields{grid-template-columns:1fr 1fr}
     .qc-fields .qc-wide{grid-column:1/-1}}
   .qc-fields label{font-size:15.5px}
@@ -1452,7 +1458,10 @@
     box-shadow:0 4px 14px rgba(11,79,79,.16)}
   .money-type button[data-money-type="income"][aria-pressed="true"]{color:var(--green)}
   .money-type button[data-money-type="expense"][aria-pressed="true"]{color:var(--red)}
-  .money-fields{display:grid;gap:14px}
+  .money-fields{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+  .money-fields>*{min-width:0}
+  .money-wide{display:grid;gap:7px;min-width:0}
+  input[type="date"]{max-width:100%;min-width:0}
   @media(min-width:560px){.money-fields{grid-template-columns:1fr 1fr}
     .money-fields .money-wide{grid-column:1/-1}}
   .money-fields input,.money-fields select,.money-inline input,.money-inline select,
@@ -2239,8 +2248,8 @@
                 <select id="moneyCalendar"></select>
               </label>
             </div>
-            <input type="date" id="moneyDate" min="1990-01-01" max="2100-12-31" />
-            <div class="ymd-grid" id="moneyYmd" hidden>
+            <input type="date" id="moneyDate" min="1990-01-01" max="2100-12-31" hidden />
+            <div class="ymd-grid" id="moneyYmd">
               <label><span data-i18n="calYear">Year</span><select id="moneyYear"></select></label>
               <label><span data-i18n="calMonth">Month</span><select id="moneyMonth"></select></label>
               <label><span data-i18n="calDay">Day</span><select id="moneyDay"></select></label>
@@ -2395,7 +2404,7 @@
         </div>
       </div>
       </nav>
-      <p class="menu-foot">HavenDue · v1.5.4</p>
+      <p class="menu-foot">HavenDue · v1.5.5</p>
     </div>
     <input type="file" id="importFile" accept=".json,application/json" hidden />
   </div>
@@ -2458,8 +2467,8 @@
             <select id="fCalendar"></select>
           </label>
         </div>
-        <input type="date" id="fDate" min="1990-01-01" max="2100-12-31" />
-        <div class="ymd-grid" id="ymdPicker" hidden>
+        <input type="date" id="fDate" min="1990-01-01" max="2100-12-31" hidden />
+        <div class="ymd-grid" id="ymdPicker">
           <label><span data-i18n="calYear">Year</span><select id="fYear"></select></label>
           <label><span data-i18n="calMonth">Month</span><select id="fMonth"></select></label>
           <label><span data-i18n="calDay">Day</span><select id="fDay"></select></label>
@@ -9825,15 +9834,15 @@ function syncMoneyDatePicker(){
   calSel.innerHTML = calendarOptionsHTML();
   calSel.value = calendarId;
   calSel.setAttribute("aria-label", t("calendar"));
-  var gregorian = calendarId === "gregory";
-  $("moneyDate").hidden = !gregorian;
-  $("moneyYmd").hidden = gregorian;
-  if (!gregorian){
-    var iso = $("moneyDate").value;
-    if (!parseDate(iso)){ iso = todayISO(); $("moneyDate").value = iso; }
-    var f = calFields(iso, calendarId);
-    fillMoneyYmd(f.yearKey, f.monthKey, String(f.day));
-  }
+  /* Every calendar, Gregorian included, uses the same three
+     year/month/day boxes; the native date input stays hidden as
+     ISO storage (its wide iOS box overflowed the card). */
+  $("moneyDate").hidden = true;
+  $("moneyYmd").hidden = false;
+  var iso = $("moneyDate").value;
+  if (!parseDate(iso)){ iso = todayISO(); $("moneyDate").value = iso; }
+  var f = calFields(iso, calendarId);
+  fillMoneyYmd(f.yearKey, f.monthKey, String(f.day));
 
 }
 function fillMoneyYmd(yearKey, monthKey, day){
@@ -9873,7 +9882,7 @@ function onMoneyYmdChange(changed){
   }
   var iso = (yearKey && monthKey && day)
     ? calToISO(calendarId, yearKey, monthKey, day) : null;
-  if (iso) $("moneyDate").value = iso;
+  $("moneyDate").value = iso || ""; /* incomplete/impossible day: save validation fires */
   moneyDateAuto = $("moneyDate").value === todayISO();
 
 }
@@ -12569,8 +12578,8 @@ function requestCloseSheet(id){
   closeSheet(id);
 }
 /* ---------- add/edit date picker ----------
-   Gregorian uses the native date input. Every other calendar gets
-   year/month/day selects built from that calendar's real months, so
+   Every calendar, Gregorian included, gets year/month/day
+   selects built from that calendar's real months, so
    leap months and 13th months are pickable. The hidden Gregorian
    value in #fDate stays the single source the form saves. */
 function fillSelect(select, options, value){
@@ -12625,21 +12634,18 @@ function updateDateEquiv(){}
 function syncFormDatePicker(){
   if (!$("fCalendar")) return;
   $("fCalendar").value = calendarId;
-  var gregorian = calendarId === "gregory";
-  $("fDate").hidden = !gregorian;
-  $("ymdPicker").hidden = gregorian;
-  if (!gregorian){
-    var due = $("fDate").value;
-    if (parseDate(due)){
-      var f = calFields(due, calendarId);
-      populateYearOptions(f.yearKey);
-      populateMonthOptions(f.yearKey, f.monthKey);
-      populateDayOptions(f.yearKey, f.monthKey, String(f.day));
-    } else {
-      populateYearOptions("");
-      populateMonthOptions("", "");
-      populateDayOptions("", "", "");
-    }
+  $("fDate").hidden = true;
+  $("ymdPicker").hidden = false;
+  var due = $("fDate").value;
+  if (parseDate(due)){
+    var f = calFields(due, calendarId);
+    populateYearOptions(f.yearKey);
+    populateMonthOptions(f.yearKey, f.monthKey);
+    populateDayOptions(f.yearKey, f.monthKey, String(f.day));
+  } else {
+    populateYearOptions("");
+    populateMonthOptions("", "");
+    populateDayOptions("", "", "");
   }
   updateDateEquiv();
 }
@@ -12709,7 +12715,7 @@ function openForm(prefill, editId){
      and Space re-activates that button, reopening and clearing
      the form — multi-word titles came out with their spaces (and
      sometimes whole words) missing. */
-  var dateControl = calendarId === "gregory" ? $("fDate") : $("fYear");
+  var dateControl = $("fYear");
   (prefill.title ? dateControl : $("fTitle")).focus({preventScroll:true});
 }
 function tryAdd(prefill){
@@ -13845,9 +13851,8 @@ async function submitReminderForm(){
   var parsed = parseDate(due);
   if (!parsed || parsed.getFullYear() < 1990 || parsed.getFullYear() > 2100){
     err.textContent = t("errDate"); err.classList.add("show");
-    (calendarId === "gregory" ? $("fDate")
-      : (!$("fYear").value ? $("fYear")
-        : (!$("fMonth").value ? $("fMonth") : $("fDay")))).focus();
+    (!$("fYear").value ? $("fYear")
+      : (!$("fMonth").value ? $("fMonth") : $("fDay"))).focus();
     return;
   }
   var alertDays = parseInt($("fAlert").value, 10);
@@ -14883,7 +14888,8 @@ async function submitMoneyForm(){
   if (!date || date.getFullYear() < 1990 || date.getFullYear() > 2100){
     err.textContent = t("moneyErrDate");
     err.classList.add("show");
-    $("moneyDate").focus({preventScroll:true});
+    (!$("moneyYear").value ? $("moneyYear")
+      : (!$("moneyMonth").value ? $("moneyMonth") : $("moneyDay"))).focus({preventScroll:true});
     return;
   }
   var editingEntry = moneyEditingId
