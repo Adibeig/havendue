@@ -58,3 +58,33 @@ only with Konbi's explicit confirmation.
   verified live; delete them only after a successful Testnet
   payment on Cloudflare.
 - Tests: `node --test tests/pi-payment.test.mjs tests/pi-payment-cloudflare.test.mjs`
+
+## Closed-app push notifications (built locally 2026-12-25, NOT published)
+Free for every user — never Premium. Web Push (VAPID + aes128gcm,
+hand-rolled on WebCrypto, no dependencies):
+- Client (both index.html copies): permission flow in Menu →
+  Alerts & notifications, home-screen install hint (iOS 16.4+),
+  computes alert events (09:00 local on each alert-window day,
+  next 90 days, cap 200, +7 overdue days) and syncs them only
+  when changed (hash check). Off = unsubscribe + server delete.
+- Endpoints: `/api/push-sync`, `/api/push-unsubscribe`
+  (functions/_lib/push.mjs == test copy), D1 binding `PUSH_DB`.
+  Stored: subscription endpoint/keys + event time/title/body/tag
+  only. No account/notes/money. Idle subs pruned after 180 days.
+- Sender: `worker/` cron Worker, every minute, batch 20
+  (free-tier 10ms CPU / 50 subrequests headroom — benchmark after
+  deploy), deletes subs on 404/410.
+- Secrets: `VAPID_PRIVATE_KEY` + `VAPID_PUBLIC_KEY` on the cron
+  Worker (private key entered by Konbi via takeover, never in
+  repo/chat; public key embedded in client by design).
+- Dashboard setup still needed: create D1 `havendue-push`, bind
+  `PUSH_DB` to havendue + havendue-test Pages projects and the
+  cron Worker, set VAPID secrets, deploy worker, fill
+  database_id in worker/wrangler.toml.
+- Honest limits: Pi Browser has no Push API (in-app banner only;
+  Pi in-app notifications are a separate future channel). iOS
+  needs Home Screen install + iOS 16.4+. Free tier fits hundreds
+  to low-thousands of users; same-minute bursts drain at
+  ~20/minute until CPU is benchmarked.
+- Tests: `node --test tests/push.test.mjs` (decrypt round-trip,
+  VAPID JWT verify, validation, sync/unsubscribe, cron).

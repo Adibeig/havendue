@@ -9,9 +9,8 @@
  *     Android Chrome and installed iOS PWAs.
  *
  * What this deliberately does NOT do:
- *   - No push handler and no subscription: reliable alerts while
- *     the app is fully closed need a push server, which HavenDue
- *     does not have. The calendar (ICS) export remains that path.
+ *   - Push handler below shows server-sent reminder notifications
+ *     (free for everyone) even while the app is fully closed.
  *   - Never caches cross-origin requests (Pi SDK, Google Fonts,
  *     socialchain.app), non-GET requests (the Pi auth token
  *     exchange is a POST to another origin), or anything outside
@@ -26,8 +25,8 @@
  */
 "use strict";
 
-var VERSION = "havendue-shell-v6"; /* 1.4.2: five-tab dock, Year inside Home */
-var SHELL = ["./", "./index.html", "./privacy.html", "./apple-touch-icon.png"];
+var VERSION = "havendue-shell-v7"; /* 1.4.2: five-tab dock, Year inside Home */
+var SHELL = ["./", "./index.html", "./privacy.html", "./apple-touch-icon.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
@@ -130,5 +129,31 @@ self.addEventListener("notificationclick", function (event) {
         return null;
       })
       .catch(function () { /* nothing sensible left to do */ })
+  );
+});
+
+/* ---------- Web Push (closed-app notifications, free) ---------- */
+self.addEventListener("push", function (event) {
+  var data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) {
+    try { data = { title: "HavenDue", body: event.data.text() }; } catch (e2) {}
+  }
+  var title = data.title || "HavenDue";
+  event.waitUntil(self.registration.showNotification(title, {
+    body: data.body || "",
+    tag: data.tag || "havendue",
+    icon: "apple-touch-icon.png",
+    badge: "apple-touch-icon.png",
+    data: { url: data.url || "./" }
+  }));
+});
+self.addEventListener("pushsubscriptionchange", function (event) {
+  /* Browser rotated the subscription: resubscribe with the same
+   * options; the page re-syncs events on next open. */
+  event.waitUntil(
+    self.registration.pushManager.subscribe(
+      event.oldSubscription ? event.oldSubscription.options
+        : { userVisibleOnly: true }
+    ).catch(function () { /* page will resubscribe on open */ })
   );
 });

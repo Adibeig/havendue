@@ -1,0 +1,17 @@
+# HavenDue push cron worker — deploy separately from Pages.
+# Dashboard steps (Konbi, guided): create D1 database "havendue-push",
+# bind it as PUSH_DB to this worker AND to both Pages projects
+# (havendue + havendue-test), set VAPID_PRIVATE_KEY secret via
+# takeover, then deploy this worker (wrangler deploy or dashboard
+# upload). database_id below is filled in after creation.
+name = "havendue-push"
+main = "src/index.js"
+compatibility_date = "2026-12-25"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "PUSH_DB"
+database_name = "havendue-push"
+database_id = "REPLACE_AFTER_CREATION"
