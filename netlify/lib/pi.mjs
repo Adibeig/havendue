@@ -98,3 +98,25 @@ export function createCompleteHandler({ fetchImpl = fetch, env = process.env } =
     }
   };
 }
+
+// Cancel an incomplete payment that has no blockchain transaction,
+// so the user can start a new payment. Refuses if a txid exists
+// (that payment must be completed, not cancelled).
+export function createCancelHandler({ fetchImpl = fetch, env = process.env } = {}) {
+  return async (event) => {
+    if (event.httpMethod !== "POST") return json(405, { error: "method not allowed" });
+    try {
+      const { paymentId } = parseBody(event);
+      if (!paymentId || typeof paymentId !== "string") return json(400, { error: "paymentId required" });
+      const user = await verifyUser(fetchImpl, event);
+      const payment = await piFetch(fetchImpl, env, `/payments/${encodeURIComponent(paymentId)}`);
+      const problem = validatePayment(payment, env, user);
+      if (problem) return json(400, { error: problem });
+      if (payment.transaction?.txid) return json(400, { error: "payment has transaction; complete it instead" });
+      await piFetch(fetchImpl, env, `/payments/${encodeURIComponent(paymentId)}/cancel`, { method: "POST" });
+      return json(200, { cancelled: true });
+    } catch (e) {
+      return json(e.status || 500, { error: e.message || "cancel failed" });
+    }
+  };
+}

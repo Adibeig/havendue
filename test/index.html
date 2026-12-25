@@ -15214,13 +15214,30 @@ document.addEventListener("visibilitychange", function(){
       return res.json();
     });
   }
+  var pendingIncompletePayment = null;
+  function resolveIncompletePayment(payment){
+    if (!payment || !payment.identifier) return Promise.resolve();
+    var txid = payment.transaction && payment.transaction.txid;
+    /* With a txid the user already paid: complete it. Without one
+       no blockchain transaction exists: cancel it, otherwise Pi
+       blocks every new payment for this user. */
+    var call = txid
+      ? backend("pi-payment-complete", { paymentId: payment.identifier, txid: txid })
+      : backend("pi-payment-cancel", { paymentId: payment.identifier });
+    return call.then(function(){
+      piMsg("پرداخت ناتمام قبلی تعیین تکلیف شد؛ دوباره دکمه خرید را بزن.",
+            "Previous incomplete payment resolved; tap Buy again.");
+    }).catch(function(err){
+      piMsg("تعیین تکلیف پرداخت ناتمام ناموفق بود" + piErrText(err),
+            "Resolving incomplete payment failed" + piErrText(err));
+    });
+  }
   function onIncompletePaymentFound(payment){
-    /* Testnet copy: finish any incomplete payment via backend. */
-    try {
-      if (payment && payment.identifier && payment.transaction && payment.transaction.txid){
-        backend("pi-payment-complete", { paymentId: payment.identifier, txid: payment.transaction.txid }).catch(function(){});
-      }
-    } catch(e){}
+    /* This fires DURING authenticate(), before piAccessToken is
+       set, so calling the backend here would send an empty Bearer
+       token and fail silently (the old bug). Queue it; it is
+       resolved right after authentication succeeds. */
+    pendingIncompletePayment = payment;
   }
   /* Testnet Premium purchase: 1 Test Pi. Premium unlocks on this
      device only after the backend confirms completion with Pi. */
@@ -15234,6 +15251,14 @@ document.addEventListener("visibilitychange", function(){
     var m = err && (err.message || err.code || String(err));
     return m ? " (" + String(m).slice(0, 120) + ")" : "";
   }
+  function withTimeout(promise, ms, label){
+    return Promise.race([
+      promise,
+      new Promise(function(_, reject){
+        setTimeout(function(){ reject(new Error(label + " timeout")); }, ms);
+      })
+    ]);
+  }
   var piPayBusy = false;
   window.__havenduePiPay = function(){
     if (piPayBusy) return;
@@ -15244,12 +15269,22 @@ document.addEventListener("visibilitychange", function(){
     }
     piPayBusy = true;
     piMsg("در حال آماده‌سازی پرداخت تست…", "Preparing test payment…");
-    ensurePiAuth()
+    withTimeout(ensurePiAuth(), 30000, "Pi sign-in")
       .then(function(){
+        piMsg("ورود انجام شد؛ در حال باز کردن پرداخت Pi…",
+              "Signed in; opening Pi payment…");
+        var watchdog = setTimeout(function(){
+          piPayBusy = false;
+          piMsg("پرداخت Pi پاسخ نداد (timeout). دوباره تلاش کن؛ اگر باز هم شد، دامنه اپ Testnet در پورتال تأیید نشده است.",
+                "Pi payment did not respond (timeout). Try again; if it persists, the Testnet app domain is not verified in the portal.");
+        }, 45000);
+        function clearWatchdog(){ clearTimeout(watchdog); }
+        try {
         window.Pi.createPayment(
           { amount: 1, memo: "HavenDue Premium (Testnet)", metadata: { product: "premium" } },
           {
             onReadyForServerApproval: function(paymentId){
+              clearWatchdog();
               backend("pi-payment-approve", { paymentId: paymentId })
                 .catch(function(err){
                   piPayBusy = false;
@@ -15258,6 +15293,7 @@ document.addEventListener("visibilitychange", function(){
                 });
             },
             onReadyForServerCompletion: function(paymentId, txid){
+              clearWatchdog();
               backend("pi-payment-complete", { paymentId: paymentId, txid: txid })
                 .then(function(data){
                   piPayBusy = false;
@@ -15276,16 +15312,24 @@ document.addEventListener("visibilitychange", function(){
                 });
             },
             onCancel: function(){
+              clearWatchdog();
               piPayBusy = false;
               piMsg("پرداخت لغو شد.", "Payment cancelled.");
             },
             onError: function(err){
+              clearWatchdog();
               piPayBusy = false;
               piMsg("خطای پرداخت Pi" + piErrText(err),
                     "Pi payment error" + piErrText(err));
             }
           }
         );
+        } catch(err){
+          clearWatchdog();
+          piPayBusy = false;
+          piMsg("خطای پرداخت Pi" + piErrText(err),
+                "Pi payment error" + piErrText(err));
+        }
       })
       .catch(function(err){
         piPayBusy = false;
@@ -15344,7 +15388,9 @@ document.addEventListener("visibilitychange", function(){
         return window.Pi.init({ version: "2.0", sandbox: inSandbox });
       })
       .then(function(){
-        return window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
+        return withTimeout(
+          window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound),
+          30000, "Pi authenticate");
       })
       .then(function(auth){
         var accessToken = auth && auth.accessToken;
@@ -15354,6 +15400,14 @@ document.addEventListener("visibilitychange", function(){
         /* App Studio exchange is best-effort for showing the user;
            payment backend verifies the token itself. */
         exchangeAccessToken(accessToken).catch(function(){});
+        if (pendingIncompletePayment){
+          var incomplete = pendingIncompletePayment;
+          pendingIncompletePayment = null;
+          /* Wait for resolution: Pi rejects a new payment while
+             an incomplete one is still open. */
+          return resolveIncompletePayment(incomplete).then(function(){ return accessToken; });
+        }
+
         return accessToken;
       })
       .catch(function(err){
