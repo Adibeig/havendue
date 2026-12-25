@@ -15218,7 +15218,9 @@ document.addEventListener("visibilitychange", function(){
       signal: ctrl ? ctrl.signal : undefined
     }).then(function(res){
       if (timer) clearTimeout(timer);
-      if (!res.ok) throw new Error(path + " failed (" + res.status + ")");
+      if (!res.ok) return res.json().catch(function(){ return {}; }).then(function(data){
+        throw new Error(path + " failed (" + res.status + (data && data.error ? ": " + data.error : "") + ")");
+      });
       return res.json();
     }).catch(function(err){
       if (timer) clearTimeout(timer);

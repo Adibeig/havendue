@@ -70,6 +70,25 @@ function validatePayment(payment, env, user) {
   return null;
 }
 
+// Safe diagnostic: is PI_API_KEY configured, and does Pi accept it?
+// Calls GET /payments/<nonexistent> with Key auth. A valid key gets
+// 404 (payment not found); an invalid/wrong-app key gets 401/403.
+// Never returns the key or any part of it.
+export function createHealthHandler({ fetchImpl = fetch, env = process.env } = {}) {
+  return async (event) => {
+    const pre = preflight(event); if (pre) return pre;
+    if (!env.PI_API_KEY) return json(200, { configured: false });
+    try {
+      const res = await fetchImpl(`${PI_API_BASE}/payments/diagnostic-nonexistent-id`, {
+        headers: { Authorization: `Key ${env.PI_API_KEY}` },
+      });
+      return json(200, { configured: true, piStatus: res.status, keyAccepted: res.status === 404 });
+    } catch {
+      return json(200, { configured: true, piStatus: 0, keyAccepted: false });
+    }
+  };
+}
+
 export function createApproveHandler({ fetchImpl = fetch, env = process.env } = {}) {
   return async (event) => {
     const pre = preflight(event); if (pre) return pre;
