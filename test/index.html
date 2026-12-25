@@ -15201,7 +15201,6 @@ document.addEventListener("visibilitychange", function(){
   var piSessionToken = null;
   var piAccessToken = null;
   var piUser = null;
-  var piAuthStarted = false;
 
   function backend(path, body){
     return fetch("/.netlify/functions/" + path, {
@@ -15225,8 +15224,8 @@ document.addEventListener("visibilitychange", function(){
       ? backend("pi-payment-complete", { paymentId: payment.identifier, txid: txid })
       : backend("pi-payment-cancel", { paymentId: payment.identifier });
     return call.then(function(){
-      piMsg("پرداخت ناتمام قبلی تعیین تکلیف شد؛ دوباره دکمه خرید را بزن.",
-            "Previous incomplete payment resolved; tap Buy again.");
+      piMsg("پرداخت ناتمام قبلی تعیین تکلیف شد؛ در حال ادامه…",
+            "Previous incomplete payment resolved; continuing…");
     }).catch(function(err){
       piMsg("تعیین تکلیف پرداخت ناتمام ناموفق بود" + piErrText(err),
             "Resolving incomplete payment failed" + piErrText(err));
@@ -15269,7 +15268,8 @@ document.addEventListener("visibilitychange", function(){
     }
     piPayBusy = true;
     piMsg("در حال آماده‌سازی پرداخت تست…", "Preparing test payment…");
-    withTimeout(ensurePiAuth(), 30000, "Pi sign-in")
+    piMsg("در حال ورود Pi…", "Signing in with Pi…");
+    ensurePiAuth()
       .then(function(){
         piMsg("ورود انجام شد؛ در حال باز کردن پرداخت Pi…",
               "Signed in; opening Pi payment…");
@@ -15416,20 +15416,13 @@ document.addEventListener("visibilitychange", function(){
       });
     return piAuthPromise;
   }
-  function startPiAuth(){
-    if (piAuthStarted) return;
-    piAuthStarted = true;
-    /* Quiet on load; errors surface when the user taps Buy. */
-    ensurePiAuth().catch(function(){});
-  }
-
-  /* The SDK script is deferred, so by DOMContentLoaded it has
-     either loaded (window.Pi exists) or failed (it does not). */
-  if (document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", startPiAuth, { once: true });
-  } else {
-    startPiAuth();
-  }
+  /* Do NOT authenticate on page load. Pi Browser may not show the
+     consent dialog without a user gesture, leaving the promise
+     pending forever; a later Buy tap would reuse that stuck
+     promise and only show "Preparing…". Authentication starts
+     only from the Buy tap (see __havenduePiPay), matching Pi's
+     official example. ensurePiAuth resets piAuthPromise on
+     failure/timeout, so the next tap retries fresh. */
 })();
 </script>
 <div class="pin-overlay" id="pinOverlay" role="dialog" aria-modal="true">
