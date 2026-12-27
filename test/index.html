@@ -16324,7 +16324,7 @@ function showIntro(){
       };
     });
   }
-  function finish(){try{localStorage.setItem("havendue.intro.v71","1");}catch(e){}closeOv(d);showHub();}
+  function finish(){try{localStorage.setItem("havendue.intro.v72","1");}catch(e){}closeOv(d);showHub();}
   render();
 }
 function showGuide(kind){
@@ -16428,8 +16428,8 @@ function init(){
   addGuideBadges();ctxField();moneyIcon();hdLayout();
   var forceIntro=false;
   try{forceIntro=/(?:[?&]intro=1(?:&|$))/.test(location.search)||location.hash==="#intro";}catch(e){}
-  if(forceIntro){try{localStorage.removeItem("havendue.intro.v71");}catch(e){}}
-  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v71");}catch(e){}
+  if(forceIntro){try{localStorage.removeItem("havendue.intro.v72");}catch(e){}}
+  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v72");}catch(e){}
   if(forceIntro||!seen)showIntro();else showHub();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,350);});
@@ -26341,6 +26341,99 @@ html.hd-black[data-theme="dark"] .hd-empty>*,
 html.hd-black[data-theme="dark"] #moneyListWrap .empty>*{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){
  html.hd-black[data-theme="dark"] .hd-intro::before,html.hd-black[data-theme="dark"] .hd-overlay:has(.hd-stage)::before,html.hd-black[data-theme="dark"] .hd-empty::before,html.hd-black[data-theme="dark"] #moneyListWrap .empty::before,html.hd-black[data-theme="dark"] .hd-intro::after,html.hd-black[data-theme="dark"] .hd-overlay:has(.hd-stage)::after,html.hd-black[data-theme="dark"] .hd-empty::after,html.hd-black[data-theme="dark"] #moneyListWrap .empty::after{animation:none!important;opacity:.7}
+}
+</style>
+
+
+
+
+
+
+<!-- hd-fix87: liquid glass buttons, all themes -->
+<style>
+/* per-theme liquid glass tokens */
+:root{
+ --hd87-bg:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,248,240,.28) 45%,rgba(232,164,104,.22));
+ --hd87-border:rgba(201,164,92,.50);
+ --hd87-sh:inset 0 1px 0 rgba(255,255,255,.90),inset 0 -10px 18px rgba(232,164,104,.14),0 12px 28px rgba(156,85,39,.18);
+ --hd87-ic:#9C5527;
+}
+html[data-theme="dark"]{
+ --hd87-bg:linear-gradient(135deg,rgba(255,248,240,.16),rgba(255,248,240,.05) 45%,rgba(232,164,104,.12));
+ --hd87-border:rgba(255,248,240,.30);
+ --hd87-sh:inset 0 1px 0 rgba(255,248,240,.45),inset 0 -10px 18px rgba(255,248,240,.05),0 14px 34px rgba(0,0,0,.45);
+ --hd87-ic:#E8A468;
+}
+html.hd-black[data-theme="dark"]{
+ --hd87-bg:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 45%,rgba(232,164,104,.14));
+ --hd87-border:rgba(255,255,255,.38);
+ --hd87-sh:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.55);
+ --hd87-ic:#E8A468;
+}
+/* same border + radius on hub and other app buttons */
+.hd-overlay:has(.hd-stage) .hd-row,.btn,.hd-next,.hd-save,html body .hd-save,.hd-choice-btn,.hd-money-link,.inv-act,.money-add-another,
+html.hd-black[data-theme="dark"] .btn,html.hd-black[data-theme="dark"] .hd-next{
+ border-radius:30px!important;
+ border:1px solid var(--hd87-border)!important;
+ backdrop-filter:blur(18px) saturate(160%);
+ -webkit-backdrop-filter:blur(18px) saturate(160%);
+}
+/* glass fill for hub + secondary/ghost buttons */
+.hd-overlay:has(.hd-stage) .hd-row,.btn-ghost,.hd-choice-btn,.hd-money-link,.inv-act,.money-add-another,
+html.hd-black[data-theme="dark"] .btn-ghost,html.hd-black .hd-row{
+ background:var(--hd87-bg)!important;
+ box-shadow:var(--hd87-sh)!important;
+}
+/* primary keeps amber fill, gains liquid border/highlight */
+.btn-primary,.btn-teal,.hd-next,.hd-save,
+html.hd-black[data-theme="dark"] .btn-primary{
+ background:linear-gradient(150deg,#E8A468,#9C5527)!important;
+ border:1px solid var(--hd87-border)!important;
+ color:#FFF8F0!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px rgba(0,0,0,.10),0 14px 30px rgba(156,85,39,.35)!important;
+}
+.btn-danger,html.hd-black[data-theme="dark"] .btn-danger{
+ background:linear-gradient(135deg,rgba(255,69,58,.20),rgba(255,69,58,.08))!important;
+ border-color:rgba(255,69,58,.45)!important;
+ box-shadow:var(--hd87-sh)!important;
+}
+html.hd-black[data-theme="dark"] .hd-overlay:has(.hd-stage) .hd-row{
+ background:var(--hd87-bg)!important;
+ border:1px solid var(--hd87-border)!important;
+}
+/* hub buttons: trend1 layout, no arrows, vivid plain icons */
+.hd-overlay:has(.hd-stage) .hd-row{
+ position:relative;justify-content:center!important;gap:14px!important;
+}
+.hd-overlay:has(.hd-stage) .hd-row::after{content:none!important;display:none!important}
+.hd-overlay:has(.hd-stage) .hd-row b{flex:none!important;text-align:center!important;font-size:16.5px;font-weight:600}
+.hd-row .ic{
+ width:24px!important;height:24px!important;flex:0 0 24px!important;
+ background:none!important;border:none!important;box-shadow:none!important;
+ border-radius:0!important;color:var(--hd87-ic)!important;
+}
+.hd-row .ic svg{width:24px;height:24px}
+.hd-row .hd-badge2,.hd-row .hd-amt{position:absolute;inset-inline-end:18px}
+.hd-glass{gap:14px!important}
+/* comfortable bottom spacing on hub: buttons anchored, 60px above bottom */
+.hd-overlay:has(.hd-stage) .hd-phone{
+ height:100dvh!important;min-height:100dvh!important;
+ padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))!important;
+}
+.hd-overlay:has(.hd-stage) .hd-stage{
+ flex:1!important;min-height:0!important;display:flex!important;flex-direction:column!important;
+}
+.hd-overlay:has(.hd-stage) .hd-entry-art{
+ flex:1 1 auto!important;min-height:110px!important;height:auto!important;
+}
+.hd-overlay:has(.hd-stage) .hd-glass{margin-top:auto!important}
+/* fix86 stars layer made black hub/intro overlay relative; restore fixed */
+html.hd-black[data-theme="dark"] .hd-overlay:has(.hd-stage),
+html.hd-black[data-theme="dark"] .hd-intro{
+ position:fixed!important;inset:0!important;z-index:400;
+}
+html.hd-black[data-theme="dark"] .hd-overlay:has(.hd-stage) .hd-entry-art{
+ flex:1 1 auto!important;min-height:110px!important;height:auto!important;
 }
 </style>
 
