@@ -7925,10 +7925,8 @@ function captureMoneyDraft(){
 function openFreshExpenseForm(){
   if (window.openMoneyForm) window.openMoneyForm();
 }
-function moneySavedToast(updated){
-  toast(function(){ return t(updated ? "moneyUpdated" : "moneySaved"); },
-    function(){ return t("moneyAddAnother"); },
-    openFreshExpenseForm);
+function moneySavedToast(updated){ /* hd94: saved only; + adds */
+  toast(function(){ return t(updated ? "moneyUpdated" : "moneySaved"); });
 }
 function applyMoneyDraft(){
   var d = moneyDrafts[moneyType];
@@ -16401,7 +16399,7 @@ function showIntro(){
       };
     });
   }
-  function finish(){try{localStorage.setItem("havendue.intro.v78","1");}catch(e){}closeOv(d);showHub();}
+  function finish(){try{localStorage.setItem("havendue.intro.v79","1");}catch(e){}closeOv(d);showHub();}
   render();
 }
 function showGuide(kind){
@@ -16505,8 +16503,8 @@ function init(){
   addGuideBadges();ctxField();moneyIcon();hdLayout();
   var forceIntro=false;
   try{forceIntro=/(?:[?&]intro=1(?:&|$))/.test(location.search)||location.hash==="#intro";}catch(e){}
-  if(forceIntro){try{localStorage.removeItem("havendue.intro.v78");}catch(e){}}
-  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v78");}catch(e){}
+  if(forceIntro){try{localStorage.removeItem("havendue.intro.v79");}catch(e){}}
+  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v79");}catch(e){}
   if(forceIntro||!seen)showIntro();else showHub();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,350);});
@@ -23885,27 +23883,27 @@ html:not([data-theme="dark"]) #menuOverlay .menu-foot{color:#8A6F5C!important}
 var L={
  en:{overdue:"Overdue",today:"Today",upcoming:"Upcoming",
   notif:"When a reminder is due, we alert you on your phone. Tap the button to allow it.",
-  notifHelp:"Free for everyone. Only the time and title of upcoming alerts are stored so they can be sent; turning it off deletes them.",
+  notifHelp:"Turn on: your phone will ask for permission — tap Allow, and HavenDue will alert you when a reminder is due. Turn off: alerts stop in the app; the phone permission itself stays in your phone settings. If nothing appears, permission may be blocked — allow notifications for HavenDue in your phone settings.",
   emptyUp:"No upcoming reminders."},
  fa:{overdue:"گذشته",today:"امروز",upcoming:"پیش رو",
   notif:"وقتی موعد یادآوری رسید، روی گوشی‌ات خبرت می‌کنیم. دکمه زیر را بزن تا اجازه بدهی.",
-  notifHelp:"برای همه رایگان است. فقط ساعت و عنوان هشدارهای پیش رو ذخیره می‌شود تا بتوانیم بفرستیم؛ خاموشش کنی حذف می‌شوند.",
+  notifHelp:"روشن‌کردن: گوشی از تو اجازه می‌خواهد؛ «اجازه بده» را بزن تا وقتی موعد یادآوری رسید خبرت کنیم. خاموش‌کردن: هشدارها در اپ متوقف می‌شوند؛ اجازهٔ خود گوشی در تنظیمات گوشی می‌ماند. اگر چیزی نیامد، شاید اجازه بسته است؛ در تنظیمات گوشی نوتیفیکیشن HavenDue را اجازه بده.",
   emptyUp:"یادآوری پیش رویی نداری."},
  nl:{overdue:"Te laat",today:"Vandaag",upcoming:"Binnenkort",
   notif:"Als een herinnering aan de beurt is, melden we het op je telefoon. Tik op de knop om het toe te staan.",
-  notifHelp:"Gratis voor iedereen. Alleen tijd en titel van komende meldingen worden bewaard om ze te sturen; uitzetten verwijdert ze.",
+  notifHelp:"Aan: je telefoon vraagt toestemming — tik op Toestaan en HavenDue waarschuwt je als een herinnering aan de beurt is. Uit: meldingen stoppen in de app; de telefoontoestemming blijft in je telefooninstellingen. Verschijnt er niets, dan is toestemming misschien geblokkeerd — sta meldingen voor HavenDue toe in je telefooninstellingen.",
   emptyUp:"Geen komende herinneringen."},
  es:{overdue:"Vencido",today:"Hoy",upcoming:"Próximo",
   notif:"Cuando llegue un recordatorio, te avisamos en el teléfono. Toca el botón para permitirlo.",
-  notifHelp:"Gratis para todos. Solo se guardan la hora y el título de los avisos próximos para enviarlos; al apagarlo se borran.",
+  notifHelp:"Activar: tu teléfono pedirá permiso; toca Permitir y HavenDue te avisará cuando venza un recordatorio. Desactivar: los avisos se detienen en la app; el permiso del teléfono queda en los ajustes del teléfono. Si no aparece nada, el permiso puede estar bloqueado: permite las notificaciones de HavenDue en los ajustes.",
   emptyUp:"No hay recordatorios próximos."},
  ar:{overdue:"متأخر",today:"اليوم",upcoming:"قادم",
   notif:"عندما يحين موعد تذكير، ننبهك على هاتفك. اضغط الزر للسماح بذلك.",
-  notifHelp:"مجاني للجميع. يُحفظ فقط وقت وعنوان التنبيهات القادمة لإرسالها؛ وإيقافه يحذفها.",
+  notifHelp:"التشغيل: سيطلب هاتفك الإذن — اضغط «السماح» وسيُنبّهك HavenDue عند حلول موعد التذكير. الإيقاف: تتوقف التنبيهات في التطبيق؛ ويبقى إذن الهاتف نفسه في إعدادات الهاتف. إذا لم يظهر شيء فقد يكون الإذن محظورًا — اسمح بإشعارات HavenDue من إعدادات الهاتف.",
   emptyUp:"لا تذكيرات قادمة."},
  tr:{overdue:"Gecikmiş",today:"Bugün",upcoming:"Yaklaşan",
   notif:"Hatırlatma zamanı gelince telefonundan haber veririz. İzin vermek için düğmeye dokun.",
-  notifHelp:"Herkes için ücretsiz. Göndermek için yalnızca yaklaşan uyarıların saati ve başlığı saklanır; kapatınca silinir.",
+  notifHelp:"Aç: telefonun izin isteyecek — İzin Ver'e dokun, hatırlatma zamanı gelince HavenDue seni uyarır. Kapat: uyarılar uygulamada durur; telefon izni telefon ayarlarında kalır. Hiçbir şey çıkmazsa izin engellenmiş olabilir — telefon ayarlarından HavenDue bildirimlerine izin ver.",
   emptyUp:"Yaklaşan hatırlatma yok."}};
 function lang(){var l=(document.documentElement.lang||"en").slice(0,2);return L[l]?l:"en";}
 function T(){return L[lang()];}
@@ -26964,6 +26962,172 @@ window.addEventListener("pointerdown",function(e){
  else if(perm==="granted"){paintPressed(true);say(tr("toastNotifOn"));}
  else paintPressed(true);
 },true);
+})();
+</script>
+
+
+
+
+
+<!-- hd-fix94: 12 issues -->
+<style>
+/* 2+3 selected state unmistakable in every theme */
+#menuMain #fontRow .lang-chip,#menuMain #appearanceRow .lang-chip{
+  background:var(--card)!important;color:var(--ink)!important;
+  border:1.5px solid var(--line)!important;opacity:.78;
+  transition:background-color .3s ease,color .3s ease,opacity .3s ease,border-color .3s ease}
+#menuMain #fontRow .lang-chip[aria-pressed="true"],
+#menuMain #appearanceRow .lang-chip[aria-pressed="true"]{
+  background:linear-gradient(150deg,#C97A3D,#9C5527)!important;
+  border-color:#9C5527!important;color:#FFF8F0!important;opacity:1;
+  box-shadow:0 8px 18px rgba(156,85,39,.35)}
+#fontRow .lang-chip[aria-pressed="true"] .chip-label::after,
+#appearanceRow .lang-chip[aria-pressed="true"] .chip-label::after{
+  content:" ✓";font-weight:900}
+/* 2 label sizes mirror the choice */
+#fontRow [data-font="s"] .chip-label{font-size:13px!important}
+#fontRow [data-font="m"] .chip-label{font-size:15.5px!important}
+#fontRow [data-font="l"] .chip-label{font-size:18.5px!important}
+#fontRow .lang-chip{min-height:48px!important}
+/* 4 FAB + optically centered */
+#hdFab,.hd-fab{display:flex!important;align-items:center!important;
+  justify-content:center!important;padding:0 0 4px!important;
+  line-height:1!important;text-align:center!important}
+/* 5+7 hub: safe top spacing; brand at inline-start (RTL right),
+   date at inline-end, slogan start-aligned — standard header */
+.hd-overlay:has(.hd-stage) .hd-phone{
+  padding-top:calc(env(safe-area-inset-top,0px) + 30px)!important}
+.hd-overlay:has(.hd-stage) .hd-logo{
+  justify-content:flex-start!important;width:100%}
+.hd-overlay:has(.hd-stage) .hd-logo .hd-date{
+  margin-inline-start:auto!important}
+.hd-overlay:has(.hd-stage) .hd-slogan{
+  text-align:start!important}
+.hd-overlay:has(.hd-stage) .hd-hub-head{text-align:start!important}
+/* 6 notifications: only ?, no long texts, tidy padding */
+#notifCard{padding:14px!important}
+#notifCard .hd90-note,#notifCard .hd69-notif-plain{display:none!important}
+#notifCard .hd64-notif-top{margin-bottom:0!important;gap:10px!important}
+#notifCard .hd90-btn{padding:12px 10px!important;outline:none!important;
+  opacity:1!important;transition:background-color .3s ease,color .3s ease}
+#notifCard .hd90-btn[aria-pressed="true"]{
+  background:linear-gradient(150deg,#C97A3D,#9C5527)!important;
+  color:#FFF8F0!important;border-color:#9C5527!important;outline:none!important}
+#notifCard .hd90-btn[aria-pressed="false"]{
+  background:var(--card)!important;color:var(--ink)!important;
+  border:1.5px solid var(--line)!important;opacity:.8!important}
+#notifCard .hd63-help-panel{padding:12px 4px 2px!important}
+#notifCard .hd63-help-panel p{font-size:13.5px!important;line-height:1.9!important}
+/* 10 warm theme: neutral warm charcoal, far less brown */
+html[data-theme="dark"]:not(.hd-black){
+  --cream:#211E1C;--cream-2:#292524;--card:#2E2A27;--ink:#FFF8F0;
+  --muted:#CFC4B8;--hd-mut:#CFC4B8;--hd-ink:#FFF8F0;
+  --teal-soft:#37312C;--menu-row-bg:#37312C;--hero-1:#37312C;
+  --green-bg:#37312C;--amber-bg:#37312C;--nav-bg:rgba(33,30,28,.94);
+  --line:rgba(255,248,240,.16);--dashed:#4A443F}
+html[data-theme="dark"]:not(.hd-black) body{
+  background:linear-gradient(170deg,#292524,#211E1C 55%,#171514)!important}
+html[data-theme="dark"]:not(.hd-black) .hd-overlay,
+html[data-theme="dark"]:not(.hd-black) .hd-slide,
+html[data-theme="dark"]:not(.hd-black) .sheet,
+html[data-theme="dark"]:not(.hd-black) .menu-drawer,
+html[data-theme="dark"]:not(.hd-black) #formOverlay,
+html[data-theme="dark"]:not(.hd-black) #formOverlay .sheet,
+html[data-theme="dark"]:not(.hd-black) .hd-form-page,
+html[data-theme="dark"]:not(.hd-black) body.hd-money-form-open #moneyFormCard,
+html[data-theme="dark"]:not(.hd-black) #menuOverlay .sheet.menu-drawer,
+html[data-theme="dark"]:not(.hd-black) .hd-pop-card,
+html[data-theme="dark"]:not(.hd-black) #hd47Page{
+  background:linear-gradient(170deg,#292524,#211E1C 55%,#171514)!important}
+html[data-theme="dark"]:not(.hd-black) .premium-card{
+  background:linear-gradient(160deg,#4A3A2E,#33291F 70%,#282019)!important}
+html[data-theme="dark"]:not(.hd-black) #mainNav .inner{
+  background:rgba(41,37,36,.94)!important}
+/* 11 no stars behind intro dots/next button zone */
+html.hd-black[data-theme="dark"] .hd-intro::before,
+html.hd-black[data-theme="dark"] .hd-intro::after{
+  -webkit-mask-image:linear-gradient(to bottom,#000 74%,transparent 84%)!important;
+  mask-image:linear-gradient(to bottom,#000 74%,transparent 84%)!important}
+.hd-dots{position:relative;z-index:3}
+/* 12 period chips: equal widths, fixed height/weight, smooth */
+.money-period{height:48px!important;align-items:stretch!important}
+.money-period button{flex:1 1 0!important;min-width:0!important;
+  height:48px!important;min-height:48px!important;font-weight:700!important;
+  transition:background-color .35s ease,color .35s ease,
+    border-color .35s ease,transform .35s ease!important}
+.money-period button[data-money-period="year"]{flex:1.18 1 0!important}
+.money-period button:active{transform:scale(.97)}
+#moneyListWrap{transition:opacity .3s ease}
+@media (prefers-reduced-motion:reduce){
+  .money-period button,#fontRow .lang-chip,#appearanceRow .lang-chip,
+  #notifCard .hd90-btn{transition:none!important}}
+/* 1 bottom tools entry spacing */
+.hd94-entry-bottom{margin:16px 0 4px!important;width:100%}
+</style>
+<script>
+(function(){
+"use strict";
+var HELP={
+ en:"Turn on: your phone will ask for permission — tap Allow, and HavenDue will alert you when a reminder is due. Turn off: alerts stop in the app; the phone permission itself stays in your phone settings. If nothing appears, permission may be blocked — allow notifications for HavenDue in your phone settings.",
+ fa:"روشن‌کردن: گوشی از تو اجازه می‌خواهد؛ «اجازه بده» را بزن تا وقتی موعد یادآوری رسید خبرت کنیم. خاموش‌کردن: هشدارها در اپ متوقف می‌شوند؛ اجازهٔ خود گوشی در تنظیمات گوشی می‌ماند. اگر چیزی نیامد، شاید اجازه بسته است؛ در تنظیمات گوشی نوتیفیکیشن HavenDue را اجازه بده.",
+ nl:"Aan: je telefoon vraagt toestemming — tik op Toestaan en HavenDue waarschuwt je als een herinnering aan de beurt is. Uit: meldingen stoppen in de app; de telefoontoestemming blijft in je telefooninstellingen. Verschijnt er niets, dan is toestemming misschien geblokkeerd — sta meldingen voor HavenDue toe in je telefooninstellingen.",
+ es:"Activar: tu teléfono pedirá permiso; toca Permitir y HavenDue te avisará cuando venza un recordatorio. Desactivar: los avisos se detienen en la app; el permiso del teléfono queda en los ajustes del teléfono. Si no aparece nada, el permiso puede estar bloqueado: permite las notificaciones de HavenDue en los ajustes.",
+ ar:"التشغيل: سيطلب هاتفك الإذن — اضغط «السماح» وسيُنبّهك HavenDue عند حلول موعد التذكير. الإيقاف: تتوقف التنبيهات في التطبيق؛ ويبقى إذن الهاتف نفسه في إعدادات الهاتف. إذا لم يظهر شيء فقد يكون الإذن محظورًا — اسمح بإشعارات HavenDue من إعدادات الهاتف.",
+ tr:"Aç: telefonun izin isteyecek — İzin Ver'e dokun, hatırlatma zamanı gelince HavenDue seni uyarır. Kapat: uyarılar uygulamada durur; telefon izni telefon ayarlarında kalır. Hiçbir şey çıkmazsa izin engellenmiş olabilir — telefon ayarlarından HavenDue bildirimlerine izin ver."};
+function lang(){var l=(document.documentElement.lang||"en").slice(0,2);
+  return HELP[l]?l:"en";}
+function paint(){
+  /* 1 bottom advanced-tools entry in premium cards */
+  document.querySelectorAll(
+    "#premiumContent .premium-card,#premiumSheetBody .premium-card")
+  .forEach(function(card){
+    var top=card.querySelector(".hd47-entry:not(.hd94-entry-bottom)");
+    if(!top)return;
+    var bot=card.querySelector(".hd94-entry-bottom");
+    if(!bot){
+      bot=document.createElement("button");
+      bot.type="button";
+      bot.className="hd47-entry hd94-entry-bottom";
+      bot.addEventListener("click",function(){top.click();});
+      var buy=card.querySelector("[data-pi-pay],.btn-teal.btn-block");
+      if(buy&&buy.parentNode===card)card.insertBefore(bot,buy);
+      else card.appendChild(bot);
+    }
+    if(bot.textContent!==top.textContent)bot.textContent=top.textContent;
+  });
+  /* 2+3 sync pressed from stored choice */
+  try{
+    var ap=localStorage.getItem("havendue.appearance.v1")||"black";
+    document.querySelectorAll("#appearanceRow [data-appearance]")
+    .forEach(function(b){
+      var v=String(b.dataset.appearance===ap);
+      if(b.getAttribute("aria-pressed")!==v)b.setAttribute("aria-pressed",v);
+    });
+    var fp=localStorage.getItem("havendue.fontsize.v1")||"m";
+    document.querySelectorAll("#fontRow [data-font]")
+    .forEach(function(b){
+      var v=String(b.dataset.font===fp);
+      if(b.getAttribute("aria-pressed")!==v)b.setAttribute("aria-pressed",v);
+    });
+  }catch(e){}
+  /* 6 clear help text, only behind ? */
+  var panel=document.querySelector("#notifCard .hd63-help-panel p");
+  if(panel&&panel.textContent!==HELP[lang()])
+    panel.textContent=HELP[lang()];
+}
+var deb=null;
+function queue(){clearTimeout(deb);deb=setTimeout(paint,40);}
+function init(){
+  paint();
+  new MutationObserver(queue).observe(document.body,
+    {childList:true,subtree:true});
+  new MutationObserver(queue).observe(document.documentElement,
+    {attributes:true,attributeFilter:["lang"]});
+  document.addEventListener("click",function(){setTimeout(paint,60);},true);
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",init);
+else init();
 })();
 </script>
 
