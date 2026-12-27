@@ -26519,6 +26519,7 @@ html[lang="fa"] .filter-title,html[lang="ar"] .filter-title{font-family:var(--hd
 
 
 
+
 <!-- hd-fix90: notif on/off side by side, smaller, 6 langs, 3 themes -->
 <style>
 #notifCard .hd64-notif-top{display:flex;align-items:stretch;gap:8px;margin-bottom:8px}
@@ -26548,6 +26549,22 @@ html{scroll-padding-bottom:196px!important}
 #view-money,#view-home{padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))!important}
 #moneyListWrap,#reminderList{padding-bottom:24px!important}
 body.hd71-money-first #view-money{padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))!important}
+/* audit15: form sheet opaque (no bleed-through), consent box opaque,
+   templates dock clearance, 44px targets */
+#formOverlay{background:#F3E7D7!important}
+#formOverlay .hd-form-inner,#formOverlay .sheet{background:#F3E7D7!important}
+html[data-theme="dark"] #formOverlay{background:#241812!important}
+html[data-theme="dark"] #formOverlay .hd-form-inner,
+html[data-theme="dark"] #formOverlay .sheet{background:#241812!important}
+html.hd-black[data-theme="dark"] #formOverlay{background:#000!important}
+html.hd-black[data-theme="dark"] #formOverlay .hd-form-inner,
+html.hd-black[data-theme="dark"] #formOverlay .sheet{background:#000!important}
+#qcAiConsent,#qcVoiceConsent{background:#FFF8F0!important;position:relative;z-index:5}
+html[data-theme="dark"] #qcAiConsent,html[data-theme="dark"] #qcVoiceConsent{background:#2A1D15!important}
+html.hd-black[data-theme="dark"] #qcAiConsent,
+html.hd-black[data-theme="dark"] #qcVoiceConsent{background:#1C1C1E!important}
+#view-templates{padding-bottom:150px!important}
+[data-more-toggle],.hd-more-btn,.show-more,.money-show-more{min-height:44px!important}
 </style>
 <script>
 (function(){
