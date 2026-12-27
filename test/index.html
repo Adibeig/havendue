@@ -24,13 +24,15 @@
       document.documentElement.lang = savedLang;
       document.documentElement.dir = (savedLang === "fa" || savedLang === "ar") ? "rtl" : "ltr";
     }
-    var dark = pref === "dark" ||
+    var dark = pref === "dark" || pref === "black" || /* hd83 */
       (pref !== "light" && window.matchMedia &&
        window.matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.dataset.theme = dark ? "dark" : "light";
+    if (pref === "black") document.documentElement.classList.add("hd-black");
     document.documentElement.style.colorScheme = dark ? "dark" : "light";
     var tc = document.getElementById("themeColor");
-    if (tc) tc.setAttribute("content", dark ? "#241812" : "#9C5527");
+    if (tc) tc.setAttribute("content",
+      pref === "black" ? "#000000" : dark ? "#241812" : "#9C5527");
   }catch(e){ document.documentElement.dataset.theme = "light"; }
 })();
 </script>
@@ -4503,7 +4505,7 @@ Object.keys(MONEY_GDATA).forEach(function(l){
 /* ---------- strings for appearance + calendar settings ---------- */
 var SETTINGS_STR = {
 en:{
-  appearance:"Appearance", appearance_system:"System", appearance_light:"Light", appearance_dark:"Dark", soundHeading:"Tap sound", soundOn:"On", soundOff:"Off", soundPick:"Click sound style", soundName1:"Classic", soundName2:"Soft drop", soundName3:"Chime", soundName4:"Pop", soundName5:"Bubble",
+  appearance:"Appearance", appearance_system:"System", appearance_light:"Light", appearance_dark:"Dark", appearance_black:"Black", /* hd83 */ soundHeading:"Tap sound", soundOn:"On", soundOff:"Off", soundPick:"Click sound style", soundName1:"Classic", soundName2:"Soft drop", soundName3:"Chime", soundName4:"Pop", soundName5:"Bubble",
   calendar:"Calendar", calYear:"Year", calMonth:"Month", calDay:"Day",
   equivGregorian:"Gregorian date: {date}",
   calendarNote:"Dates are shown and picked in this calendar, in any language. Persian starts with Jalali and other languages with Gregorian — change it any time and HavenDue remembers.",
@@ -4513,7 +4515,7 @@ en:{
   gCalendar:"In Menu → Calendar (or the small calendar selector beside the due date) pick Gregorian, Persian/Jalali, Islamic/Hijri, Hebrew, Buddhist, Chinese, Indian National, Ethiopian, Coptic or Japanese. It is independent of language: Persian starts with the Iranian Jalali calendar, other languages with Gregorian, and you can override it any time. Displayed dates, month and year labels and date picking all follow your calendar, while the actual due date never changes when you switch — so repeats, alerts, backups and calendar export stay correct. Hijri dates follow the standard calculated calendar, so they can differ by a day from local moon sighting."
 },
 fa:{
-  appearance:"ظاهر", appearance_system:"سیستم", appearance_light:"روشن", appearance_dark:"تیره", soundHeading:"صدای کلیک", soundOn:"روشن", soundOff:"خاموش", soundPick:"مدل صدای کلیک", soundName1:"کلاسیک", soundName2:"قطرهٔ نرم", soundName3:"زنگوله", soundName4:"پاپ", soundName5:"حباب",
+  appearance:"ظاهر", appearance_system:"سیستم", appearance_light:"روشن", appearance_dark:"تیره", appearance_black:"مشکی", /* hd83 */ soundHeading:"صدای کلیک", soundOn:"روشن", soundOff:"خاموش", soundPick:"مدل صدای کلیک", soundName1:"کلاسیک", soundName2:"قطرهٔ نرم", soundName3:"زنگوله", soundName4:"پاپ", soundName5:"حباب",
   calendar:"تقویم", calYear:"سال", calMonth:"ماه", calDay:"روز",
   equivGregorian:"تاریخ میلادی: {date}",
   calendarNote:"تاریخ‌ها در هر زبانی با این تقویم نمایش داده و انتخاب می‌شوند. فارسی با تقویم جلالی و زبان‌های دیگر با تقویم میلادی شروع می‌شوند؛ هر وقت خواستید عوضش کنید، HavenDue یادش می‌ماند.",
@@ -4523,7 +4525,7 @@ fa:{
   gCalendar:"در «منو ← تقویم» (یا انتخاب‌گر کوچک تقویم کنار تاریخ موعد) می‌توانید میلادی، جلالی، قمری، عبری، بودایی، چینی، ملی هند، اتیوپیایی، قبطی یا ژاپنی را انتخاب کنید. تقویم از زبان مستقل است: فارسی با تقویم ایرانی جلالی و زبان‌های دیگر با میلادی شروع می‌شوند و هر وقت خواستید می‌توانید عوضش کنید. تاریخ‌های نمایش‌داده‌شده، نام ماه و سال و انتخاب تاریخ همه از تقویم شما پیروی می‌کنند، اما با عوض‌کردن تقویم، خود تاریخ موعد هرگز عوض نمی‌شود؛ پس تکرارها، هشدارها، نسخه پشتیبان و خروجی تقویم درست می‌مانند. تاریخ‌های قمری بر پایه تقویم محاسباتی استانداردند و ممکن است یک روز با رؤیت هلال محلی تفاوت داشته باشند."
 },
 nl:{
-  appearance:"Weergave", appearance_system:"Systeem", appearance_light:"Licht", appearance_dark:"Donker", soundHeading:"Klikgeluid", soundOn:"Aan", soundOff:"Uit", soundPick:"Klikgeluidstijl", soundName1:"Klassiek", soundName2:"Zachte druppel", soundName3:"Belletje", soundName4:"Pop", soundName5:"Bel",
+  appearance:"Weergave", appearance_system:"Systeem", appearance_light:"Licht", appearance_dark:"Donker", appearance_black:"Zwart", /* hd83 */ soundHeading:"Klikgeluid", soundOn:"Aan", soundOff:"Uit", soundPick:"Klikgeluidstijl", soundName1:"Klassiek", soundName2:"Zachte druppel", soundName3:"Belletje", soundName4:"Pop", soundName5:"Bel",
   calendar:"Kalender", calYear:"Jaar", calMonth:"Maand", calDay:"Dag",
   equivGregorian:"Gregoriaanse datum: {date}",
   calendarNote:"Datums worden in deze kalender getoond en gekozen, in elke taal. Perzisch start met Jalali en andere talen met Gregoriaans — verander gerust wanneer je wilt, HavenDue onthoudt het.",
@@ -4533,7 +4535,7 @@ nl:{
   gCalendar:"Kies in Menu → Kalender (of met de kleine kalenderkeuze naast de deadline) Gregoriaans, Perzisch/Jalali, Islamitisch/Hijri, Hebreeuws, Boeddhistisch, Chinees, Indiaas nationaal, Ethiopisch, Koptisch of Japans. De kalender staat los van de taal: Perzisch start met de Iraanse Jalali-kalender, andere talen met Gregoriaans, en je kunt het altijd wijzigen. Getoonde datums, maand- en jaarlabels en het kiezen van datums volgen je kalender, terwijl de echte deadline nooit verandert als je wisselt — zo blijven herhalingen, waarschuwingen, back-ups en agenda-export kloppen. Hijri-datums volgen de standaard berekende kalender en kunnen een dag verschillen van de lokale maanwaarneming."
 },
 es:{
-  appearance:"Apariencia", appearance_system:"Sistema", appearance_light:"Claro", appearance_dark:"Oscuro", soundHeading:"Sonido al tocar", soundOn:"Activado", soundOff:"Desactivado", soundPick:"Estilo de sonido", soundName1:"Clásico", soundName2:"Gota suave", soundName3:"Campanilla", soundName4:"Pop", soundName5:"Burbuja",
+  appearance:"Apariencia", appearance_system:"Sistema", appearance_light:"Claro", appearance_dark:"Oscuro", appearance_black:"Negro", /* hd83 */ soundHeading:"Sonido al tocar", soundOn:"Activado", soundOff:"Desactivado", soundPick:"Estilo de sonido", soundName1:"Clásico", soundName2:"Gota suave", soundName3:"Campanilla", soundName4:"Pop", soundName5:"Burbuja",
   calendar:"Calendario", calYear:"Año", calMonth:"Mes", calDay:"Día",
   equivGregorian:"Fecha gregoriana: {date}",
   calendarNote:"Las fechas se muestran y se eligen en este calendario, en cualquier idioma. El persa empieza con el jalalí y los demás idiomas con el gregoriano: cámbialo cuando quieras y HavenDue lo recordará.",
@@ -4543,7 +4545,7 @@ es:{
   gCalendar:"En Menú → Calendario (o en el selector pequeño junto a la fecha) elige gregoriano, persa/jalalí, islámico/hégira, hebreo, budista, chino, nacional indio, etíope, copto o japonés. Es independiente del idioma: el persa empieza con el calendario iraní jalalí, los demás idiomas con el gregoriano, y puedes cambiarlo cuando quieras. Las fechas mostradas, los meses y años y la elección de fechas siguen tu calendario, mientras que la fecha real nunca cambia al cambiar — así las repeticiones, avisos, copias y exportación a calendario siguen correctos. Las fechas de la hégira siguen el calendario calculado estándar, así que pueden diferir un día de la observación local de la luna."
 },
 ar:{
-  appearance:"المظهر", appearance_system:"النظام", appearance_light:"فاتح", appearance_dark:"داكن", soundHeading:"صوت النقر", soundOn:"تشغيل", soundOff:"إيقاف", soundPick:"أسلوب صوت النقر", soundName1:"كلاسيكي", soundName2:"قطرة ناعمة", soundName3:"جرس صغير", soundName4:"بوب", soundName5:"فقاعة",
+  appearance:"المظهر", appearance_system:"النظام", appearance_light:"فاتح", appearance_dark:"داكن", appearance_black:"أسود", /* hd83 */ soundHeading:"صوت النقر", soundOn:"تشغيل", soundOff:"إيقاف", soundPick:"أسلوب صوت النقر", soundName1:"كلاسيكي", soundName2:"قطرة ناعمة", soundName3:"جرس صغير", soundName4:"بوب", soundName5:"فقاعة",
   calendar:"التقويم", calYear:"السنة", calMonth:"الشهر", calDay:"اليوم",
   equivGregorian:"التاريخ الميلادي: {date}",
   calendarNote:"تُعرض التواريخ وتُختار بهذا التقويم، بأي لغة. تبدأ الفارسية بالتقويم الجلالي وتبدأ اللغات الأخرى بالميلادي — غيّره في أي وقت وسيتذكره HavenDue.",
@@ -4553,7 +4555,7 @@ ar:{
   gCalendar:"في «القائمة ← التقويم» (أو محدّد التقويم الصغير بجانب الموعد النهائي) اختر الميلادي أو الفارسي/الجلالي أو الهجري أو العبري أو البوذي أو الصيني أو الوطني الهندي أو الإثيوبي أو القبطي أو الياباني. التقويم مستقل عن اللغة: تبدأ الفارسية بالتقويم الإيراني الجلالي وتبدأ اللغات الأخرى بالميلادي، ويمكنك تغييره في أي وقت. التواريخ المعروضة وأسماء الشهور والسنوات واختيار التاريخ كلها تتبع تقويمك، بينما لا يتغير الموعد النهائي الفعلي أبدًا عند التبديل — فتبقى التكرارات والتنبيهات والنسخ الاحتياطية وتصدير التقويم صحيحة. تتبع التواريخ الهجرية التقويم الحسابي القياسي، لذا قد تختلف يومًا واحدًا عن رؤية الهلال المحلية."
 },
 tr:{
-  appearance:"Görünüm", appearance_system:"Sistem", appearance_light:"Açık", appearance_dark:"Koyu", soundHeading:"Dokunma sesi", soundOn:"Açık", soundOff:"Kapalı", soundPick:"Tıklama sesi tarzı", soundName1:"Klasik", soundName2:"Yumuşak damla", soundName3:"Çan", soundName4:"Pop", soundName5:"Baloncuk",
+  appearance:"Görünüm", appearance_system:"Sistem", appearance_light:"Açık", appearance_dark:"Koyu", appearance_black:"Siyah", /* hd83 */ soundHeading:"Dokunma sesi", soundOn:"Açık", soundOff:"Kapalı", soundPick:"Tıklama sesi tarzı", soundName1:"Klasik", soundName2:"Yumuşak damla", soundName3:"Çan", soundName4:"Pop", soundName5:"Baloncuk",
   calendar:"Takvim", calYear:"Yıl", calMonth:"Ay", calDay:"Gün",
   equivGregorian:"Miladi tarih: {date}",
   calendarNote:"Tarihler her dilde bu takvimle gösterilir ve seçilir. Farsça Celali ile, diğer diller Miladi ile başlar — istediğiniz zaman değiştirin, HavenDue hatırlar.",
@@ -6913,7 +6915,7 @@ function defaultCalendarFor(langId){ return langId === "fa" ? "persian" : "grego
 var appearancePref = "system";
 try {
   var storedAppearance = localStorage.getItem(APPEARANCE_KEY);
-  if (["system","light","dark"].indexOf(storedAppearance) >= 0)
+  if (["system","light","dark","black"].indexOf(storedAppearance) >= 0) /* hd83 */
     appearancePref = storedAppearance;
 } catch(e){}
 var calendarId = defaultCalendarFor(lang);
@@ -6925,19 +6927,22 @@ try {
     calendarExplicit = true;
   }
 } catch(e){}
-function resolvedDark(){
-  if (appearancePref === "dark") return true;
+function resolvedDark(){ /* hd83 */
+  if (appearancePref === "dark" || appearancePref === "black") return true;
   if (appearancePref === "light") return false;
   try { return !!(window.matchMedia &&
     window.matchMedia("(prefers-color-scheme: dark)").matches); }
   catch(e){ return false; }
 }
-function applyAppearance(){
+function applyAppearance(){ /* hd83 */
   var dark = resolvedDark();
   document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.documentElement.classList.toggle("hd-black",
+    appearancePref === "black");
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
   var tc = document.getElementById("themeColor");
-  if (tc) tc.setAttribute("content", dark ? "#241812" : "#9C5527");
+  if (tc) tc.setAttribute("content",
+    appearancePref === "black" ? "#000000" : dark ? "#241812" : "#9C5527");
 }
 applyAppearance();
 applyFontSize();
@@ -12403,7 +12408,7 @@ function importBackupFile(file){
     }
     /* A backup also restores the settings it was made with. */
     if (parsed && !Array.isArray(parsed)){
-      if (["system","light","dark"].indexOf(parsed.appearance) >= 0){
+      if (["system","light","dark","black"].indexOf(parsed.appearance) >= 0){ /* hd83 */
         appearancePref = parsed.appearance;
         try { localStorage.setItem(APPEARANCE_KEY, appearancePref); } catch(e){}
         applyAppearance();
@@ -13047,7 +13052,8 @@ function renderAppearanceRow(){
   var defs = [
     {id:"system", icon:ICONS.monitor},
     {id:"light", icon:ICONS.sun},
-    {id:"dark", icon:ICONS.moon}
+    {id:"dark", icon:ICONS.moon},
+    {id:"black", icon:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg>'} /* hd83 */
   ];
   $("appearanceRow").setAttribute("aria-label", t("appearance"));
   var kids = $("appearanceRow").querySelectorAll("[data-appearance]");
@@ -13069,7 +13075,7 @@ function renderAppearanceRow(){
   });
 }
 function setAppearance(pref){
-  if (["system","light","dark"].indexOf(pref) < 0) return;
+  if (["system","light","dark","black"].indexOf(pref) < 0) return; /* hd83 */
   appearancePref = pref;
   try { localStorage.setItem(APPEARANCE_KEY, pref); } catch(e){}
   applyAppearance();
@@ -16317,7 +16323,7 @@ function showIntro(){
       };
     });
   }
-  function finish(){try{localStorage.setItem("havendue.intro.v67","1");}catch(e){}closeOv(d);showHub();}
+  function finish(){try{localStorage.setItem("havendue.intro.v68","1");}catch(e){}closeOv(d);showHub();}
   render();
 }
 function showGuide(kind){
@@ -16421,8 +16427,8 @@ function init(){
   addGuideBadges();ctxField();moneyIcon();hdLayout();
   var forceIntro=false;
   try{forceIntro=/(?:[?&]intro=1(?:&|$))/.test(location.search)||location.hash==="#intro";}catch(e){}
-  if(forceIntro){try{localStorage.removeItem("havendue.intro.v67");}catch(e){}}
-  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v67");}catch(e){}
+  if(forceIntro){try{localStorage.removeItem("havendue.intro.v68");}catch(e){}}
+  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v68");}catch(e){}
   if(forceIntro||!seen)showIntro();else showHub();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,350);});
@@ -26113,5 +26119,82 @@ document.addEventListener("click",function(){setTimeout(enhance,30);},true);
 setInterval(enhance,400);
 })();
 </script>
+
+
+
+
+
+
+<!-- hd-fix83: true-black theme -->
+<style>
+html.hd-black{color-scheme:dark;--cream:#000000;--cream-2:#0A0A0A;
+ --card:#161616;--ink:#FFFFFF;--muted:#CFC4B8;--hd-mut:#CFC4B8;
+ --hd-ink:#FFFFFF;--teal-soft:#1E1E1E;--teal-text:#F0BE8E;
+ --menu-row-bg:#1E1E1E;--hero-1:#111111;--green-bg:#1E1E1E;
+ --amber-bg:#1E1E1E;--red-bg:#2A1210;--line:rgba(255,255,255,.16);
+ --dashed:#3A3A3A;--nav-bg:rgba(8,8,8,.94);
+ --stat-bg:rgba(255,255,255,.06);--stat-ink:#FFFFFF;
+ --toast-bg:#FFFFFF;--toast-ink:#000000;
+ --shadow:0 14px 34px rgba(0,0,0,.7)}
+html.hd-black[data-theme="dark"] body{background:#000000!important;color:#FFFFFF}
+html.hd-black .hd-overlay{background:#000000!important;color:#FFFFFF}
+html.hd-black[data-theme="dark"] .menu-drawer{background:#050505!important;color:#FFFFFF}
+html.hd-black[data-theme="dark"] .sheet{background:#0A0A0A!important;color:#FFFFFF}
+html.hd-black header.hero{background:transparent!important}
+html.hd-black .hd-card,html.hd-black .hd-row,
+html.hd-black .money-hero,html.hd-black .quick-capture,
+html.hd-black .next-up,html.hd-black .stat,html.hd-black .usage,
+html.hd-black .history-item,html.hd-black .prep,
+html.hd-black .tpl,html.hd-black .menu-row,
+html.hd-black .hd47-entry,html.hd-black .premium-card li{
+ background:rgba(255,255,255,.06)!important;
+ border-color:rgba(255,255,255,.16)!important;color:#FFFFFF}
+html.hd-black[data-theme="dark"] .premium-card{
+ background:linear-gradient(160deg,#1C1C1C,#000000 75%)!important;
+ border:1.5px solid rgba(232,164,104,.45)!important;color:#FFFFFF}
+html.hd-black input,html.hd-black select,html.hd-black textarea{
+ background:rgba(255,255,255,.07)!important;
+ border-color:rgba(255,255,255,.22)!important;color:#FFFFFF}
+html.hd-black input::placeholder,html.hd-black textarea::placeholder{
+ color:#B8AA99!important;opacity:1}
+html.hd-black .tabs,html.hd-black nav.tabs .inner,
+html.hd-black #mainNav .inner{
+ background:rgba(8,8,8,.94)!important;
+ border-color:rgba(255,255,255,.18)!important}
+html.hd-black .hd-lang-menu{background:rgba(14,14,14,.97)!important;
+ border-color:rgba(255,255,255,.2)!important}
+html.hd-black .menu-btn,html.hd-black .btn-ghost,
+html.hd-black .hd-sec-head .back,html.hd-black .back,
+html.hd-black .menu-close,html.hd-black .hd-lang-btn,
+html.hd-black [data-hd47-back],html.hd-black [data-hd45-back],
+html.hd-black .hd-guide-x{
+ background:rgba(255,255,255,.07)!important;
+ border-color:rgba(255,255,255,.22)!important;color:#F0BE8E!important;
+ box-shadow:none!important}
+html.hd-black .fab{background:linear-gradient(150deg,#E8A468,#9C5527)!important;
+ border-color:rgba(255,255,255,.35)!important;color:#FFFFFF!important}
+html.hd-black .hd-entry-art{background-color:transparent!important}
+html.hd-black .hd-empty img,html.hd-black #hdEmptyArt img,
+html.hd-black #moneyListWrap .empty img,html.hd-black .hd-slide .hd-art,
+html.hd-black .hd-art,html.hd-black .empty img,
+html.hd-black .hd-intro .hd-slide img.hd-art,
+html.hd-black #view-money .empty img{
+ filter:brightness(.62) saturate(.85)!important;opacity:.96;
+ -webkit-mask-image:radial-gradient(ellipse 56% 62% at 50% 50%,#000 34%,transparent 68%)!important;
+ mask-image:radial-gradient(ellipse 56% 62% at 50% 50%,#000 34%,transparent 68%)!important}
+html.hd-black .hd-track .hd-slide:first-child .hd-art{
+ filter:none!important;opacity:1;
+ -webkit-mask-image:none!important;mask-image:none!important}
+html.hd-black .lang-chip{background:rgba(255,255,255,.06);
+ border-color:rgba(255,255,255,.2);color:#FFFFFF}
+html.hd-black[data-theme="dark"] .lang-chip[aria-pressed="true"]{
+ background:linear-gradient(150deg,#E8A468,#9C5527);
+ border-color:#E8A468;color:#FFFFFF}
+html.hd-black #guideOverlay{background:#000000!important}
+html.hd-black .toast{background:#FFFFFF;color:#000000}
+html.hd-black nav.tabs{background:linear-gradient(180deg,rgba(0,0,0,0),#000000 42%)!important}
+html.hd-black #mainNav .inner{background:rgba(18,18,18,.94)!important;
+ border-color:rgba(255,255,255,.18)!important}
+</style>
 
 </html>
