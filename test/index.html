@@ -16323,7 +16323,7 @@ function showIntro(){
       };
     });
   }
-  function finish(){try{localStorage.setItem("havendue.intro.v68","1");}catch(e){}closeOv(d);showHub();}
+  function finish(){try{localStorage.setItem("havendue.intro.v69","1");}catch(e){}closeOv(d);showHub();}
   render();
 }
 function showGuide(kind){
@@ -16427,8 +16427,8 @@ function init(){
   addGuideBadges();ctxField();moneyIcon();hdLayout();
   var forceIntro=false;
   try{forceIntro=/(?:[?&]intro=1(?:&|$))/.test(location.search)||location.hash==="#intro";}catch(e){}
-  if(forceIntro){try{localStorage.removeItem("havendue.intro.v68");}catch(e){}}
-  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v68");}catch(e){}
+  if(forceIntro){try{localStorage.removeItem("havendue.intro.v69");}catch(e){}}
+  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v69");}catch(e){}
   if(forceIntro||!seen)showIntro();else showHub();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,350);});
@@ -26195,6 +26195,112 @@ html.hd-black .toast{background:#FFFFFF;color:#000000}
 html.hd-black nav.tabs{background:linear-gradient(180deg,rgba(0,0,0,0),#000000 42%)!important}
 html.hd-black #mainNav .inner{background:rgba(18,18,18,.94)!important;
  border-color:rgba(255,255,255,.18)!important}
+</style>
+
+
+
+
+
+<!-- hd-fix84: exact black palette -->
+<style>
+html.hd-black[data-theme="dark"]{--cream:#000000;--cream-2:#1C1C1E;--card:#1C1C1E;
+ --ink:#FFF8F0;--muted:#A7A7AD;--hd-mut:#A7A7AD;--hd-ink:#FFF8F0;
+ --teal:#E8A468;--teal-deep:#000000;--teal-soft:#1C1C1E;
+ --teal-text:#E8A468;--teal-btn:#9C5527;--menu-row-bg:#1C1C1E;
+ --hero-1:#1C1C1E;--premium-1:#E8A468;--premium-2:#9C5527;
+ --bar-1:#E8A468;--bar-2:#9C5527;--orange:#E8A468;
+ --orange-dark:#9C5527;--orange-btn:#9C5527;--fab-bg:#9C5527;
+ --accent-text:#E8A468;--green:#E8A468;--green-bg:#1C1C1E;
+ --amber:#E8A468;--amber-bg:#1C1C1E;--red:#FF453A;
+ --red-bg:#1C1C1E;--line:#2C2C2E;--dashed:#2C2C2E;
+ --nav-bg:rgba(28,28,30,.94);--stat-bg:#1C1C1E;--stat-ink:#FFF8F0;
+ --toast-bg:#FFF8F0;--toast-ink:#000000;--tab-ring:#E8A468}
+html.hd-black[data-theme="dark"].hd81-booting{background:#000000}
+html.hd-black[data-theme="dark"] body{background:#000000!important;color:#FFF8F0}
+html.hd-black[data-theme="dark"] .hd-overlay,html.hd-black[data-theme="dark"] #guideOverlay{
+ background:#000000!important;color:#FFF8F0}
+html.hd-black[data-theme="dark"] .menu-drawer{
+ background:#000000!important;color:#FFF8F0}
+html.hd-black[data-theme="dark"] .sheet{
+ background:#1C1C1E!important;color:#FFF8F0;border-top:1px solid #2C2C2E}
+html.hd-black[data-theme="dark"] .hd-card,html.hd-black[data-theme="dark"] .hd-row,
+html.hd-black[data-theme="dark"] .money-hero,html.hd-black[data-theme="dark"] .quick-capture,
+html.hd-black[data-theme="dark"] .next-up,html.hd-black[data-theme="dark"] .stat,html.hd-black[data-theme="dark"] .usage,
+html.hd-black[data-theme="dark"] .history-item,html.hd-black[data-theme="dark"] .prep,
+html.hd-black[data-theme="dark"] .tpl,html.hd-black[data-theme="dark"] .menu-row,
+html.hd-black[data-theme="dark"] .hd47-entry,html.hd-black[data-theme="dark"] .premium-card li,
+html.hd-black[data-theme="dark"] #reminderList .card,html.hd-black[data-theme="dark"] .tour-card,
+html.hd-black[data-theme="dark"] .hd-lang-menu{
+ background:#1C1C1E!important;border-color:#2C2C2E!important;color:#FFF8F0}
+html.hd-black[data-theme="dark"] .premium-card{
+ background:#1C1C1E!important;border:1.5px solid #9C5527!important;color:#FFF8F0}
+html.hd-black[data-theme="dark"] input,html.hd-black[data-theme="dark"] select,html.hd-black[data-theme="dark"] textarea{
+ background:#1C1C1E!important;border-color:#2C2C2E!important;color:#FFF8F0}
+html.hd-black[data-theme="dark"] input::placeholder,html.hd-black[data-theme="dark"] textarea::placeholder{
+ color:#A7A7AD!important;opacity:1}
+html.hd-black[data-theme="dark"] .tabs,html.hd-black[data-theme="dark"] nav.tabs .inner,
+html.hd-black[data-theme="dark"] #mainNav .inner{
+ background:#1C1C1E!important;border-color:#2C2C2E!important}
+html.hd-black[data-theme="dark"] nav.tabs{background:linear-gradient(180deg,rgba(0,0,0,0),#000000 42%)!important}
+html.hd-black[data-theme="dark"] nav.tabs .tab{color:#A7A7AD}
+html.hd-black[data-theme="dark"] nav.tabs .tab[aria-selected="true"]{
+ color:#FFF8F0;background:#9C5527}
+html.hd-black[data-theme="dark"] #mainNav{background:#000000!important}
+html.hd-black[data-theme="dark"] #mainNav .inner{background:#1C1C1E!important;
+ border-color:#2C2C2E!important}
+html.hd-black[data-theme="dark"] #mainNav .tab{color:#A7A7AD!important;background:transparent!important}
+html.hd-black[data-theme="dark"] #mainNav .tab[aria-selected="true"]{
+ color:#FFF8F0!important;background:#9C5527!important}
+html.hd-black[data-theme="dark"] .menu-btn,html.hd-black[data-theme="dark"] .btn-ghost,
+html.hd-black[data-theme="dark"] .hd-sec-head .back,html.hd-black[data-theme="dark"] .back,
+html.hd-black[data-theme="dark"] .menu-close,html.hd-black[data-theme="dark"] .hd-lang-btn,
+html.hd-black[data-theme="dark"] [data-hd47-back],html.hd-black[data-theme="dark"] [data-hd45-back],
+html.hd-black[data-theme="dark"] .hd-guide-x{
+ background:#1C1C1E!important;border-color:#2C2C2E!important;
+ color:#E8A468!important;box-shadow:none!important}
+html.hd-black[data-theme="dark"] .fab,html.hd-black[data-theme="dark"] .btn-primary{
+ background:linear-gradient(150deg,#E8A468,#9C5527)!important;
+ border-color:#2C2C2E!important;color:#FFF8F0!important}
+html.hd-black[data-theme="dark"] .hd-sec-head .hd-date,html.hd-black[data-theme="dark"] .hd-logo .hd-date,
+html.hd-black[data-theme="dark"] #reminderList .card .meta,
+html.hd-black[data-theme="dark"] .money-hero .lbl,html.hd-black[data-theme="dark"] .money-hero small,
+html.hd-black[data-theme="dark"] .money-hero .money-count,html.hd-black[data-theme="dark"] .money-sum .lbl,
+html.hd-black[data-theme="dark"] .money-hero h3,html.hd-black[data-theme="dark"] .muted,html.hd-black[data-theme="dark"] small{
+ color:#A7A7AD!important}
+html.hd-black[data-theme="dark"] .hd-bal,html.hd-black[data-theme="dark"] .hd-amt,html.hd-black[data-theme="dark"] .hd-row .ic,
+html.hd-black[data-theme="dark"] #reminderList .group-head h3,html.hd-black[data-theme="dark"] .hd-empty .tpl-link,
+html.hd-black[data-theme="dark"] .money-hero .money-sum .pos,
+html.hd-black[data-theme="dark"] .money-hero .money-line .in,
+html.hd-black[data-theme="dark"] .money-balance.pos,html.hd-black[data-theme="dark"] #qcMicBtn,
+html.hd-black[data-theme="dark"] .fab-wrap>span,html.hd-black[data-theme="dark"] .next-up .days small{
+ color:#E8A468!important}
+html.hd-black[data-theme="dark"] .neg,html.hd-black[data-theme="dark"] .money-balance.neg,
+html.hd-black[data-theme="dark"] .overdue,html.hd-black[data-theme="dark"] .danger{color:#FF453A!important}
+html.hd-black[data-theme="dark"] .lang-chip{background:#1C1C1E;border-color:#2C2C2E;color:#FFF8F0}
+html.hd-black[data-theme="dark"] .lang-chip[aria-pressed="true"]{
+ background:linear-gradient(150deg,#E8A468,#9C5527);
+ border-color:#E8A468;color:#FFF8F0}
+html.hd-black[data-theme="dark"] .toast{background:#FFF8F0;color:#000000}
+html.hd-black[data-theme="dark"] .hd-entry-art{background-color:#000000!important;
+ -webkit-mask-image:radial-gradient(ellipse 58% 62% at 50% 50%,#000 34%,transparent 70%)!important;
+ mask-image:radial-gradient(ellipse 58% 62% at 50% 50%,#000 34%,transparent 70%)!important}
+html.hd-black[data-theme="dark"] .hd-empty img,html.hd-black[data-theme="dark"] #hdEmptyArt img,
+html.hd-black[data-theme="dark"] #moneyListWrap .empty img,html.hd-black[data-theme="dark"] .hd-slide .hd-art,
+html.hd-black[data-theme="dark"] .hd-art,html.hd-black[data-theme="dark"] .empty img,
+html.hd-black[data-theme="dark"] .hd-intro .hd-slide img.hd-art,
+html.hd-black[data-theme="dark"] #view-money .empty img,
+html.hd-black[data-theme="dark"] .hd-track .hd-slide:first-child .hd-art{
+ filter:brightness(.78) saturate(.9)!important;opacity:.98;
+ -webkit-mask-image:radial-gradient(ellipse 58% 62% at 50% 50%,#000 34%,transparent 70%)!important;
+ mask-image:radial-gradient(ellipse 58% 62% at 50% 50%,#000 34%,transparent 70%)!important}
+/* hub buttons same size as intro start button, all themes */
+.hd-overlay:has(.hd-stage) .hd-row{
+ height:52px!important;min-height:52px!important;max-height:52px!important;
+ border-radius:18px!important;padding:8px 16px!important;
+ font-size:17px;font-weight:700}
+.hd-overlay:has(.hd-stage) .hd-row .ic{
+ width:36px!important;height:36px!important;flex:0 0 36px!important}
+.hd-overlay:has(.hd-stage) .hd-row .ic svg{width:20px;height:20px}
 </style>
 
 </html>
