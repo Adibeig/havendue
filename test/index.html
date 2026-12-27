@@ -18,7 +18,8 @@
 /* Apply the saved appearance before first paint so there is no flash. */
 (function(){
   try{
-    var pref = localStorage.getItem("havendue.appearance.v1");
+    var pref = localStorage.getItem("havendue.appearance.v1"); /* hd85-default */
+    if (["system","light","dark","black"].indexOf(pref) < 0) pref = "black";
     var savedLang = localStorage.getItem("havendue.language.v1");
     if (["en","fa","nl","es","ar","tr"].indexOf(savedLang) >= 0) {
       document.documentElement.lang = savedLang;
@@ -6912,7 +6913,7 @@ function locale(){ return langDef(lang).locale; }
    Dates are always stored as Gregorian ISO (YYYY-MM-DD); the chosen
    calendar only changes how they are shown and picked. */
 function defaultCalendarFor(langId){ return langId === "fa" ? "persian" : "gregory"; }
-var appearancePref = "system";
+var appearancePref = "black"; /* hd85-default */
 try {
   var storedAppearance = localStorage.getItem(APPEARANCE_KEY);
   if (["system","light","dark","black"].indexOf(storedAppearance) >= 0) /* hd83 */
@@ -16323,7 +16324,7 @@ function showIntro(){
       };
     });
   }
-  function finish(){try{localStorage.setItem("havendue.intro.v69","1");}catch(e){}closeOv(d);showHub();}
+  function finish(){try{localStorage.setItem("havendue.intro.v70","1");}catch(e){}closeOv(d);showHub();}
   render();
 }
 function showGuide(kind){
@@ -16427,8 +16428,8 @@ function init(){
   addGuideBadges();ctxField();moneyIcon();hdLayout();
   var forceIntro=false;
   try{forceIntro=/(?:[?&]intro=1(?:&|$))/.test(location.search)||location.hash==="#intro";}catch(e){}
-  if(forceIntro){try{localStorage.removeItem("havendue.intro.v69");}catch(e){}}
-  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v69");}catch(e){}
+  if(forceIntro){try{localStorage.removeItem("havendue.intro.v70");}catch(e){}}
+  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v70");}catch(e){}
   if(forceIntro||!seen)showIntro();else showHub();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,350);});
@@ -26301,6 +26302,29 @@ html.hd-black[data-theme="dark"] .hd-track .hd-slide:first-child .hd-art{
 .hd-overlay:has(.hd-stage) .hd-row .ic{
  width:36px!important;height:36px!important;flex:0 0 36px!important}
 .hd-overlay:has(.hd-stage) .hd-row .ic svg{width:20px;height:20px}
+</style>
+
+
+<!-- hd-fix85: default black, sheets black palette -->
+<style>
+/* premium advanced tools + sheets: exact black palette */
+html.hd-black[data-theme="dark"] #hd47Page{background:#000000!important;color:#FFF8F0}
+html.hd-black[data-theme="dark"] .hd47-head{background:rgba(0,0,0,.94)!important;color:#FFF8F0}
+html.hd-black[data-theme="dark"] #hd47Page .money-card,
+html.hd-black[data-theme="dark"] #hd47Page .report-grid .money-card{
+ background:#1C1C1E!important;border:1px solid #2C2C2E!important;color:#FFF8F0}
+html.hd-black[data-theme="dark"] .hd47-back{
+ background:#1C1C1E!important;border-color:#2C2C2E!important;color:#E8A468!important}
+html.hd-black[data-theme="dark"] #premiumOverlay,html.hd-black[data-theme="dark"] #invoiceOverlay,
+html.hd-black[data-theme="dark"] #invoicePreviewOverlay,html.hd-black[data-theme="dark"] #formOverlay,
+html.hd-black[data-theme="dark"] #confirmOverlay,html.hd-black[data-theme="dark"] #categoryOverlay,
+html.hd-black[data-theme="dark"] #pinOverlay,html.hd-black[data-theme="dark"] #photoOverlay,
+html.hd-black[data-theme="dark"] #hd41Overlay,html.hd-black[data-theme="dark"] #moneyGuideOverlay,
+html.hd-black[data-theme="dark"] #menuOverlay{
+ background:rgba(0,0,0,.72)!important;color:#FFF8F0}
+html.hd-black[data-theme="dark"] .hd-pop-card,html.hd-black[data-theme="dark"] .hd-choice-sheet,
+html.hd-black[data-theme="dark"] .money-card,html.hd-black[data-theme="dark"] .report-card{
+ background:#1C1C1E!important;border-color:#2C2C2E!important;color:#FFF8F0}
 </style>
 
 </html>
