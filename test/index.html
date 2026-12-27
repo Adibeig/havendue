@@ -16324,7 +16324,7 @@ function showIntro(){
       };
     });
   }
-  function finish(){try{localStorage.setItem("havendue.intro.v72","1");}catch(e){}closeOv(d);showHub();}
+  function finish(){try{localStorage.setItem("havendue.intro.v73","1");}catch(e){}closeOv(d);showHub();}
   render();
 }
 function showGuide(kind){
@@ -16428,8 +16428,8 @@ function init(){
   addGuideBadges();ctxField();moneyIcon();hdLayout();
   var forceIntro=false;
   try{forceIntro=/(?:[?&]intro=1(?:&|$))/.test(location.search)||location.hash==="#intro";}catch(e){}
-  if(forceIntro){try{localStorage.removeItem("havendue.intro.v72");}catch(e){}}
-  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v72");}catch(e){}
+  if(forceIntro){try{localStorage.removeItem("havendue.intro.v73");}catch(e){}}
+  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v73");}catch(e){}
   if(forceIntro||!seen)showIntro();else showHub();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,350);});
@@ -26434,6 +26434,47 @@ html.hd-black[data-theme="dark"] .hd-intro{
 }
 html.hd-black[data-theme="dark"] .hd-overlay:has(.hd-stage) .hd-entry-art{
  flex:1 1 auto!important;min-height:110px!important;height:auto!important;
+}
+</style>
+
+
+
+
+
+
+
+<!-- hd-fix88: empty-state + all action buttons liquid glass radius/border -->
+<style>
+/* every action button: same 30px radius + 1px glass border */
+.btn,.hd-next,.hd-save,.hd-choice-btn,.hd-money-link,.inv-act,
+.money-add-another,.tpl-link,.hd-money-cta,.hd71-first-btn,
+.hd-empty .hd-next,.hd-empty .tpl-link,#moneyListWrap .empty .hd-money-cta,
+.link-btn,.cat-dd-btn,.money-guide-btn,.hd-lang-btn,.inv-tpl-btn,
+.photo-view-btn,.hd47-entry,.hd-skip,.money-type,.money-type button,.tpl,.hd-more-btn,.guide-badge,.hd-premium-card,.hd-pop-btns button,.qc-btns button,.row-btns button,
+.data-btns button,.photo-btns button,.recovery-btns button,
+html.hd-black[data-theme="dark"] .tpl-link,
+body.hd-qc-open #quickCapture #hdQcMic,body.hd-qc-open #quickCapture #qcCheckBtn,
+body.hd-qc-open #quickCapture #qcStopBtn,#quickCapture .qc-btns>button,
+html.hd-black[data-theme="dark"] .hd-money-cta{
+ border-radius:30px!important;
+ border:1px solid var(--hd87-border)!important;
+ backdrop-filter:blur(18px) saturate(160%);
+ -webkit-backdrop-filter:blur(18px) saturate(160%);
+}
+/* secondary empty-state button: glass fill like hub */
+.tpl-link,.hd-empty .tpl-link,.link-btn,.cat-dd-btn,.money-guide-btn,
+.hd-lang-btn,.inv-tpl-btn,.photo-view-btn,.hd-more-btn{
+ background:var(--hd87-bg)!important;
+ box-shadow:var(--hd87-sh)!important;
+ color:var(--hd87-ic)!important;
+}
+/* primary empty-state CTAs: amber fill + liquid border/highlight */
+.hd-money-cta,.hd71-first-btn,#moneyListWrap .empty .hd-money-cta,
+.hd-empty .hd-next{
+ background:linear-gradient(150deg,#E8A468,#9C5527)!important;
+ border:1px solid var(--hd87-border)!important;
+ color:#FFF8F0!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px rgba(0,0,0,.10),0 14px 30px rgba(156,85,39,.35)!important;
 }
 </style>
 
