@@ -16217,7 +16217,7 @@ function showIntro(){
       };
     });
   }
-  function finish(){try{localStorage.setItem("havendue.intro.v64","1");}catch(e){}closeOv(d);showHub();}
+  function finish(){try{localStorage.setItem("havendue.intro.v65","1");}catch(e){}closeOv(d);showHub();}
   render();
 }
 function showGuide(kind){
@@ -16321,8 +16321,8 @@ function init(){
   addGuideBadges();ctxField();moneyIcon();hdLayout();
   var forceIntro=false;
   try{forceIntro=/(?:[?&]intro=1(?:&|$))/.test(location.search)||location.hash==="#intro";}catch(e){}
-  if(forceIntro){try{localStorage.removeItem("havendue.intro.v64");}catch(e){}}
-  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v64");}catch(e){}
+  if(forceIntro){try{localStorage.removeItem("havendue.intro.v65");}catch(e){}}
+  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v65");}catch(e){}
   if(forceIntro||!seen)showIntro();else showHub();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,350);});
@@ -25178,6 +25178,107 @@ function init(){paint();
   {childList:true,subtree:true});
  document.addEventListener("click",function(){setTimeout(paint,60);},true);
  setInterval(paint,700);}
+if(document.readyState==="loading")
+ document.addEventListener("DOMContentLoaded",init);
+else init();
+})();
+</script>
+
+
+
+<!-- hd-fix80: language repaint of once-created nodes + empty spacing -->
+<style>
+/* 2) balanced empty states, centered between header and dock */
+#hdEmptyArt,#moneyListWrap .empty{
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;text-align:center;
+ min-height:calc(100dvh - 206px);
+ margin-top:0!important;padding:0 6px!important}
+#hdEmptyArt img,#moneyListWrap .empty img{
+ width:min(68vw,240px);height:auto;max-height:240px;
+ object-fit:contain;margin:0 auto}
+#hdEmptyArt br{display:none}
+#hdEmptyArt .hd-next,#hdEmptyArt .tpl-link{width:100%;max-width:340px}
+#hdEmptyArt .tpl-link{margin-top:12px}
+body.hd71-money-first #view-money{padding-bottom:0!important}
+main.wrap:has(>#view-home:not([hidden])),
+main.wrap:has(>#view-money:not([hidden])){
+ padding-bottom:104px!important}
+#moneyListWrap .empty .hd71-first-btn{width:100%;max-width:340px}
+</style>
+<script>
+(function(){
+"use strict";
+var L={
+ fa:{rem:"یادآوری‌ها",money:"دخل‌وخرج",guide:"💡 راهنما",menu:"منو",
+  h:"هنوز یادآوری نداری",p:"اولین موعدت رو بذار؛ ما سر وقت خبرت می‌کنیم.",
+  add:"افزودن اولین یادآوری",tpl:"از قالب‌های آماده شروع کن"},
+ en:{rem:"Reminders",money:"Income & expenses",guide:"💡 Guide",menu:"Menu",
+  h:"No reminders yet",p:"Add your first deadline; we remind you in time.",
+  add:"Add first reminder",tpl:"Start from a template"},
+ nl:{rem:"Herinneringen",money:"Inkomsten & uitgaven",guide:"💡 Gids",menu:"Menu",
+  h:"Nog geen herinneringen",p:"Voeg je eerste deadline toe; wij herinneren je op tijd.",
+  add:"Eerste herinnering toevoegen",tpl:"Start met een sjabloon"},
+ es:{rem:"Recordatorios",money:"Ingresos y gastos",guide:"💡 Guía",menu:"Menú",
+  h:"Aún no hay recordatorios",p:"Añade tu primera fecha; te recordamos a tiempo.",
+  add:"Añadir primer recordatorio",tpl:"Empieza con una plantilla"},
+ ar:{rem:"التذكيرات",money:"الدخل والمصاريف",guide:"💡 الدليل",menu:"القائمة",
+  h:"لا تذكيرات بعد",p:"أضف أول موعد؛ نذكّرك في الوقت المناسب.",
+  add:"أضف أول تذكير",tpl:"ابدأ من قالب جاهز"},
+ tr:{rem:"Hatırlatıcılar",money:"Gelir ve gider",guide:"💡 Rehber",menu:"Menü",
+  h:"Henüz hatırlatıcı yok",p:"İlk tarihini ekle; zamanında hatırlatalım.",
+  add:"İlk hatırlatıcıyı ekle",tpl:"Hazır şablonla başla"}};
+function lang(){var l=(document.documentElement.lang||"en").slice(0,2);
+ return L[l]?l:"en";}
+function setText(el,txt){if(el&&txt&&el.textContent!==txt)el.textContent=txt;}
+function dateTxt(){
+ try{
+  var cal=localStorage.getItem("havendue.calendar.v1")||
+   (lang()==="fa"?"persian":"gregory");
+  var loc={fa:"fa-IR",en:"en-US",nl:"nl-NL",es:"es-ES",
+   ar:"ar-EG",tr:"tr-TR"}[lang()]||"en-US";
+  return new Intl.DateTimeFormat(loc,{weekday:"long",day:"numeric",
+   month:"long",calendar:cal}).format(new Date());
+ }catch(e){return "";}
+}
+var lastLang="";
+function paint(){
+ var s=L[lang()];
+ /* section headers (created once by hdLayout) */
+ [["view-home",s.rem],["view-money",s.money]].forEach(function(pair){
+  var view=document.getElementById(pair[0]);if(!view)return;
+  var head=view.querySelector(".hd-sec-head");if(!head)return;
+  setText(head.querySelector("h2"),pair[1]);
+  setText(head.querySelector(".guide-badge"),s.guide);
+  setText(head.querySelector(".hd-date"),dateTxt());
+ });
+ /* dock menu tab (created once) + dock labels */
+ var menu=document.querySelector("#hdTabMenu .tab-label");
+ setText(menu,s.menu);
+ var homeLbl=document.querySelector("#tab-home span:last-child");
+ if(homeLbl&&homeLbl.textContent.trim())setText(homeLbl,s.rem);
+ var monLbl=document.querySelector("#tab-money span:last-child");
+ if(monLbl&&monLbl.textContent.trim())setText(monLbl,s.money);
+ /* reminders empty art (created once) */
+ var art=document.getElementById("hdEmptyArt");
+ if(art){
+  setText(art.querySelector("h3"),s.h);
+  setText(art.querySelector("p"),s.p);
+  setText(art.querySelector(".hd-next"),s.add);
+  setText(art.querySelector(".tpl-link"),s.tpl);
+ }
+ lastLang=lang();
+}
+function init(){
+ paint();
+ new MutationObserver(function(){
+  if(lang()!==lastLang)setTimeout(paint,30);
+ }).observe(document.documentElement,
+  {attributes:true,attributeFilter:["lang"]});
+ setInterval(function(){if(lang()!==lastLang)paint();},500);
+ document.addEventListener("click",function(){
+  setTimeout(paint,120);setTimeout(paint,700);},true);
+}
 if(document.readyState==="loading")
  document.addEventListener("DOMContentLoaded",init);
 else init();
