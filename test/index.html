@@ -16324,7 +16324,7 @@ function showIntro(){
       };
     });
   }
-  function finish(){try{localStorage.setItem("havendue.intro.v74","1");}catch(e){}closeOv(d);showHub();}
+  function finish(){try{localStorage.setItem("havendue.intro.v75","1");}catch(e){}closeOv(d);showHub();}
   render();
 }
 function showGuide(kind){
@@ -16428,8 +16428,8 @@ function init(){
   addGuideBadges();ctxField();moneyIcon();hdLayout();
   var forceIntro=false;
   try{forceIntro=/(?:[?&]intro=1(?:&|$))/.test(location.search)||location.hash==="#intro";}catch(e){}
-  if(forceIntro){try{localStorage.removeItem("havendue.intro.v74");}catch(e){}}
-  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v74");}catch(e){}
+  if(forceIntro){try{localStorage.removeItem("havendue.intro.v75");}catch(e){}}
+  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v75");}catch(e){}
   if(forceIntro||!seen)showIntro();else showHub();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,350);});
@@ -26514,5 +26514,182 @@ html[lang="fa"] .next-up .next-title,html[lang="ar"] .next-up .next-title,
 html[lang="fa"] .tpl .tpl-title,html[lang="ar"] .tpl .tpl-title,
 html[lang="fa"] .filter-title,html[lang="ar"] .filter-title{font-family:var(--hd-font-fa)}
 </style>
+
+
+
+
+
+<!-- hd-fix90: notif on/off side by side, smaller, 6 langs, 3 themes -->
+<style>
+#notifCard .hd64-notif-top{display:flex;align-items:stretch;gap:8px;margin-bottom:8px}
+#notifCard .hd64-notif-top .hd90-btn{flex:1 1 0!important;min-width:0!important;
+ width:auto!important;min-height:48px!important;padding:10px 8px!important;
+ font-size:15px!important;font-weight:800;border-radius:30px!important;
+ white-space:normal;line-height:1.35;cursor:pointer;
+ border:1px solid rgba(255,248,240,.35);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.18);
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#notifCard .hd90-on{background:linear-gradient(160deg,#C97A3D,#9C5527)!important;color:#FFF8F0!important}
+#notifCard .hd90-off{background:rgba(255,248,240,.72)!important;color:#3B2A20!important;
+ border-color:rgba(156,85,39,.35)!important}
+html[data-theme="dark"] #notifCard .hd90-off{background:rgba(255,248,240,.10)!important;
+ color:#F0DCC4!important;border-color:rgba(232,164,104,.35)!important}
+html.hd-black[data-theme="dark"] #notifCard .hd90-off{background:#1C1C1E!important;
+ color:#FFF8F0!important;border-color:#2C2C2E!important}
+html.hd-black[data-theme="dark"] #notifCard .hd90-on{
+ background:linear-gradient(160deg,#C97A3D,#9C5527)!important;color:#FFF8F0!important}
+#notifCard .hd90-btn[aria-pressed="true"]{outline:2px solid #E8A468;outline-offset:1px;opacity:1}
+#notifCard .hd90-btn[aria-pressed="false"]{opacity:.72}
+#notifCard .hd64-help{flex:0 0 44px!important;width:44px!important;max-width:44px!important;
+ height:48px!important;border-radius:30px!important}
+#notifCard .hd90-note{font-size:12.5px;line-height:1.7;margin:2px 4px 8px;opacity:.85}
+/* FAB (56px, bottom:116px) must never cover last row: scroll clearance */
+html{scroll-padding-bottom:196px!important}
+#view-money,#view-home{padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))!important}
+#moneyListWrap,#reminderList{padding-bottom:24px!important}
+body.hd71-money-first #view-money{padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))!important}
+</style>
+<script>
+(function(){
+"use strict";
+var OFF_KEY="havendue.notifOff.v1";
+var L={
+ en:{on:"Turn on",off:"Turn off",help:"Help",
+  note:"Turning off stops notifications in the app and removes push data from the server. The phone permission itself stays in your phone settings.",
+  offDone:"Notifications are off in the app."},
+ fa:{on:"روشن‌کردن",off:"خاموش‌کردن",help:"راهنما",
+  note:"خاموش‌کردن، نوتیفیکیشن‌ها را در اپ متوقف می‌کند و داده‌ی پوش را از سرور حذف می‌کند. اجازه‌ی خودِ گوشی در تنظیمات گوشی می‌ماند.",
+  offDone:"نوتیفیکیشن در اپ خاموش شد."},
+ nl:{on:"Aanzetten",off:"Uitzetten",help:"Help",
+  note:"Uitzetten stopt meldingen in de app en verwijdert pushgegevens van de server. De toestemming van de telefoon zelf blijft in je telefooninstellingen.",
+  offDone:"Meldingen staan uit in de app."},
+ es:{on:"Activar",off:"Desactivar",help:"Ayuda",
+  note:"Desactivar detiene las notificaciones en la app y elimina los datos push del servidor. El permiso del teléfono permanece en los ajustes del teléfono.",
+  offDone:"Notificaciones desactivadas en la app."},
+ ar:{on:"تفعيل",off:"إيقاف",help:"مساعدة",
+  note:"الإيقاف يوقف الإشعارات في التطبيق ويحذف بيانات الدفع من الخادم. إذن الهاتف نفسه يبقى في إعدادات الهاتف.",
+  offDone:"تم إيقاف الإشعارات في التطبيق."},
+ tr:{on:"Aç",off:"Kapat",help:"Yardım",
+  note:"Kapatmak, uygulamadaki bildirimleri durdurur ve push verilerini sunucudan siler. Telefonun kendi izni telefon ayarlarında kalır.",
+  offDone:"Bildirimler uygulamada kapatıldı."}};
+function lang(){var l=(document.documentElement.lang||"en").slice(0,2);return L[l]?l:"en";}
+function T(){return L[lang()];}
+function isOff(){try{return localStorage.getItem(OFF_KEY)==="1";}catch(e){return false;}}
+function setOff(v){try{v?localStorage.setItem(OFF_KEY,"1"):localStorage.removeItem(OFF_KEY);}catch(e){}}
+function perm(){try{return ("Notification" in window&&Notification.permission)||"unsupported";}catch(e){return "unsupported";}}
+
+/* gate in-app sends + (re)subscribe while off */
+["sendNotification","checkNotifications","subscribePush"].forEach(function(name){
+ var orig=window[name];
+ if(typeof orig!=="function"||orig.__hd90)return;
+ var wrapped=function(){if(isOff())return false;return orig.apply(this,arguments);};
+ wrapped.__hd90=true;
+ try{window[name]=wrapped;}catch(e){}
+});
+
+function ensureBtn(top,card,attr,label,cls,pressed){
+ var b=top.querySelector("["+attr+"]")||card.querySelector("["+attr+"]");
+ if(!b){b=document.createElement("button");b.type="button";b.setAttribute(attr,"");}
+ if(b.parentNode!==top)top.appendChild(b);
+ if(b.className!==cls)b.className=cls;
+ if(b.textContent!==label)b.textContent=label;
+ var p=String(!!pressed);
+ if(b.getAttribute("aria-pressed")!==p)b.setAttribute("aria-pressed",p);
+ return b;
+}
+/* ---- translation leakage: one-time-built nodes relabeled on switch ---- */
+var LEAK={
+ en:{free:"Free plan",up:"Upgrade to Premium 🔒",foot:"HavenDue · v1.5.7",
+  slogan:"Leave your busy mind to HavenDue",rem:"Reminders",money:"Income & expenses"},
+ fa:{free:"پلن رایگان",up:"ارتقا به پریمیوم 🔒",foot:"HavenDue نسخه ۱.۵.۷",
+  slogan:"شلوغی ذهنت رو<br>بسپار به HavenDue",rem:"یادآوری‌ها",money:"دخل‌وخرج"},
+ nl:{free:"Gratis plan",up:"Upgrade naar Premium 🔒",foot:"HavenDue · v1.5.7",
+  slogan:"Laat je drukke hoofd aan HavenDue",rem:"Herinneringen",money:"Inkomsten & uitgaven"},
+ es:{free:"Plan gratuito",up:"Pasar a Premium 🔒",foot:"HavenDue · v1.5.7",
+  slogan:"Deja tu mente ocupada a HavenDue",rem:"Recordatorios",money:"Ingresos y gastos"},
+ ar:{free:"الخطة المجانية",up:"الترقية إلى بريميوم 🔒",foot:"HavenDue · v1.5.7",
+  slogan:"اترك ذهنك المزدحم لـ HavenDue",rem:"التذكيرات",money:"الدخل والمصاريف"},
+ tr:{free:"Ücretsiz plan",up:"Premium'a yükselt 🔒",foot:"HavenDue · v1.5.7",
+  slogan:"Yoğun zihnini HavenDue'ya bırak",rem:"Hatırlatıcılar",money:"Gelir ve gider"}};
+function setTxt(el,txt){if(el&&el.textContent!==txt)el.textContent=txt;}
+function paintLeaks(){
+ var s=LEAK[lang()];
+ var card=document.querySelector("#menuOverlay .hd-premium-card");
+ if(card){
+  setTxt(card.querySelector("b"),s.free);
+  setTxt(card.querySelector("p"),s.up);
+  if(card.dataset.hd37!==lang())card.dataset.hd37=lang();
+ }
+ setTxt(document.querySelector("#menuOverlay .menu-foot"),s.foot);
+ var slogan=document.querySelector(".hd-slogan");
+ if(slogan&&slogan.innerHTML!==s.slogan)slogan.innerHTML=s.slogan;
+ setTxt(document.querySelector("#hdGoRem b"),s.rem);
+ setTxt(document.querySelector("#hdGoMoney b"),s.money);
+ var dateEl=document.querySelector(".hd-logo .hd-date");
+ if(dateEl){
+  try{
+   var cal=localStorage.getItem("havendue.calendar.v1")||
+    (lang()==="fa"?"persian":"gregory");
+   var loc={fa:"fa-IR",en:"en-US",nl:"nl-NL",es:"es-ES",ar:"ar-EG",tr:"tr-TR"}[lang()];
+   setTxt(dateEl,new Intl.DateTimeFormat(loc,
+    {weekday:"long",day:"numeric",month:"long",calendar:cal}).format(new Date()));
+  }catch(e){}
+ }
+}
+function paint(){
+ paintLeaks();
+ var card=document.getElementById("notifCard");if(!card)return;
+ var top=card.querySelector(".hd64-notif-top");
+ if(!top){top=document.createElement("div");top.className="hd64-notif-top";
+  card.insertBefore(top,card.firstChild);}
+ else if(top.parentNode!==card||card.firstChild!==top)
+  card.insertBefore(top,card.firstChild);
+ var onActive=perm()==="granted"&&!isOff();
+ var onBtn=ensureBtn(top,card,"data-notif-enable",T().on,"btn btn-teal hd90-btn hd90-on",onActive);
+ var offBtn=ensureBtn(top,card,"data-notif-disable",T().off,"btn hd90-btn hd90-off",!onActive);
+ /* order: on, off, ? */
+ if(top.children[0]!==onBtn)top.insertBefore(onBtn,top.firstChild);
+ if(onBtn.nextSibling!==offBtn)top.insertBefore(offBtn,onBtn.nextSibling);
+ var help=top.querySelector(".hd64-help");
+ if(help&&offBtn.nextSibling!==help)top.appendChild(help);
+ if(help&&help.getAttribute("aria-label")!==T().help)
+  help.setAttribute("aria-label",T().help);
+ var note=card.querySelector(".hd90-note");
+ if(!note){note=document.createElement("p");note.className="hd90-note";}
+ if(note.textContent!==T().note)note.textContent=T().note;
+ if(top.nextSibling!==note)card.insertBefore(note,top.nextSibling);
+}
+/* pointerdown capture on window runs before the older click handlers:
+   set/clear the off-flag first, then they unsubscribe / request permission */
+window.addEventListener("pointerdown",function(e){
+ var t=e.target;if(!t.closest)return;
+ if(t.closest("#notifCard [data-notif-disable]")){
+  setOff(true);setTimeout(paint,400);
+ }else if(t.closest("#notifCard [data-notif-enable]")){
+  setOff(false);setTimeout(paint,400);
+ }
+},true);
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t.closest)return;
+ /* keyboard activation has no pointerdown */
+ if(t.closest("#notifCard [data-notif-disable]"))setOff(true);
+ else if(t.closest("#notifCard [data-notif-enable]"))setOff(false);
+ else return;
+ setTimeout(paint,400);
+},true);
+var queued=false;
+function queue(){if(queued)return;queued=true;
+ requestAnimationFrame(function(){queued=false;paint();});}
+function init(){paint();
+ new MutationObserver(queue).observe(document.body,
+  {childList:true,subtree:true,characterData:true});
+ new MutationObserver(queue).observe(document.documentElement,
+  {attributes:true,attributeFilter:["lang","data-theme","class"]});
+ setInterval(paint,600);}
+if(document.readyState==="loading")
+ document.addEventListener("DOMContentLoaded",init);
+else init();
+})();
+</script>
 
 </html>
