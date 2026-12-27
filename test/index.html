@@ -16324,7 +16324,7 @@ function showIntro(){
       };
     });
   }
-  function finish(){try{localStorage.setItem("havendue.intro.v75","1");}catch(e){}closeOv(d);showHub();}
+  function finish(){try{localStorage.setItem("havendue.intro.v76","1");}catch(e){}closeOv(d);showHub();}
   render();
 }
 function showGuide(kind){
@@ -16428,8 +16428,8 @@ function init(){
   addGuideBadges();ctxField();moneyIcon();hdLayout();
   var forceIntro=false;
   try{forceIntro=/(?:[?&]intro=1(?:&|$))/.test(location.search)||location.hash==="#intro";}catch(e){}
-  if(forceIntro){try{localStorage.removeItem("havendue.intro.v75");}catch(e){}}
-  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v75");}catch(e){}
+  if(forceIntro){try{localStorage.removeItem("havendue.intro.v76");}catch(e){}}
+  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v76");}catch(e){}
   if(forceIntro||!seen)showIntro();else showHub();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,350);});
@@ -26708,5 +26708,71 @@ if(document.readyState==="loading")
 else init();
 })();
 </script>
+
+
+
+
+
+<!-- hd-fix91: empty states fit one screen; black palette all sheets/forms -->
+<style>
+/* --- empty states: one screen, no scroll, buttons above dock --- */
+#view-home:has(.hd-empty),
+body.hd-money-empty #view-money,
+body.hd71-money-first #view-money{
+ padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+body.hd-money-empty #moneyBanner{display:none!important}
+.hd-empty,#moneyListWrap .empty{
+ display:flex!important;flex-direction:column;align-items:center;
+ height:calc(100dvh - 196px - env(safe-area-inset-bottom,0px));
+ min-height:0!important;margin-top:0!important;padding:0 6px!important;
+ box-sizing:border-box}
+.hd-empty img,#moneyListWrap .empty img{
+ flex:1 1 0;min-height:0;width:100%;max-width:min(72vw,300px);
+ height:auto;max-height:none;object-fit:contain}
+.hd-empty h3,#moneyListWrap .empty h3{flex:none;margin:10px 0 4px}
+.hd-empty p,#moneyListWrap .empty p{flex:none;margin:0 0 6px}
+.hd-empty .hd-next,.hd-empty .tpl-link,#moneyListWrap .empty .hd-money-cta{
+ flex:none;width:min(340px,92vw);max-width:min(340px,92vw)}
+.hd-empty .hd-next{margin:12px auto 0!important}
+.hd-empty .tpl-link{margin:12px auto 0!important}
+#moneyListWrap .empty .hd-money-cta{margin:14px auto 0!important}
+/* root cause of leftover scroll: .wrap bottom padding 190px (FAB
+   clearance for lists) also applied on empty screens */
+body:not(.hd-has-rems) main.wrap:has(>#view-home:not([hidden]) .hd-empty),
+body.hd-money-empty main.wrap:has(>#view-money:not([hidden])){
+ padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+/* top heading smaller (was 20px since redesign; original app was 26px) */
+.hd-sec-head h2{font-size:17px!important}
+.hd-empty h3,#moneyListWrap .empty h3{font-size:18px!important}
+.hd-empty p,#moneyListWrap .empty p{font-size:14px!important}
+/* audit: template category chips one row (was wrapping سلامتی alone) */
+.hd-tpl-chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+.hd-tpl-chips::-webkit-scrollbar{display:none}
+.hd-tpl-chips button{flex:none;padding-inline:13px!important;font-size:13.5px!important}
+/* --- black theme: every sheet/form/page on exact black palette --- */
+html.hd-black[data-theme="dark"] body.hd-money-form-open #moneyFormCard,
+html.hd-black[data-theme="dark"] .hd-form-page,
+html.hd-black[data-theme="dark"] .hd-slide,
+html.hd-black[data-theme="dark"] #hd43Page,
+html.hd-black[data-theme="dark"] #hd45Page,
+html.hd-black[data-theme="dark"] #hd47Page,
+html.hd-black[data-theme="dark"] .hd-pop-card{
+ background:#000000!important;color:#FFF8F0}
+html.hd-black[data-theme="dark"] #moneyFormCard .hd-form-inner{
+ background:transparent!important}
+html.hd-black[data-theme="dark"] .hd41-sheet,
+html.hd-black[data-theme="dark"] .hd63-card,
+html.hd-black[data-theme="dark"] #hdRemCatList,
+html.hd-black[data-theme="dark"] .cat-dd-btn,
+html.hd-black[data-theme="dark"] #moneyFormCard .money-type,
+html.hd-black[data-theme="dark"] #moneyFormCard .btn-ghost{
+ background:#1C1C1E!important;border-color:#2C2C2E!important;
+ color:#FFF8F0;box-shadow:none!important}
+html.hd-black[data-theme="dark"] #moneyFormCard .money-type button{
+ color:#A7A7AD}
+html.hd-black[data-theme="dark"] #moneyFormCard .money-type button[aria-pressed="true"],
+html.hd-black[data-theme="dark"] #moneyFormCard .money-type button.active{
+ background:#9C5527!important;color:#FFF8F0!important}
+</style>
 
 </html>
