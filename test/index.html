@@ -16324,7 +16324,7 @@ function showIntro(){
       };
     });
   }
-  function finish(){try{localStorage.setItem("havendue.intro.v76","1");}catch(e){}closeOv(d);showHub();}
+  function finish(){try{localStorage.setItem("havendue.intro.v77","1");}catch(e){}closeOv(d);showHub();}
   render();
 }
 function showGuide(kind){
@@ -16428,8 +16428,8 @@ function init(){
   addGuideBadges();ctxField();moneyIcon();hdLayout();
   var forceIntro=false;
   try{forceIntro=/(?:[?&]intro=1(?:&|$))/.test(location.search)||location.hash==="#intro";}catch(e){}
-  if(forceIntro){try{localStorage.removeItem("havendue.intro.v76");}catch(e){}}
-  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v76");}catch(e){}
+  if(forceIntro){try{localStorage.removeItem("havendue.intro.v77");}catch(e){}}
+  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v77");}catch(e){}
   if(forceIntro||!seen)showIntro();else showHub();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,350);});
@@ -26774,5 +26774,8 @@ html.hd-black[data-theme="dark"] #moneyFormCard .money-type button[aria-pressed=
 html.hd-black[data-theme="dark"] #moneyFormCard .money-type button.active{
  background:#9C5527!important;color:#FFF8F0!important}
 </style>
+
+
+<!-- hd-fix92: intro flag v77 re-show -->
 
 </html>
