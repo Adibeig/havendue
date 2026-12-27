@@ -2360,6 +2360,28 @@ html.hd72-pin-locked #pinOverlay{display:flex!important;visibility:visible!impor
 }catch(e){}})();
 </script>
 
+
+
+
+
+
+
+
+<!-- hd-fix81-early: no old-UI flash before hub/intro (PIN exempt) -->
+<style>
+html.hd81-booting{background:#F3E7D7}
+html.hd81-booting[data-theme="dark"]{background:#241812}
+html.hd81-booting body>*:not(#pinOverlay):not(.hd-overlay){
+ visibility:hidden!important}
+</style>
+<script>
+(function(){try{
+ document.documentElement.classList.add("hd81-booting");
+ setTimeout(function(){
+  document.documentElement.classList.remove("hd81-booting");},4000);
+}catch(e){}})();
+</script>
+
 </head>
 <body class="boot">
 <div class="snowfall" id="snowfall" aria-hidden="true"></div>
@@ -4942,7 +4964,7 @@ en:{
   invTpl_dutch:"Dutch classic", invTplDesc_dutch:"Formal Dutch factuur with KvK, BTW and IBAN footer.",
   invTpl_modern:"Modern", invTplDesc_modern:"Bold colour header and a strong total block.",
   invTpl_minimal:"Minimal studio", invTplDesc_minimal:"Airy, centred, hairline rules.",
-  invTpl_trade:"Trade / vakman", invTplDesc_trade:"Project cards and a clear payment box. Made for trades.",
+  invTpl_trade:"Trade", invTplDesc_trade:"Project cards and a clear payment box. Made for trades.",
   invFreeNote:"Free includes the Simple template. Premium adds the Dutch and European templates, your own logo and colour, and unlimited invoices.",
   invItems:"Items", invItemDesc:"Description", invItemDescPh:"e.g. Painting living room walls",
   invQty:"Qty", invUnitPrice:"Unit price excl. VAT", invVat:"BTW / VAT",
@@ -5015,7 +5037,7 @@ fa:{
   invTpl_dutch:"کلاسیک هلندی", invTplDesc_dutch:"فاکتور رسمی هلندی با KvK و BTW و IBAN در پایین صفحه.",
   invTpl_modern:"مدرن", invTplDesc_modern:"سربرگ رنگی پررنگ و جمع نهایی برجسته.",
   invTpl_minimal:"مینیمال استودیویی", invTplDesc_minimal:"خلوت و وسط‌چین با خط‌های ظریف.",
-  invTpl_trade:"صنفی / vakman", invTplDesc_trade:"کارت پروژه و باکس پرداخت روشن؛ ساخته‌شده برای کارهای فنی و صنفی.",
+  invTpl_trade:"صنفی", invTplDesc_trade:"کارت پروژه و باکس پرداخت روشن؛ ساخته‌شده برای کارهای فنی و صنفی.",
   invFreeNote:"نسخه رایگان قالب «ساده» را دارد. پریمیوم قالب‌های هلندی و اروپایی، لوگو و رنگ خودتان و فاکتور نامحدود را اضافه می‌کند.",
   invItems:"اقلام", invItemDesc:"شرح", invItemDescPh:"مثلاً رنگ‌کردن دیوارهای نشیمن",
   invQty:"تعداد", invUnitPrice:"قیمت واحد بدون مالیات", invVat:"BTW / مالیات",
@@ -5161,7 +5183,7 @@ es:{
   invTpl_dutch:"Clásica holandesa", invTplDesc_dutch:"Factura holandesa formal con KvK, BTW e IBAN al pie.",
   invTpl_modern:"Moderna", invTplDesc_modern:"Cabecera de color intensa y bloque de total claro.",
   invTpl_minimal:"Minimal studio", invTplDesc_minimal:"Aireada, centrada, líneas finas.",
-  invTpl_trade:"Oficio / vakman", invTplDesc_trade:"Tarjetas de proyecto y bloque de pago claro. Para oficios.",
+  invTpl_trade:"Oficio", invTplDesc_trade:"Tarjetas de proyecto y bloque de pago claro. Para oficios.",
   invFreeNote:"El plan gratuito incluye la plantilla Sencilla. Premium añade las plantillas holandesas y europeas, tu logo y color, y facturas ilimitadas.",
   invItems:"Líneas", invItemDesc:"Descripción", invItemDescPh:"p. ej. Pintar las paredes del salón",
   invQty:"Cant.", invUnitPrice:"Precio sin IVA", invVat:"BTW / IVA",
@@ -5234,7 +5256,7 @@ ar:{
   invTpl_dutch:"هولندي كلاسيكي", invTplDesc_dutch:"فاتورة هولندية رسمية مع KvK وBTW وIBAN في الأسفل.",
   invTpl_modern:"حديث", invTplDesc_modern:"ترويسة ملوّنة قوية وكتلة مجموع واضحة.",
   invTpl_minimal:"مينيمال ستوديو", invTplDesc_minimal:"واسع ومتمركز وخطوط رفيعة.",
-  invTpl_trade:"حرفي / vakman", invTplDesc_trade:"بطاقات مشروع وكتلة دفع واضحة. مصمم للحرفيين.",
+  invTpl_trade:"حرفي", invTplDesc_trade:"بطاقات مشروع وكتلة دفع واضحة. مصمم للحرفيين.",
   invFreeNote:"تشمل الخطة المجانية القالب البسيط. ويضيف Premium القوالب الهولندية والأوروبية وشعارك ولونك وفواتير غير محدودة.",
   invItems:"البنود", invItemDesc:"الوصف", invItemDescPh:"مثال: دهان جدران غرفة المعيشة",
   invQty:"الكمية", invUnitPrice:"سعر الوحدة دون ضريبة", invVat:"BTW / الضريبة",
@@ -5307,7 +5329,7 @@ tr:{
   invTpl_dutch:"Hollanda klasiği", invTplDesc_dutch:"Altta KvK, BTW ve IBAN ile resmi Hollanda faturası.",
   invTpl_modern:"Modern", invTplDesc_modern:"Güçlü renkli başlık ve net toplam bloğu.",
   invTpl_minimal:"Minimal studio", invTplDesc_minimal:"Ferah, ortalanmış, ince çizgiler.",
-  invTpl_trade:"Usta / vakman", invTplDesc_trade:"Proje kartları ve net ödeme bloğu. Ustalar için yapıldı.",
+  invTpl_trade:"Usta", invTplDesc_trade:"Proje kartları ve net ödeme bloğu. Ustalar için yapıldı.",
   invFreeNote:"Ücretsiz plan Basit şablonu içerir. Premium Hollanda ve Avrupa şablonlarını, logonuzu ve renginizi ve sınırsız faturayı ekler.",
   invItems:"Kalemler", invItemDesc:"Açıklama", invItemDescPh:"örn. Oturma odası duvarlarını boyama",
   invQty:"Adet", invUnitPrice:"KDV hariç birim fiyat", invVat:"BTW / KDV",
@@ -7959,7 +7981,9 @@ function renderMoneyCategoryDD(){
       '</div>';
   };
   list.innerHTML =
-    MONEY_CATEGORIES.map(function(c){ return opt(c, moneyCatName(c), null); }).join("") +
+    MONEY_CATEGORIES.filter(function(c){ /* hd81 */
+      return moneyType === "income" || c !== "salary";
+    }).map(function(c){ return opt(c, moneyCatName(c), null); }).join("") +
     (moneyData.customCategories || []).map(function(name){
       return opt("c:" + name, name, name); }).join("") +
     opt("__new", t("moneyCatNew"), null);
@@ -8763,6 +8787,24 @@ function parseMoneyAmount(text, decimals){
   var v = qcNormalizeDigits(String(text || ""))
     .replace(/[\s\u00a0\u066c']/g, "")
     .replace(/\u066b/g, ".");
+  if (maxDec === 0){ /* hd81: 0-decimal parse */
+    var sep81 = moneyLocaleSeparators();
+    if (!/^\d+([.,]\d*)*$/.test(v)) return null;
+    var parts81 = v.split(/[.,]/);
+    if (parts81.length === 1)
+      return sanitizeMoneyAmount(parseFloat(v), 0);
+    var lastSep81 = v.charAt(v.length - parts81[parts81.length - 1].length - 1);
+    var grouping81 = lastSep81 !== sep81.decimal &&
+      parts81[0].length <= 3 &&
+      parts81.slice(1).every(function(p){ return p.length === 3; });
+    if (grouping81)
+      return sanitizeMoneyAmount(parseFloat(parts81.join("")), 0);
+    var frac81 = parts81[parts81.length - 1];
+    if (frac81 === "" || /^0+$/.test(frac81))
+      return sanitizeMoneyAmount(
+        parseFloat(parts81.slice(0, -1).join("")), 0);
+    return null; /* real fraction in a 0-decimal currency: reject */
+  }
   var hasDot = v.indexOf(".") >= 0, hasComma = v.indexOf(",") >= 0;
   var frac = "(\\d{1," + Math.max(maxDec,1) + "})";
   if (hasDot && hasComma){
@@ -8976,6 +9018,35 @@ function formatMoneyInput(text, decimals){
   var lastDot = v.lastIndexOf("."), lastComma = v.lastIndexOf(",");
   var lastArabic = v.lastIndexOf("٫");
   var lastSep = Math.max(lastDot, lastComma, lastArabic);
+  if (maxDec === 0){ /* hd81: 0-decimal live format */
+    var seps81 = ". ,\u066b\u066c".replace(" ", "");
+    var last81 = -1;
+    for (var i81 = 0; i81 < v.length; i81++)
+      if (seps81.indexOf(v.charAt(i81)) >= 0) last81 = i81;
+    var int81 = v.replace(/\D/g, ""), frac81 = null, sepCh81 = "";
+    if (last81 >= 0){
+      sepCh81 = v.charAt(last81);
+      var before81 = v.slice(0, last81), after81 = v.slice(last81 + 1);
+      var afterDigits81 = after81.replace(/\D/g, "");
+      var plain81 = v.replace(/\u066c/g, ",");
+      var isGrouping81 = sepCh81 === "\u066c" ||
+        (sepCh81 !== sep.decimal &&
+          (/^\d{1,3}([.,]\d{3})+$/.test(plain81) ||
+           (afterDigits81.length > 3 &&
+            /^\d{1,3}([.,]\d{3})*$/.test(before81.replace(/\u066c/g, ",")))));
+      if (!isGrouping81){
+        int81 = before81.replace(/\D/g, "");
+        frac81 = afterDigits81;
+      }
+    }
+    if (!int81 && frac81 === null) return "";
+    int81 = int81.replace(/^0+(?=\d)/, "") || "0";
+    var grouped81 = int81.replace(/\B(?=(\d{3})+(?!\d))/g, sep.group);
+    var out81 = moneyLocalDigits(grouped81);
+    if (frac81 !== null)
+      out81 += sepCh81 + moneyLocalDigits(frac81);
+    return out81;
+  }
   if (maxDec > 0 && lastSep >= 0){
     var after = v.slice(lastSep + 1).replace(/\D/g, "");
     var sepChar = v.charAt(lastSep);
@@ -9174,11 +9245,16 @@ function crossfadeSwap(mutate, after){
     swapTimer = null;
     var pending = swapPending; swapPending = null;
     pending.mutate();
-    document.documentElement.classList.remove("swap-out");
-    animateIn($("view-" + activeTab), "view-enter-fwd", 1200);
-    positionTabIndicator(false);
-    if (pending.after) pending.after();
-  }, 215);
+    /* hd81: stay faded until the layer repaints (observers and
+       <=700ms interval paints) have landed, then reveal once:
+       no staged mixed-language frames. */
+    setTimeout(function(){
+      document.documentElement.classList.remove("swap-out");
+      animateIn($("view-" + activeTab), "view-enter-fwd", 1200);
+      positionTabIndicator(false);
+      if (pending.after) pending.after();
+    }, 750);
+  }, 160);
 }
 function animateIn(el, className, ms){
   if (!el || reducedMotion()) return;
@@ -9686,7 +9762,9 @@ function moneyEntryRow(e){
   return '<div class="money-row" data-money-row="' + esc(e.id) + '">' +
     '<span class="ic ' + (incoming ? "in" : "out") + '">' + ICONS.wallet + '</span>' +
     '<span class="txt"><b>' + esc(title) + '</b><span>' +
-      esc(moneyCatName(e.category)) + ' · ' + esc(fmtDate(e.date)) + '</span></span>' +
+      (incoming ? esc(fmtDate(e.date)) /* hd81: income has no category */
+        : esc(moneyCatName(e.category)) + ' · ' + esc(fmtDate(e.date))) +
+      '</span></span>' +
     (e.photoId ? photoThumbHTML("money", e, true) : '') +
     '<span class="amt ' + (incoming ? "in" : "out") + '" dir="auto">' +
       (incoming ? "+" : "−") + esc(fmtMoney(e.amount)) + '</span>' +
@@ -10448,7 +10526,7 @@ function fillMoneyYmd(yearKey, monthKey, day){
   for (var d = 1; d <= days; d++)
     dayOpts.push({value:String(d), label:fmtNum(d)});
   fillSelect($("moneyDay"), dayOpts,
-    day && +day <= days ? String(day) : "");
+    day ? String(Math.min(+day, days)) : ""); /* hd81 clamp */
   return {monthKey:keepMonth, day:$("moneyDay").value};
 }
 function onMoneyYmdChange(changed){
@@ -10671,12 +10749,13 @@ function fmtInvQty(n){
       {minimumFractionDigits:0, maximumFractionDigits:2}).format(n);
   } catch(e){ return String(n); }
 }
-/* Invoice dates are always Gregorian (a Dutch/European
-   invoice), shown in the UI language's own format. */
+/* hd81: invoice dates in the selected calendar (Jalali for fa),
+   shown in the UI language's own format. */
 function fmtInvDate(iso){
   if (!parseDate(iso)) return iso;
   try {
-    return new Intl.DateTimeFormat(locale() + "-u-ca-gregory",
+    return new Intl.DateTimeFormat(
+      locale() + "-u-ca-" + (calendarId || "gregory"), /* hd81 */
       {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"})
       .format(utcNoon(iso));
   } catch(e){ return iso; }
@@ -10946,7 +11025,7 @@ function parseInvoicePrice(text, currency){
   var decimals = currencyDecimals(currency || "EUR");
   var v = qcNormalizeDigits(String(text || "")).trim()
     .replace(/[\s\u00a0\u066c']/g, "").replace(/\u066b/g, ".");
-  if (new RegExp("^0([.,]0{1," + Math.max(decimals,1) + "})?$").test(v))
+  if (/^0([.,]0{1,3})?$/.test(v)) /* hd81 */
     return 0;
   return parseMoneyAmount(text, decimals);
 }
@@ -11023,7 +11102,11 @@ function renderInvoiceForm(){
         'autocomplete="off" value="' + esc(it.qty) + '" />') +
       invoiceField("invUnitPrice",
         '<input type="text" data-inv-item-field="unitPrice" ' +
-        'inputmode="decimal" autocomplete="off" placeholder="0.00" value="' +
+        'inputmode="decimal" autocomplete="off" placeholder="' +
+        (currencyDecimals(d.currency) === 0 ? "0"
+          : "0" + moneyLocaleSeparators().decimal +
+            "0".repeat(currencyDecimals(d.currency))) + /* hd81 */
+        '" value="' +
         esc(it.unitPrice) + '" />') +
       invoiceField("invVat",
         '<input type="text" data-inv-item-field="vatRate" inputmode="decimal" ' +
@@ -13338,15 +13421,16 @@ function populateMonthOptions(yearKey, selected){
 }
 function populateDayOptions(yearKey, monthKey, selected){
   var days = 31;
-  if (yearKey && monthKey){
-    var months = calendarMonths(calendarId, yearKey).months;
+  if (monthKey){ /* hd81: month length even before a year is picked */
+    var months = calendarMonths(calendarId,
+      yearKey || calFields(todayISO(), calendarId).yearKey).months;
     for (var i = 0; i < months.length; i++)
       if (months[i].monthKey === monthKey) days = months[i].days;
   }
   var options = [placeholderOption()];
   for (var d = 1; d <= days; d++)
     options.push({value:String(d), label:fmtNum(d)});
-  var keep = selected && +selected <= days ? String(selected) : "";
+  var keep = selected ? String(Math.min(+selected, days)) : ""; /* hd81 clamp */
   fillSelect($("fDay"), options, keep);
   return keep;
 }
@@ -16217,7 +16301,7 @@ function showIntro(){
       };
     });
   }
-  function finish(){try{localStorage.setItem("havendue.intro.v65","1");}catch(e){}closeOv(d);showHub();}
+  function finish(){try{localStorage.setItem("havendue.intro.v66","1");}catch(e){}closeOv(d);showHub();}
   render();
 }
 function showGuide(kind){
@@ -16321,8 +16405,8 @@ function init(){
   addGuideBadges();ctxField();moneyIcon();hdLayout();
   var forceIntro=false;
   try{forceIntro=/(?:[?&]intro=1(?:&|$))/.test(location.search)||location.hash==="#intro";}catch(e){}
-  if(forceIntro){try{localStorage.removeItem("havendue.intro.v65");}catch(e){}}
-  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v65");}catch(e){}
+  if(forceIntro){try{localStorage.removeItem("havendue.intro.v66");}catch(e){}}
+  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v66");}catch(e){}
   if(forceIntro||!seen)showIntro();else showHub();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,350);});
@@ -23224,7 +23308,8 @@ function removeRooms(){
  document.querySelectorAll('[data-hd-tool="rooms"],[data-hd-ov="rooms"]')
   .forEach(function(el){el.remove();});
  var ov=document.getElementById("categoryOverlay");
- if(ov){ov.classList.remove("open");ov.hidden=true;ov.setAttribute("aria-hidden","true");}
+ if(ov&&!document.body.classList.contains("hd81-cat-open")){ /* hd81 */
+  ov.classList.remove("open");ov.hidden=true;ov.setAttribute("aria-hidden","true");}
 }
 function paint(){buildQuick();paintRepeat();removeRooms();}
 var queued=false;
@@ -25278,6 +25363,640 @@ function init(){
  setInterval(function(){if(lang()!==lastLang)paint();},500);
  document.addEventListener("click",function(){
   setTimeout(paint,120);setTimeout(paint,700);},true);
+}
+if(document.readyState==="loading")
+ document.addEventListener("DOMContentLoaded",init);
+else init();
+})();
+</script>
+
+
+
+
+
+<!-- hd-fix81: QA fixes A2-A5 B1-B9 C1-C4 -->
+<style>
+/* A4 period chips fit every language/width; Year no longer double */
+.money-period{gap:5px!important}
+.money-period button{flex:1 1 0!important;min-width:0!important;
+ padding:0 2px!important;white-space:nowrap!important;overflow:hidden;
+ font-size:clamp(11px,3.2vw,13px)!important;letter-spacing:-.2px}
+.money-period button[data-money-period="year"]{flex:1.12 1 0!important;
+ padding:0 2px!important;font-size:clamp(11px,3.2vw,13px)!important}
+.money-period button .lock{font-size:10px!important;white-space:nowrap}
+/* A5 status filter chips fit (Upcoming en 360) */
+#statusFilters{gap:5px!important}
+#statusFilters .segment{flex:1 1 0!important;min-width:0!important;
+ padding:0 2px!important;white-space:nowrap;overflow:hidden;
+ font-size:clamp(11px,3.4vw,13.5px)!important;letter-spacing:-.2px}
+#statusFilters .seg-count{font-size:11px!important;margin-inline-start:2px}
+/* A3 atomic language swap: fully faded while repaints land */
+html.swap-out main,html.swap-out header.hero .wrap,
+html.swap-out nav.tabs .inner,html.swap-out .overlay.open .sheet,
+html.swap-out #menuOverlay.open .sheet,html.swap-out .hd-overlay{
+ opacity:0!important;transition:opacity 150ms ease-in!important}
+/* B1 restored money search pill */
+.hd81-search{display:none;margin:12px 0 4px}
+body.hd81-has-entries .hd81-search{display:block!important}
+.hd81-search input{width:100%;min-height:48px;border-radius:999px;
+ border:1px solid #E3CDB2;background:rgba(255,248,240,.65);
+ padding:0 18px;font:inherit;font-size:14.5px;box-sizing:border-box}
+:root[data-theme="dark"] .hd81-search input{
+ background:rgba(255,248,240,.08);border-color:rgba(255,248,240,.2);
+ color:#FFF8F0}
+body.hd-money-searching #moneyListWrap .money-totals{display:block!important}
+/* B2 empty period: keep nav/tools/FAB, plain period message */
+body.hd81-has-entries #hdMoneyNav{display:flex!important}
+body.hd81-has-entries #hdPanelReport{display:block!important}
+body.hd81-has-entries #invoiceSection,
+body.hd81-has-entries #moneyAdvanced{display:block}
+body.hd81-money-open:not(.hd-money-form-open):not(:has(#menuOverlay.open)):not(:has(#formOverlay.open)) #hdFab{
+ display:grid!important}
+body.hd81-has-entries #moneyListWrap .empty img,
+body.hd81-has-entries #moneyListWrap .empty .hd-money-cta,
+body.hd81-has-entries #moneyListWrap .empty .hd71-first-btn{
+ display:none!important}
+#moneyListWrap .empty.hd81-period-empty{min-height:0!important;
+ padding:26px 16px!important;margin-top:14px!important}
+/* B6 preset already added */
+.hd56-preset[disabled]{opacity:.45;pointer-events:none}
+/* C2 prep + snooze inside detail popover */
+.hd-pop-card .prep{margin:14px 0 4px;text-align:start}
+.hd-pop-card .snooze-row{display:flex;gap:8px;margin-top:12px}
+.hd-pop-card .snooze-row .btn{flex:1;min-height:46px;border-radius:999px;
+ font:inherit;font-weight:700;cursor:pointer}
+/* C3 category filter */
+body.hd81-cat-open #categoryOverlay.rendered{display:flex!important}
+body.hd81-cat-open #categoryOverlay.open{
+ visibility:visible!important;pointer-events:auto!important}
+.hd-tools-row [data-hd81-cat][aria-pressed="true"]{
+ background:#9C5527!important;color:#FFF8F0!important;border-color:#9C5527!important}
+/* C4 notification state */
+body.hd81-notif-fix #notifCard .card-note.ok,
+body.hd81-notif-fix #hd66NotifStatus{display:none!important}
+.hd81-notif-status{margin:10px 2px 0;font-size:14px;line-height:1.8;
+ font-weight:800}
+#notifCard .hd64-notif-top{display:flex;gap:8px;flex-wrap:wrap}
+#notifCard .hd64-notif-top .btn{flex:1 1 auto}
+</style>
+<script>
+(function(){
+"use strict";
+var L={
+ fa:{cat:"دسته‌بندی",catSub:"یک دسته انتخاب کن تا فقط همان‌ها را ببینی.",
+  adv:"ابزارهای پیشرفته با پریمیوم",sig:"امضا",tax:"مالیات",
+  notActive:"اجازه داده شده، اما نوتیفیکیشن وقتی اپ بسته است هنوز فعال نیست.",
+  off:"نوتیفیکیشن خاموش است."},
+ en:{cat:"Category",catSub:"Pick a category to see only those reminders.",
+  adv:"Advanced tools with Premium",sig:"Signature",tax:"Tax",
+  notActive:"Permission is allowed, but closed-app notifications aren't active yet.",
+  off:"Notifications are off."},
+ nl:{cat:"Categorie",catSub:"Kies een categorie om alleen die herinneringen te zien.",
+  adv:"Geavanceerde tools met Premium",sig:"Handtekening",tax:"Btw",
+  notActive:"Toestemming is gegeven, maar meldingen bij gesloten app zijn nog niet actief.",
+  off:"Meldingen staan uit."},
+ es:{cat:"Categoría",catSub:"Elige una categoría para ver solo esos recordatorios.",
+  adv:"Herramientas avanzadas con Premium",sig:"Firma",tax:"IVA",
+  notActive:"El permiso está concedido, pero las notificaciones con la app cerrada aún no están activas.",
+  off:"Las notificaciones están desactivadas."},
+ ar:{cat:"الفئة",catSub:"اختر فئة لعرض تلك التذكيرات فقط.",
+  adv:"أدوات متقدمة مع Premium",sig:"التوقيع",tax:"الضريبة",
+  notActive:"تم منح الإذن، لكن إشعارات التطبيق المغلق ليست نشطة بعد.",
+  off:"الإشعارات متوقفة."},
+ tr:{cat:"Kategori",catSub:"Yalnızca o hatırlatıcıları görmek için bir kategori seç.",
+  adv:"Premium ile gelişmiş araçlar",sig:"İmza",tax:"KDV",
+  notActive:"İzin verildi, ancak uygulama kapalıyken bildirimler henüz etkin değil.",
+  off:"Bildirimler kapalı."}};
+function $(id){return document.getElementById(id);}
+function lang(){var l=(document.documentElement.lang||"en").slice(0,2);
+ return L[l]?l:"en";}
+function T(){return L[lang()];}
+function coreT(k,vars){try{
+ if(typeof window.t==="function"){var v=window.t(k,vars);
+  if(v&&v!==k)return v;}}catch(e){}return "";}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function setText(el,txt){if(el&&txt&&el.textContent!==txt)el.textContent=txt;}
+
+/* A2: reveal once hub/intro overlay exists */
+function paintBoot(){
+ if(document.querySelector(".hd-overlay"))
+  document.documentElement.classList.remove("hd81-booting");
+}
+setTimeout(function(){
+ document.documentElement.classList.remove("hd81-booting");},2500);
+
+function totalEntries(){
+ try{if(window.moneyData&&Array.isArray(window.moneyData.entries))
+  return window.moneyData.entries.length;}catch(e){}
+ try{var d=JSON.parse(localStorage.getItem("havendue.money.v1")||"{}");
+  return (d.entries||[]).length;}catch(e){return 0;}
+}
+function reminders(){
+ try{var a=JSON.parse(localStorage.getItem("havendue.reminders.v1")||"[]");
+  return Array.isArray(a)?a:(a.reminders||[]);}catch(e){return [];}
+}
+
+/* B7+B2: money nav (invoices + premium tools) built immediately */
+function bindNavBtn(btn){
+ if(!btn||btn.dataset.hd81Bound)return;btn.dataset.hd81Bound="1";
+ btn.addEventListener("click",function(){
+  var key=btn.dataset.hdPanel;
+  if(key==="adv"&&!window.premium){
+   if(typeof window.openPremium==="function")
+    window.openPremium("pitchMoneyTitle");
+   return;
+  }
+  var panel=$("hdPanel"+key.charAt(0).toUpperCase()+key.slice(1));
+  var open=panel&&panel.hidden;
+  ["hdPanelInv","hdPanelAdv"].forEach(function(id){
+   var p=$(id);if(p)p.hidden=true;});
+  if(panel&&open){panel.hidden=false;
+   panel.scrollIntoView({behavior:"smooth",block:"nearest"});}
+ });
+}
+function ensureMoneyNav(){
+ var view=$("view-money"),wrap=$("moneyListWrap");
+ if(!view||!wrap)return;
+ var nav=$("hdMoneyNav");
+ if(!nav){
+  nav=document.createElement("div");nav.id="hdMoneyNav";
+  nav.innerHTML=
+   '<button type="button" class="hd-money-link" data-hd-panel="inv">'+
+    '<span class="ic">🧾</span><span class="lb"></span><span class="chev"></span></button>'+
+   '<div class="hd-money-panel" id="hdPanelInv" hidden></div>'+
+   '<button type="button" class="hd-money-link premium" data-hd-panel="adv">'+
+    '<span class="ic">⭐</span><span class="lb"></span><span class="chev"></span></button>'+
+   '<div class="hd-money-panel" id="hdPanelAdv" hidden></div>';
+  wrap.after(nav);
+ }
+ [["inv","🧾",""],["adv","⭐"," premium"]].forEach(function(spec){
+  var btn=nav.querySelector('[data-hd-panel="'+spec[0]+'"]');
+  if(!btn){
+   btn=document.createElement("button");btn.type="button";
+   btn.className="hd-money-link"+spec[2];btn.dataset.hdPanel=spec[0];
+   btn.innerHTML='<span class="ic">'+spec[1]+'</span>'+
+    '<span class="lb"></span><span class="chev"></span>';
+   nav.appendChild(btn);
+   var panel=document.createElement("div");panel.className="hd-money-panel";
+   panel.id="hdPanel"+spec[0].charAt(0).toUpperCase()+spec[0].slice(1);
+   panel.hidden=true;nav.appendChild(panel);
+  }
+  bindNavBtn(btn);
+ });
+ var labels={inv:coreT("invHeading")||"Invoices",adv:T().adv};
+ var chev=document.documentElement.dir==="rtl"?"‹":"›";
+ nav.querySelectorAll("[data-hd-panel]").forEach(function(btn){
+  setText(btn.querySelector(".lb"),labels[btn.dataset.hdPanel]);
+  setText(btn.querySelector(".chev"),chev);
+ });
+ var inv=$("invoiceSection"),invPanel=$("hdPanelInv");
+ if(inv&&invPanel&&inv.parentNode!==invPanel)invPanel.appendChild(inv);
+ var adv=$("moneyAdvanced"),advPanel=$("hdPanelAdv");
+ if(adv&&advPanel&&adv.parentNode!==advPanel)advPanel.appendChild(adv);
+}
+
+/* B1: search pill restored outside #moneySummary (global, with sum) */
+function ensureMoneySearch(){
+ var view=$("view-money");if(!view)return;
+ var wrap=view.querySelector(".hd-money-search");
+ var summary=$("moneySummary");
+ if(!wrap){
+  wrap=document.createElement("div");
+  wrap.className="hd-money-search hd81-search";
+  wrap.innerHTML='<input type="search" id="moneySearch" autocomplete="off" />';
+  if(summary)summary.after(wrap);else view.appendChild(wrap);
+ }else{
+  wrap.classList.add("hd81-search");
+  if(summary&&wrap.parentNode!==view)summary.after(wrap);
+ }
+ var input=wrap.querySelector("#moneySearch");
+ if(!input){
+  input=document.createElement("input");input.type="search";
+  input.id="moneySearch";input.autocomplete="off";wrap.appendChild(input);
+ }
+ if(totalEntries()>0&&wrap.style.display==="none")
+  wrap.style.display="";
+ var ph=coreT("moneySearchPh");
+ if(ph&&input.placeholder!==ph)input.placeholder=ph;
+ if(ph)input.setAttribute("aria-label",ph);
+ document.body.classList.toggle("hd-money-searching",
+  !!input.value.trim());
+ /* the old "more options" panel is empty once search is restored
+    (its tools node was destroyed with the summary); hide it only
+    when it really holds no controls */
+ var mb=view.querySelector(".hd-money-more-btn");
+ var panel=view.querySelector(".hd-money-more");
+ if(mb){
+  var hasControls=panel&&panel.querySelector("button,input,select");
+  mb.style.display=hasControls?"":"none";
+  if(panel&&!hasControls)panel.hidden=true;
+ }
+}
+document.addEventListener("input",function(e){
+ if(e.target&&e.target.id==="moneySearch"&&
+    e.target.closest(".hd81-search")){
+  try{window.moneySearch=e.target.value;}catch(err){}
+  if(typeof window.renderMoneyList==="function")window.renderMoneyList();
+  queue();
+ }
+});
+
+/* B2: empty period is not first-entry */
+function paintMoneyState(){
+ var view=$("view-money"),total=totalEntries();
+ document.body.classList.toggle("hd81-has-entries",total>0);
+ document.body.classList.toggle("hd81-money-open",
+  !!(view&&!view.hidden&&total>0));
+ if(total>0){
+  /* keep hd-money-empty class: removing it retriggers rival FAB
+     painters; CSS overrides above handle visibility */
+  paintFab81();
+ }
+ var empty=document.querySelector("#moneyListWrap .empty");
+ if(empty&&total>0){
+  empty.classList.add("hd81-period-empty");
+  var searching=!!(document.querySelector(".hd81-search input")&&
+   document.querySelector(".hd81-search input").value.trim());
+  var msg=coreT(searching?"moneyNoMatches":"moneyNoPeriodEntries");
+  var p=empty.querySelector("p");
+  if(p&&msg)setText(p,msg);
+  var h=empty.querySelector("h3");
+  if(h)h.style.display="none";
+ }else if(empty){
+  empty.classList.remove("hd81-period-empty");
+ }
+}
+
+function fabShouldShow(){
+ var view=$("view-money");
+ return !!(view&&!view.hidden&&totalEntries()>0&&
+  !document.body.classList.contains("hd-money-form-open")&&
+  !document.body.classList.contains("hd-qc-open")&&
+  !document.querySelector("#menuOverlay.open,#formOverlay.open"));
+}
+function paintFab81(){
+ var fab=$("hdFab");if(!fab||!fabShouldShow())return;
+ if(fab.style.display!=="grid")
+  fab.style.setProperty("display","grid","important");
+ fab.style.setProperty("visibility","visible","important");
+ fab.style.setProperty("opacity","1","important");
+ fab.style.setProperty("pointer-events","auto","important");
+ if(!fab.dataset.hd81Obs){
+  fab.dataset.hd81Obs="1";
+  new MutationObserver(function(){paintFab81();})
+   .observe(fab,{attributes:true,attributeFilter:["style"]});
+ }
+}
+
+/* C3: category filter in reminders tools row (not Rooms) */
+function paintToolsRow(){
+ var row=document.querySelector("#view-home .hd-tools-row");
+ if(!row)return;
+ var btn=row.querySelector("[data-hd81-cat]");
+ if(!btn){
+  btn=document.createElement("button");btn.type="button";
+  btn.setAttribute("data-hd81-cat","");
+  var tpl=row.querySelector('[data-hd-tool="templates"]');
+  if(tpl)row.insertBefore(btn,tpl);else row.appendChild(btn);
+ }
+ var fc="all";try{fc=window.filterCat||"all";}catch(e){}
+ var label=T().cat;
+ if(fc!=="all"){
+  var name="";try{name=window.catName?window.catName(fc):fc;}catch(e){}
+  if(name)label=T().cat+": "+name;
+ }
+ setText(btn,label);
+ btn.setAttribute("aria-pressed",String(fc!=="all"));
+ if(fc!=="all")row.style.setProperty("display","flex","important");
+ /* sheet is a category picker now, never Rooms */
+ setText($("categorySheetTitle"),T().cat);
+ var sub=document.querySelector("#categoryOverlay .sub");
+ setText(sub,T().catSub);
+ var ov=$("categoryOverlay");
+ if(ov&&document.body.classList.contains("hd81-cat-open")){
+  ov.hidden=false;ov.removeAttribute("aria-hidden");
+ }
+}
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t.closest)return;
+ if(t.closest("[data-hd81-cat]")){
+  document.body.classList.add("hd81-cat-open");
+  var ov=$("categoryOverlay");
+  if(ov){ov.hidden=false;ov.removeAttribute("aria-hidden");}
+  paintToolsRow();
+  var sel=$("categorySelectBtn");if(sel)sel.click();
+  setTimeout(paintToolsRow,80);
+  return;
+ }
+ if(t.closest("[data-pick-category-filter]")||
+    t.closest("#categoryCloseBtn")||t.id==="categoryOverlay"){
+  setTimeout(function(){
+   document.body.classList.remove("hd81-cat-open");queue();},420);
+ }
+});
+
+/* C2: prep ticking + snooze in reminder detail popover */
+var lastCardId=null;
+document.addEventListener("pointerdown",function(e){
+ var card=e.target.closest&&e.target.closest("#reminderList .card");
+ if(card)lastCardId=card.getAttribute("data-card-id");
+},true);
+document.addEventListener("click",function(e){
+ var card=e.target.closest&&e.target.closest("#reminderList .card");
+ if(card&&!e.target.closest("button"))
+  lastCardId=card.getAttribute("data-card-id");
+},true);
+function paintDetailPop(){
+ var pop=document.querySelector(".hd-pop-card");
+ if(!pop||pop.dataset.hd81)return;
+ if(!pop.querySelector('[data-hd-act="done"]'))return;
+ var r=reminders().filter(function(x){return x.id===lastCardId;})[0];
+ if(!r)return;
+ pop.dataset.hd81=r.id;
+ var btns=pop.querySelector(".hd-pop-btns");
+ var html="";
+ var steps=r.prep||[];
+ if(steps.length){
+  var done=steps.filter(function(s){return s.done;}).length;
+  var prog=coreT("prepProgress",{done:done,total:steps.length})||
+   (done+" / "+steps.length);
+  html+='<div class="prep"><div class="prep-head"><span>'+
+   esc(coreT("prepTitle"))+'</span><span class="prep-count">'+
+   esc(prog)+'</span></div>'+
+   steps.map(function(step,i){
+    return '<label class="prep-item'+(step.done?" done":"")+'">'+
+     '<input type="checkbox" data-prep-toggle="'+esc(r.id)+":"+i+'"'+
+     (step.done?" checked":"")+' /><span>'+esc(step.text)+
+     '</span></label>';
+   }).join("")+'</div>';
+ }
+ var today=new Date().toISOString().slice(0,10);
+ if(r.snoozeUntil&&r.snoozeUntil>today){
+  html+='<div class="snooze-row"><button class="btn btn-ghost" '+
+   'type="button" data-unsnooze="'+esc(r.id)+'">'+
+   esc(coreT("unsnooze"))+'</button></div>';
+ }else{
+  html+='<div class="snooze-row">'+
+   '<button class="btn btn-ghost" type="button" data-snooze="'+
+    esc(r.id)+':1">'+esc(coreT("snoozeTomorrow"))+'</button>'+
+   '<button class="btn btn-ghost" type="button" data-snooze="'+
+    esc(r.id)+':7">'+esc(coreT("snooze7"))+'</button></div>';
+ }
+ if(btns)btns.insertAdjacentHTML("beforebegin",html);
+ else pop.insertAdjacentHTML("beforeend",html);
+}
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t.closest)return;
+ var tog=t.closest(".hd-pop-card [data-prep-toggle]");
+ if(tog){
+  setTimeout(function(){
+   var pop=document.querySelector(".hd-pop-card");if(!pop)return;
+   var boxes=pop.querySelectorAll("[data-prep-toggle]");
+   var done=[].slice.call(boxes).filter(function(b){return b.checked;}).length;
+   boxes.forEach(function(b){
+    var lab=b.closest(".prep-item");
+    if(lab)lab.classList.toggle("done",b.checked);
+   });
+   setText(pop.querySelector(".prep-count"),
+    coreT("prepProgress",{done:done,total:boxes.length})||
+    (done+" / "+boxes.length));
+  },60);
+ }
+ if(t.closest(".hd-pop-card [data-snooze]")||
+    t.closest(".hd-pop-card [data-unsnooze]")){
+  setTimeout(function(){
+   var pop=document.querySelector(".hd-pop");if(pop)pop.remove();
+  },80);
+ }
+});
+
+/* B6/B9 invoice: presets, sample currency, Sign, placeholder */
+function invoiceCurrency(){
+ try{if(window.invoiceDraft&&window.invoiceDraft.currency)
+  return window.invoiceDraft.currency;}catch(e){}
+ try{return window.budgetCurrency?window.budgetCurrency():"EUR";}
+ catch(e){return "EUR";}
+}
+function fmtSample(amount,cur){
+ if(cur==="IRR"&&lang()==="fa"){
+  var fa=String(amount).replace(/\B(?=(\d{3})+(?!\d))/g,"٬")
+   .replace(/\d/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[d];});
+  return fa+" تومان";
+ }
+ try{
+  var loc={fa:"fa-IR",en:"en-US",nl:"nl-NL",es:"es-ES",
+   ar:"ar-EG",tr:"tr-TR"}[lang()]||"en-US";
+  return new Intl.NumberFormat(loc,{style:"currency",currency:cur})
+   .format(amount);
+ }catch(e){return cur+" "+amount;}
+}
+function sampleAmount(cur){
+ var dec=2;try{dec=window.currencyDecimals(cur);}catch(e){}
+ if(dec===0)return cur==="IRR"?250000:cur==="JPY"?25000:250;
+ return 242;
+}
+function paintInvoice(){
+ var body=$("invoiceSheetBody");
+ var cur=invoiceCurrency();
+ if(body){
+  var sample=fmtSample(sampleAmount(cur),cur);
+  body.querySelectorAll(".hd52-thumb b").forEach(function(b){
+   setText(b,sample);});
+  body.querySelectorAll("[data-inv-template] b").forEach(function(b){
+   var txt=b.textContent;
+   var clean=txt.replace("صنفی / vakman","صنفی")
+    .replace("Trade / vakman","Trade")
+    .replace("Oficio / vakman","Oficio")
+    .replace("حرفي / vakman","حرفي")
+    .replace("Usta / vakman","Usta");
+   if(clean!==txt)b.textContent=clean;
+  });
+  var dec=2;try{dec=window.currencyDecimals(cur);}catch(e){}
+  var decSep=".";
+  try{new Intl.NumberFormat(
+    {fa:"fa-IR",en:"en-US",nl:"nl-NL",es:"es-ES",ar:"ar-EG",
+     tr:"tr-TR"}[lang()]||"en-US",{minimumFractionDigits:1})
+    .formatToParts(1.5).forEach(function(p){
+     if(p.type==="decimal")decSep=p.value;});}catch(e){}
+  var ph=dec===0?"0":"0"+decSep+"0".repeat(dec);
+  body.querySelectorAll('[data-inv-item-field="unitPrice"]')
+   .forEach(function(inp){
+    if(inp.placeholder!==ph)inp.placeholder=ph;});
+  var added={};
+  try{(window.invoiceDraft.customFields||[]).forEach(function(f){
+   added[f.label]=true;});}catch(e){}
+  body.querySelectorAll("[data-hd56-preset]").forEach(function(b){
+   var isAdded=!!added[b.dataset.hd56Preset];
+   if(b.disabled!==isAdded)b.disabled=isAdded;
+   b.setAttribute("aria-disabled",String(isAdded));
+  });
+ }
+ document.querySelectorAll(".hd61-sig").forEach(function(el){
+  setText(el,T().sig);});
+ var prev=$("hd52InvPrev");
+ if(prev&&prev.classList.contains("open")){
+  prev.querySelectorAll(".hd52-prev-row span:last-child,"+
+   ".hd52-prev-total span:last-child").forEach(function(el,i){
+   var amounts=[200,42,sampleAmount(cur)];
+   setText(el,fmtSample(amounts[Math.min(i,2)],cur));
+  });
+  prev.querySelectorAll(".hd52-prev-row span:first-child")
+   .forEach(function(el){
+    if(/^BTW/.test(el.textContent.trim()))
+     setText(el,T().tax+" 21%");
+   });
+ }
+}
+window.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest("[data-hd56-preset]");
+ if(!b)return;
+ var added=false;
+ try{added=(window.invoiceDraft.customFields||[]).some(function(f){
+  return f.label===b.dataset.hd56Preset;});}catch(err){}
+ if(added||b.disabled){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ }
+},true);
+
+/* C1: premium via menu returns to the true origin tab */
+var premiumOrigin=null,premiumFromMenu=false;
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t.closest)return;
+ if(t.closest("#menuOverlay .hd-premium-card,#menuOverlay [data-premium]")){
+  var visible=[].slice.call(
+   document.querySelectorAll("main section[id^='view-']"))
+   .filter(function(s){return !s.hidden;})[0];
+  var id=visible?visible.id.replace("view-",""):"home";
+  if(id&&id!=="premium"){premiumOrigin=id;premiumFromMenu=true;}
+ }
+},true);
+function paintPremiumOrigin(){
+ if(!premiumFromMenu||!premiumOrigin)return;
+ var menu=$("menuOverlay"),prem=$("view-premium");
+ var menuOpen=menu&&menu.classList.contains("open");
+ if(prem&&!prem.hidden&&(menuOpen||!menu)){
+  if(typeof window.showTab==="function")
+   window.showTab(premiumOrigin,"none");
+  premiumFromMenu=false;
+ }
+}
+
+/* C4: notification state UI */
+var NOTIF_OFF_KEY="havendue.notifOff.v1";
+document.addEventListener("pointerdown",function(e){
+ var t=e.target;if(!t.closest)return;
+ try{
+  if(t.closest("#menuOverlay [data-notif-disable]"))
+   localStorage.setItem(NOTIF_OFF_KEY,"1");
+  if(t.closest("#menuOverlay [data-notif-enable]"))
+   localStorage.removeItem(NOTIF_OFF_KEY);
+ }catch(err){}
+ queue();
+},true);
+function paintNotif(){
+ var card=$("notifCard");if(!card)return;
+ var perm="default";
+ try{perm=("Notification" in window&&Notification.permission)||"default";}
+ catch(e){perm="unsupported";}
+ var subscribed=false;
+ try{subscribed=!!window.pushSubscribed;}catch(e){}
+ var off=false;
+ try{off=localStorage.getItem(NOTIF_OFF_KEY)==="1";}catch(e){}
+ var fix=perm==="granted"&&(!subscribed||off);
+ document.body.classList.toggle("hd81-notif-fix",fix);
+ var status=card.querySelector(".hd81-notif-status");
+ if(!fix){if(status)status.hidden=true;return;}
+ var top=card.querySelector(".hd64-notif-top");
+ if(!top){
+  top=document.createElement("div");top.className="hd64-notif-top";
+  card.insertBefore(top,card.firstChild);
+ }
+ function ensureBtn(attr,label,cls){
+  var b=top.querySelector("["+attr+"]")||
+   card.querySelector("["+attr+"]");
+  if(!b){
+   b=document.createElement("button");b.type="button";
+   b.setAttribute(attr,"");
+  }
+  if(b.parentNode!==top){
+   var help=top.querySelector(".hd64-help");
+   if(help)top.insertBefore(b,help);else top.appendChild(b);
+  }
+  b.className=cls;setText(b,label);
+  return b;
+ }
+ var enableLabel=coreT("notifEnable")||"Turn on notifications";
+ var offLabel="";
+ try{offLabel=window.pt?window.pt("off"):"";}catch(e){}
+ if(!offLabel||offLabel==="off")offLabel="Turn off notifications";
+ ensureBtn("data-notif-enable",enableLabel,"btn btn-teal");
+ var disable=top.querySelector("[data-notif-disable]");
+ if(off){
+  if(disable)disable.remove();
+ }else{
+  ensureBtn("data-notif-disable",offLabel,"btn");
+ }
+ if(!status){
+  status=document.createElement("p");
+  status.className="hd81-notif-status";status.setAttribute("role","status");
+  if(top.nextSibling)card.insertBefore(status,top.nextSibling);
+  else card.appendChild(status);
+ }
+ status.hidden=false;
+ setText(status,off?T().off:T().notActive);
+}
+
+/* words preview must not bless a rejected fraction */
+function paintWords(){
+ var input=$("moneyAmount");if(!input)return;
+ var dec=2;
+ try{dec=window.currencyDecimals(window.budgetCurrency());}catch(e){}
+ if(dec!==0)return;
+ var v=input.value;
+ var m=v.match(/[.,٫](\d+)$/);
+ if(m&&!/^0+$/.test(m[1])){
+  document.querySelectorAll(".hd51-words").forEach(function(el){
+   if(el.textContent)el.textContent="";});
+ }
+}
+
+function paint(){
+ try{paintBoot();}catch(e){}
+ try{ensureMoneyNav();}catch(e){}
+ try{ensureMoneySearch();}catch(e){}
+ try{paintMoneyState();}catch(e){}
+ try{paintToolsRow();}catch(e){}
+ try{paintDetailPop();}catch(e){}
+ try{paintInvoice();}catch(e){}
+ try{paintPremiumOrigin();}catch(e){}
+ try{paintNotif();}catch(e){}
+ try{paintWords();}catch(e){}
+}
+var queued=false;
+function queue(){if(queued)return;queued=true;
+ requestAnimationFrame(function(){queued=false;paint();});}
+function init(){
+ paint();
+ new MutationObserver(function(muts){
+  for(var i=0;i<muts.length;i++){
+   var t=muts[i].target;
+   if(t&&t.nodeType===1&&t.closest&&
+      t.closest("#moneyListWrap,#notifCard,#invoiceSheetBody,"+
+       ".hd-pop,#view-home,#view-money,#menuOverlay,main,body"))
+    {queue();return;}
+   if(muts[i].type==="attributes"){queue();return;}
+  }
+ }).observe(document.body,{childList:true,subtree:true,
+  characterData:true,attributes:true,
+  attributeFilter:["class","hidden","lang"]});
+ new MutationObserver(queue).observe(document.documentElement,
+  {attributes:true,attributeFilter:["lang","dir","data-theme"]});
+ document.addEventListener("click",function(){
+  setTimeout(paint,90);setTimeout(paint,450);},true);
+ document.addEventListener("input",queue,true);
+ document.addEventListener("change",queue,true);
+ setInterval(paint,300);
 }
 if(document.readyState==="loading")
  document.addEventListener("DOMContentLoaded",init);
