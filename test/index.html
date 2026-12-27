@@ -25,15 +25,18 @@
       document.documentElement.lang = savedLang;
       document.documentElement.dir = (savedLang === "fa" || savedLang === "ar") ? "rtl" : "ltr";
     }
-    var dark = pref === "dark" || pref === "black" || /* hd83 */
-      (pref !== "light" && window.matchMedia &&
+    var sysDark = !!(window.matchMedia &&
        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var dark = pref === "dark" || pref === "black" ||
+      (pref === "system" && sysDark); /* hd93 system night = black */
     document.documentElement.dataset.theme = dark ? "dark" : "light";
-    if (pref === "black") document.documentElement.classList.add("hd-black");
+    if (pref === "black" || (pref === "system" && sysDark))
+      document.documentElement.classList.add("hd-black");
     document.documentElement.style.colorScheme = dark ? "dark" : "light";
     var tc = document.getElementById("themeColor");
     if (tc) tc.setAttribute("content",
-      pref === "black" ? "#000000" : dark ? "#241812" : "#9C5527");
+      (pref === "black" || (pref === "system" && sysDark)) ? "#000000"
+        : dark ? "#241812" : "#9C5527");
   }catch(e){ document.documentElement.dataset.theme = "light"; }
 })();
 </script>
@@ -3412,7 +3415,7 @@ en:{
   toastNotifOn:"Notifications are on.", toastNotifBlocked:"Notifications weren't allowed. You can enable them in your browser settings.",
   historyHeading:"History", histCompleted:"Completed on {date}", histRenewed:"Renewed on {date}",
   histWasDue:"was due {date}", histNextDue:"next due {date}",
-  dataHeading:"Your data", dataText:"Download a backup of all your reminders, restore from a backup, or add your deadlines to your calendar app.",
+  dataHeading:"Your data", dataText:"Download a backup of your reminders and money, restore from a backup, or add your deadlines to your calendar app.",
   exportBackup:"Export backup", importBackup:"Import backup", exportCalendar:"Calendar (.ics)",
   toastExported:"Backup downloaded.", toastCalendar:"Calendar file downloaded.",
   toastImported:"Imported: {n} new, {skipped} already here.",
@@ -3443,7 +3446,7 @@ fa:{
   toastNotifOn:"نوتیفیکیشن روشن شد.", toastNotifBlocked:"اجازه نوتیفیکیشن داده نشد. از تنظیمات مرورگر می‌توانید فعالش کنید.",
   historyHeading:"تاریخچه", histCompleted:"در {date} انجام شد", histRenewed:"در {date} تمدید شد",
   histWasDue:"موعدش {date} بود", histNextDue:"موعد بعدی {date}",
-  dataHeading:"داده‌های شما", dataText:"از همه یادآورها نسخه پشتیبان بگیرید، از نسخه پشتیبان برگردانید، یا موعدها را به اپ تقویم‌تان اضافه کنید.",
+  dataHeading:"داده‌های شما", dataText:"از یادآورها و دخل‌وخرج نسخه پشتیبان بگیرید، از نسخه پشتیبان برگردانید، یا موعدها را به اپ تقویم‌تان اضافه کنید.",
   exportBackup:"گرفتن نسخه پشتیبان", importBackup:"واردکردن نسخه پشتیبان", exportCalendar:"تقویم (.ics)",
   toastExported:"نسخه پشتیبان دانلود شد.", toastCalendar:"فایل تقویم دانلود شد.",
   toastImported:"{n} یادآور وارد شد ({skipped} مورد تکراری رد شد).",
@@ -4506,7 +4509,7 @@ Object.keys(MONEY_GDATA).forEach(function(l){
 /* ---------- strings for appearance + calendar settings ---------- */
 var SETTINGS_STR = {
 en:{
-  appearance:"Appearance", appearance_system:"System", appearance_light:"Light", appearance_dark:"Dark", appearance_black:"Black", /* hd83 */ soundHeading:"Tap sound", soundOn:"On", soundOff:"Off", soundPick:"Click sound style", soundName1:"Classic", soundName2:"Soft drop", soundName3:"Chime", soundName4:"Pop", soundName5:"Bubble",
+  appearance:"Appearance", appearance_system:"System", appearance_light:"Light", appearance_dark:"Warm", appearance_black:"Black", /* hd83 */ soundHeading:"Tap sound", soundOn:"On", soundOff:"Off", soundPick:"Click sound style", soundName1:"Classic", soundName2:"Soft drop", soundName3:"Chime", soundName4:"Pop", soundName5:"Bubble",
   calendar:"Calendar", calYear:"Year", calMonth:"Month", calDay:"Day",
   equivGregorian:"Gregorian date: {date}",
   calendarNote:"Dates are shown and picked in this calendar, in any language. Persian starts with Jalali and other languages with Gregorian — change it any time and HavenDue remembers.",
@@ -4516,7 +4519,7 @@ en:{
   gCalendar:"In Menu → Calendar (or the small calendar selector beside the due date) pick Gregorian, Persian/Jalali, Islamic/Hijri, Hebrew, Buddhist, Chinese, Indian National, Ethiopian, Coptic or Japanese. It is independent of language: Persian starts with the Iranian Jalali calendar, other languages with Gregorian, and you can override it any time. Displayed dates, month and year labels and date picking all follow your calendar, while the actual due date never changes when you switch — so repeats, alerts, backups and calendar export stay correct. Hijri dates follow the standard calculated calendar, so they can differ by a day from local moon sighting."
 },
 fa:{
-  appearance:"ظاهر", appearance_system:"سیستم", appearance_light:"روشن", appearance_dark:"تیره", appearance_black:"مشکی", /* hd83 */ soundHeading:"صدای کلیک", soundOn:"روشن", soundOff:"خاموش", soundPick:"مدل صدای کلیک", soundName1:"کلاسیک", soundName2:"قطرهٔ نرم", soundName3:"زنگوله", soundName4:"پاپ", soundName5:"حباب",
+  appearance:"ظاهر", appearance_system:"سیستم", appearance_light:"روشن", appearance_dark:"گرم", appearance_black:"مشکی", /* hd83 */ soundHeading:"صدای کلیک", soundOn:"روشن", soundOff:"خاموش", soundPick:"مدل صدای کلیک", soundName1:"کلاسیک", soundName2:"قطرهٔ نرم", soundName3:"زنگوله", soundName4:"پاپ", soundName5:"حباب",
   calendar:"تقویم", calYear:"سال", calMonth:"ماه", calDay:"روز",
   equivGregorian:"تاریخ میلادی: {date}",
   calendarNote:"تاریخ‌ها در هر زبانی با این تقویم نمایش داده و انتخاب می‌شوند. فارسی با تقویم جلالی و زبان‌های دیگر با تقویم میلادی شروع می‌شوند؛ هر وقت خواستید عوضش کنید، HavenDue یادش می‌ماند.",
@@ -4526,7 +4529,7 @@ fa:{
   gCalendar:"در «منو ← تقویم» (یا انتخاب‌گر کوچک تقویم کنار تاریخ موعد) می‌توانید میلادی، جلالی، قمری، عبری، بودایی، چینی، ملی هند، اتیوپیایی، قبطی یا ژاپنی را انتخاب کنید. تقویم از زبان مستقل است: فارسی با تقویم ایرانی جلالی و زبان‌های دیگر با میلادی شروع می‌شوند و هر وقت خواستید می‌توانید عوضش کنید. تاریخ‌های نمایش‌داده‌شده، نام ماه و سال و انتخاب تاریخ همه از تقویم شما پیروی می‌کنند، اما با عوض‌کردن تقویم، خود تاریخ موعد هرگز عوض نمی‌شود؛ پس تکرارها، هشدارها، نسخه پشتیبان و خروجی تقویم درست می‌مانند. تاریخ‌های قمری بر پایه تقویم محاسباتی استانداردند و ممکن است یک روز با رؤیت هلال محلی تفاوت داشته باشند."
 },
 nl:{
-  appearance:"Weergave", appearance_system:"Systeem", appearance_light:"Licht", appearance_dark:"Donker", appearance_black:"Zwart", /* hd83 */ soundHeading:"Klikgeluid", soundOn:"Aan", soundOff:"Uit", soundPick:"Klikgeluidstijl", soundName1:"Klassiek", soundName2:"Zachte druppel", soundName3:"Belletje", soundName4:"Pop", soundName5:"Bel",
+  appearance:"Weergave", appearance_system:"Systeem", appearance_light:"Licht", appearance_dark:"Warm", appearance_black:"Zwart", /* hd83 */ soundHeading:"Klikgeluid", soundOn:"Aan", soundOff:"Uit", soundPick:"Klikgeluidstijl", soundName1:"Klassiek", soundName2:"Zachte druppel", soundName3:"Belletje", soundName4:"Pop", soundName5:"Bel",
   calendar:"Kalender", calYear:"Jaar", calMonth:"Maand", calDay:"Dag",
   equivGregorian:"Gregoriaanse datum: {date}",
   calendarNote:"Datums worden in deze kalender getoond en gekozen, in elke taal. Perzisch start met Jalali en andere talen met Gregoriaans — verander gerust wanneer je wilt, HavenDue onthoudt het.",
@@ -4536,7 +4539,7 @@ nl:{
   gCalendar:"Kies in Menu → Kalender (of met de kleine kalenderkeuze naast de deadline) Gregoriaans, Perzisch/Jalali, Islamitisch/Hijri, Hebreeuws, Boeddhistisch, Chinees, Indiaas nationaal, Ethiopisch, Koptisch of Japans. De kalender staat los van de taal: Perzisch start met de Iraanse Jalali-kalender, andere talen met Gregoriaans, en je kunt het altijd wijzigen. Getoonde datums, maand- en jaarlabels en het kiezen van datums volgen je kalender, terwijl de echte deadline nooit verandert als je wisselt — zo blijven herhalingen, waarschuwingen, back-ups en agenda-export kloppen. Hijri-datums volgen de standaard berekende kalender en kunnen een dag verschillen van de lokale maanwaarneming."
 },
 es:{
-  appearance:"Apariencia", appearance_system:"Sistema", appearance_light:"Claro", appearance_dark:"Oscuro", appearance_black:"Negro", /* hd83 */ soundHeading:"Sonido al tocar", soundOn:"Activado", soundOff:"Desactivado", soundPick:"Estilo de sonido", soundName1:"Clásico", soundName2:"Gota suave", soundName3:"Campanilla", soundName4:"Pop", soundName5:"Burbuja",
+  appearance:"Apariencia", appearance_system:"Sistema", appearance_light:"Claro", appearance_dark:"Cálido", appearance_black:"Negro", /* hd83 */ soundHeading:"Sonido al tocar", soundOn:"Activado", soundOff:"Desactivado", soundPick:"Estilo de sonido", soundName1:"Clásico", soundName2:"Gota suave", soundName3:"Campanilla", soundName4:"Pop", soundName5:"Burbuja",
   calendar:"Calendario", calYear:"Año", calMonth:"Mes", calDay:"Día",
   equivGregorian:"Fecha gregoriana: {date}",
   calendarNote:"Las fechas se muestran y se eligen en este calendario, en cualquier idioma. El persa empieza con el jalalí y los demás idiomas con el gregoriano: cámbialo cuando quieras y HavenDue lo recordará.",
@@ -4546,7 +4549,7 @@ es:{
   gCalendar:"En Menú → Calendario (o en el selector pequeño junto a la fecha) elige gregoriano, persa/jalalí, islámico/hégira, hebreo, budista, chino, nacional indio, etíope, copto o japonés. Es independiente del idioma: el persa empieza con el calendario iraní jalalí, los demás idiomas con el gregoriano, y puedes cambiarlo cuando quieras. Las fechas mostradas, los meses y años y la elección de fechas siguen tu calendario, mientras que la fecha real nunca cambia al cambiar — así las repeticiones, avisos, copias y exportación a calendario siguen correctos. Las fechas de la hégira siguen el calendario calculado estándar, así que pueden diferir un día de la observación local de la luna."
 },
 ar:{
-  appearance:"المظهر", appearance_system:"النظام", appearance_light:"فاتح", appearance_dark:"داكن", appearance_black:"أسود", /* hd83 */ soundHeading:"صوت النقر", soundOn:"تشغيل", soundOff:"إيقاف", soundPick:"أسلوب صوت النقر", soundName1:"كلاسيكي", soundName2:"قطرة ناعمة", soundName3:"جرس صغير", soundName4:"بوب", soundName5:"فقاعة",
+  appearance:"المظهر", appearance_system:"النظام", appearance_light:"فاتح", appearance_dark:"دافئ", appearance_black:"أسود", /* hd83 */ soundHeading:"صوت النقر", soundOn:"تشغيل", soundOff:"إيقاف", soundPick:"أسلوب صوت النقر", soundName1:"كلاسيكي", soundName2:"قطرة ناعمة", soundName3:"جرس صغير", soundName4:"بوب", soundName5:"فقاعة",
   calendar:"التقويم", calYear:"السنة", calMonth:"الشهر", calDay:"اليوم",
   equivGregorian:"التاريخ الميلادي: {date}",
   calendarNote:"تُعرض التواريخ وتُختار بهذا التقويم، بأي لغة. تبدأ الفارسية بالتقويم الجلالي وتبدأ اللغات الأخرى بالميلادي — غيّره في أي وقت وسيتذكره HavenDue.",
@@ -4556,7 +4559,7 @@ ar:{
   gCalendar:"في «القائمة ← التقويم» (أو محدّد التقويم الصغير بجانب الموعد النهائي) اختر الميلادي أو الفارسي/الجلالي أو الهجري أو العبري أو البوذي أو الصيني أو الوطني الهندي أو الإثيوبي أو القبطي أو الياباني. التقويم مستقل عن اللغة: تبدأ الفارسية بالتقويم الإيراني الجلالي وتبدأ اللغات الأخرى بالميلادي، ويمكنك تغييره في أي وقت. التواريخ المعروضة وأسماء الشهور والسنوات واختيار التاريخ كلها تتبع تقويمك، بينما لا يتغير الموعد النهائي الفعلي أبدًا عند التبديل — فتبقى التكرارات والتنبيهات والنسخ الاحتياطية وتصدير التقويم صحيحة. تتبع التواريخ الهجرية التقويم الحسابي القياسي، لذا قد تختلف يومًا واحدًا عن رؤية الهلال المحلية."
 },
 tr:{
-  appearance:"Görünüm", appearance_system:"Sistem", appearance_light:"Açık", appearance_dark:"Koyu", appearance_black:"Siyah", /* hd83 */ soundHeading:"Dokunma sesi", soundOn:"Açık", soundOff:"Kapalı", soundPick:"Tıklama sesi tarzı", soundName1:"Klasik", soundName2:"Yumuşak damla", soundName3:"Çan", soundName4:"Pop", soundName5:"Baloncuk",
+  appearance:"Görünüm", appearance_system:"Sistem", appearance_light:"Açık", appearance_dark:"Sıcak", appearance_black:"Siyah", /* hd83 */ soundHeading:"Dokunma sesi", soundOn:"Açık", soundOff:"Kapalı", soundPick:"Tıklama sesi tarzı", soundName1:"Klasik", soundName2:"Yumuşak damla", soundName3:"Çan", soundName4:"Pop", soundName5:"Baloncuk",
   calendar:"Takvim", calYear:"Yıl", calMonth:"Ay", calDay:"Gün",
   equivGregorian:"Miladi tarih: {date}",
   calendarNote:"Tarihler her dilde bu takvimle gösterilir ve seçilir. Farsça Celali ile, diğer diller Miladi ile başlar — istediğiniz zaman değiştirin, HavenDue hatırlar.",
@@ -4631,9 +4634,9 @@ en:{
   moreInMonth:{one:"+{n} more this month",other:"+{n} more this month"},
   tplAdded:"Added",
   lastBackup:"Last backup: {date}", neverBackedUp:"No backup exported yet on this device.",
-  deleteAll:"Delete all reminders", deleteAllTitle:"Delete everything?",
-  deleteAllText:"All {n} reminders, done items and history will be removed from this device.",
-  toastAllDeleted:"All reminders deleted.",
+  deleteAll:"Delete all data", deleteAllTitle:"Delete everything?",
+  deleteAllText:"All {n} reminders and {m} money items (income, expenses and invoices) will be removed from this device.",
+  toastAllDeleted:"All data deleted.",
   discardTitle:"Discard your changes?", discardText:"This reminder hasn't been saved yet. Discard what you typed?",
   discardBtn:"Discard", keepEditing:"Keep editing",
   importNone:"Nothing new to import — everything in that file is already here.",
@@ -4652,9 +4655,9 @@ fa:{
   moreInMonth:{one:"+{n} مورد دیگر در این ماه",other:"+{n} مورد دیگر در این ماه"},
   tplAdded:"اضافه شده",
   lastBackup:"آخرین نسخه پشتیبان: {date}", neverBackedUp:"هنوز روی این دستگاه نسخه پشتیبانی گرفته نشده است.",
-  deleteAll:"حذف همه یادآورها", deleteAllTitle:"همه‌چیز حذف شود؟",
-  deleteAllText:"همه {n} یادآور، انجام‌شده‌ها و تاریخچه از این دستگاه حذف می‌شوند.",
-  toastAllDeleted:"همه یادآورها حذف شدند.",
+  deleteAll:"حذف همه داده‌ها", deleteAllTitle:"همه‌چیز حذف شود؟",
+  deleteAllText:"همه {n} یادآور و {m} مورد دخل‌وخرج (درآمد، هزینه و فاکتور) از این دستگاه حذف می‌شوند.",
+  toastAllDeleted:"همه داده‌ها حذف شدند.",
   discardTitle:"تغییرات حذف شوند؟", discardText:"این یادآور هنوز ذخیره نشده است. چیزهایی که نوشته‌اید حذف شوند؟",
   discardBtn:"حذف کنید", keepEditing:"ادامه ویرایش",
   importNone:"چیز تازه‌ای برای واردکردن نیست؛ همه موارد این فایل از قبل اینجا هستند.",
@@ -4673,9 +4676,9 @@ nl:{
   moreInMonth:{one:"+{n} meer deze maand",other:"+{n} meer deze maand"},
   tplAdded:"Toegevoegd",
   lastBackup:"Laatste back-up: {date}", neverBackedUp:"Nog geen back-up geëxporteerd op dit apparaat.",
-  deleteAll:"Alle herinneringen verwijderen", deleteAllTitle:"Alles verwijderen?",
-  deleteAllText:"Alle {n} herinneringen, gedane items en geschiedenis worden van dit apparaat verwijderd.",
-  toastAllDeleted:"Alle herinneringen verwijderd.",
+  deleteAll:"Alle gegevens verwijderen", deleteAllTitle:"Alles verwijderen?",
+  deleteAllText:"Alle {n} herinneringen en {m} gelditems (inkomsten, uitgaven en facturen) worden van dit apparaat verwijderd.",
+  toastAllDeleted:"Alle gegevens verwijderd.",
   discardTitle:"Wijzigingen weggooien?", discardText:"Deze herinnering is nog niet opgeslagen. Wil je weggooien wat je hebt getypt?",
   discardBtn:"Weggooien", keepEditing:"Verder bewerken",
   importNone:"Niets nieuws te importeren — alles in dat bestand staat hier al.",
@@ -4694,9 +4697,9 @@ es:{
   moreInMonth:{one:"+{n} más este mes",other:"+{n} más este mes"},
   tplAdded:"Añadido",
   lastBackup:"Última copia: {date}", neverBackedUp:"Aún no se ha exportado ninguna copia en este dispositivo.",
-  deleteAll:"Eliminar todos los recordatorios", deleteAllTitle:"¿Eliminar todo?",
-  deleteAllText:"Los {n} recordatorios, los completados y el historial se eliminarán de este dispositivo.",
-  toastAllDeleted:"Todos los recordatorios eliminados.",
+  deleteAll:"Eliminar todos los datos", deleteAllTitle:"¿Eliminar todo?",
+  deleteAllText:"Los {n} recordatorios y {m} movimientos (ingresos, gastos y facturas) se eliminarán de este dispositivo.",
+  toastAllDeleted:"Todos los datos eliminados.",
   discardTitle:"¿Descartar tus cambios?", discardText:"Este recordatorio aún no se ha guardado. ¿Descartar lo que escribiste?",
   discardBtn:"Descartar", keepEditing:"Seguir editando",
   importNone:"Nada nuevo que importar: todo lo de ese archivo ya está aquí.",
@@ -4718,9 +4721,9 @@ ar:{
   moreInMonth:{one:"+{n} آخر هذا الشهر",two:"+{n} آخران هذا الشهر",few:"+{n} أخرى هذا الشهر",many:"+{n} أخرى هذا الشهر",other:"+{n} آخر هذا الشهر"},
   tplAdded:"مُضاف",
   lastBackup:"آخر نسخة احتياطية: {date}", neverBackedUp:"لم تُصدَّر أي نسخة احتياطية على هذا الجهاز بعد.",
-  deleteAll:"حذف كل التذكيرات", deleteAllTitle:"حذف كل شيء؟",
-  deleteAllText:"ستتم إزالة جميع التذكيرات ({n}) والمنجزة والسجل من هذا الجهاز.",
-  toastAllDeleted:"حُذفت كل التذكيرات.",
+  deleteAll:"حذف كل البيانات", deleteAllTitle:"حذف كل شيء؟",
+  deleteAllText:"ستتم إزالة جميع التذكيرات ({n}) و{m} من بنود المال (الدخل والمصاريف والفواتير) من هذا الجهاز.",
+  toastAllDeleted:"حُذفت كل البيانات.",
   discardTitle:"تجاهل تغييراتك؟", discardText:"لم يُحفظ هذا التذكير بعد. تجاهل ما كتبته؟",
   discardBtn:"تجاهل", keepEditing:"متابعة التعديل",
   importNone:"لا شيء جديد لاستيراده — كل ما في ذلك الملف موجود هنا بالفعل.",
@@ -4739,9 +4742,9 @@ tr:{
   moreInMonth:{one:"Bu ay +{n} daha",other:"Bu ay +{n} daha"},
   tplAdded:"Eklendi",
   lastBackup:"Son yedek: {date}", neverBackedUp:"Bu cihazda henüz yedek dışa aktarılmadı.",
-  deleteAll:"Tüm hatırlatmaları sil", deleteAllTitle:"Her şey silinsin mi?",
-  deleteAllText:"{n} hatırlatmanın tamamı, tamamlananlar ve geçmiş bu cihazdan kaldırılacak.",
-  toastAllDeleted:"Tüm hatırlatmalar silindi.",
+  deleteAll:"Tüm verileri sil", deleteAllTitle:"Her şey silinsin mi?",
+  deleteAllText:"{n} hatırlatma ve {m} para kaydı (gelir, gider ve faturalar) bu cihazdan kaldırılacak.",
+  toastAllDeleted:"Tüm veriler silindi.",
   discardTitle:"Değişiklikler silinsin mi?", discardText:"Bu hatırlatma henüz kaydedilmedi. Yazdıklarınız silinsin mi?",
   discardBtn:"Sil", keepEditing:"Düzenlemeye devam et",
   importNone:"İçe aktarılacak yeni bir şey yok — o dosyadaki her şey zaten burada.",
@@ -6935,15 +6938,16 @@ function resolvedDark(){ /* hd83 */
     window.matchMedia("(prefers-color-scheme: dark)").matches); }
   catch(e){ return false; }
 }
-function applyAppearance(){ /* hd83 */
+function applyAppearance(){ /* hd83 + hd93 system night = black */
   var dark = resolvedDark();
+  var black = appearancePref === "black" ||
+    (appearancePref === "system" && dark);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.documentElement.classList.toggle("hd-black",
-    appearancePref === "black");
+  document.documentElement.classList.toggle("hd-black", black);
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
   var tc = document.getElementById("themeColor");
   if (tc) tc.setAttribute("content",
-    appearancePref === "black" ? "#000000" : dark ? "#241812" : "#9C5527");
+    black ? "#000000" : dark ? "#241812" : "#9C5527");
 }
 applyAppearance();
 applyFontSize();
@@ -9173,7 +9177,8 @@ function fillConfirm(){
     $("confirmYes").textContent = t("yesDelete");
   } else if (confirmMode === "deleteAll"){
     $("confirmTitle").textContent = t("deleteAllTitle");
-    $("confirmText").textContent = t("deleteAllText", {n:reminders.length});
+    $("confirmText").textContent = t("deleteAllText", {n:reminders.length,
+      m:moneyData.entries.length + moneyData.invoices.length});
     $("confirmCancel").textContent = t("keepIt");
     $("confirmYes").textContent = t("yesDelete");
   } else if (confirmMode === "discard"){
@@ -10349,8 +10354,8 @@ function exportMoneyCSV(){
    this) and reused; a first pointerdown anywhere unlocks it. */
 var SOUND_KEY = "havendue.sound.v1";
 var SOUND_STYLE_KEY = "havendue.soundstyle.v1";
-var soundOn = true;
-try { soundOn = localStorage.getItem(SOUND_KEY) !== "0"; } catch(e){}
+var soundOn = false; /* hd93-default-off */
+try { soundOn = localStorage.getItem(SOUND_KEY) === "1"; } catch(e){}
 var SOUND_STYLES = [
   {id:"classic", notes:[[880,0,"sine",0.35],[1320,0.07,"sine",0.35]]},
   {id:"drop", notes:[[660,0,"sine",0.3],[440,0.08,"sine",0.26]]},
@@ -12191,7 +12196,8 @@ function renderDataCard(){
       '<button class="btn btn-ghost" type="button" data-export-calendar>'+ICONS.calendar+esc(t("exportCalendar"))+'</button>' +
     '</div>' +
     recoveryHtml() +
-    (reminders.length
+    ((reminders.length || moneyData.entries.length ||
+      moneyData.invoices.length || moneyData.recurring.length)
       ? '<button class="btn btn-danger btn-block" type="button" data-delete-all style="margin-top:14px">' +
           ICONS.trash+esc(t("deleteAll"))+'</button>'
       : '');
@@ -12257,9 +12263,16 @@ function exportBackup(){
   /* Invoices and the invoice logo travel in the backup (the
      logo is a small compressed image); document/receipt
      photos stay on this device and never do. */
-  var payload = {app:"HavenDue", version:3, exportedAt:new Date().toISOString(),
+  var payload = {app:"HavenDue", version:4, exportedAt:new Date().toISOString(),
     language:lang, calendar:calendarId, appearance:appearancePref,
     photosIncluded:false,
+    settings:{sound:!!soundOn, soundStyle:soundStyle,
+      fontSize:fontPref, dailyRem:dailyRem,
+      notifOff:!!(function(){ try {
+        return localStorage.getItem("havendue.notifOff.v1") === "1";
+      } catch(e){ return false; } })(),
+      reminderCategories:(typeof hdRemCustomCats === "function"
+        ? hdRemCustomCats() : [])},
     reminders:reminders.map(stripPhoto),
     money:{entries:moneyData.entries.map(stripPhoto),
       budgetMonthly:moneyData.budgetMonthly,
@@ -12267,6 +12280,8 @@ function exportBackup(){
       invoices:moneyData.invoices,
       invoiceProfile:moneyData.invoiceProfile,
       currency:moneyData.currency,
+      goal:moneyData.goal || null, catCaps:moneyData.catCaps || {},
+      debts:moneyData.debts || [], rates:moneyData.rates || {},
       customCategories:moneyData.customCategories || []}};
   deliverFile("havendue-backup-" + todayISO() + ".json",
     JSON.stringify(payload, null, 2), "application/json",
@@ -12291,7 +12306,8 @@ function importBackupFile(file){
       moneyIncoming.entries.forEach(function(e){ e.photoId = null; });
     var hasMoney = !!(moneyIncoming && (moneyIncoming.entries.length ||
       moneyIncoming.recurring.length || moneyIncoming.budgetMonthly ||
-      moneyIncoming.invoices.length ||
+      moneyIncoming.invoices.length || moneyIncoming.goal ||
+      moneyIncoming.debts.length ||
       moneyIncoming.invoiceProfile.businessName ||
       moneyIncoming.invoiceProfile.logo || moneyIncoming.currency));
     if (!list && !hasMoney){ toast(function(){ return t("errImport"); }); return; }
@@ -12399,6 +12415,69 @@ function importBackupFile(file){
             moneyData.customCategories.length < 50)
           moneyData.customCategories.push(name);
       });
+      /* hd93: goal, caps, debts and rates travel too */
+      if (moneyIncoming.goal && !moneyData.goal){
+        moneyData.goal = moneyIncoming.goal; moneyAdded++;
+      }
+      Object.keys(moneyIncoming.catCaps || {}).forEach(function(k){
+        if (moneyData.catCaps[k] == null){
+          moneyData.catCaps[k] = moneyIncoming.catCaps[k]; moneyAdded++;
+        }
+      });
+      var seenDebt = {};
+      moneyData.debts.forEach(function(d){ seenDebt[d.id] = true; });
+      moneyIncoming.debts.forEach(function(d){
+        if (seenDebt[d.id]) return;
+        seenDebt[d.id] = true;
+        moneyData.debts.push(d); moneyAdded++;
+      });
+      Object.keys(moneyIncoming.rates || {}).forEach(function(k){
+        if (moneyData.rates[k] == null){
+          moneyData.rates[k] = moneyIncoming.rates[k]; moneyAdded++;
+        }
+      });
+      /* hd93: goal, caps, debts and rates travel too */
+      if (moneyIncoming.goal && !moneyData.goal){
+        moneyData.goal = moneyIncoming.goal; moneyAdded++;
+      }
+      Object.keys(moneyIncoming.catCaps || {}).forEach(function(k){
+        if (moneyData.catCaps[k] == null){
+          moneyData.catCaps[k] = moneyIncoming.catCaps[k]; moneyAdded++;
+        }
+      });
+      var seenDebt = {};
+      moneyData.debts.forEach(function(d){ seenDebt[d.id] = true; });
+      moneyIncoming.debts.forEach(function(d){
+        if (seenDebt[d.id]) return;
+        seenDebt[d.id] = true;
+        moneyData.debts.push(d); moneyAdded++;
+      });
+      Object.keys(moneyIncoming.rates || {}).forEach(function(k){
+        if (moneyData.rates[k] == null){
+          moneyData.rates[k] = moneyIncoming.rates[k]; moneyAdded++;
+        }
+      });
+      /* hd93: goal, caps, debts and rates travel too */
+      if (moneyIncoming.goal && !moneyData.goal){
+        moneyData.goal = moneyIncoming.goal; moneyAdded++;
+      }
+      Object.keys(moneyIncoming.catCaps || {}).forEach(function(k){
+        if (moneyData.catCaps[k] == null){
+          moneyData.catCaps[k] = moneyIncoming.catCaps[k]; moneyAdded++;
+        }
+      });
+      var seenDebt = {};
+      moneyData.debts.forEach(function(d){ seenDebt[d.id] = true; });
+      moneyIncoming.debts.forEach(function(d){
+        if (seenDebt[d.id]) return;
+        seenDebt[d.id] = true;
+        moneyData.debts.push(d); moneyAdded++;
+      });
+      Object.keys(moneyIncoming.rates || {}).forEach(function(k){
+        if (moneyData.rates[k] == null){
+          moneyData.rates[k] = moneyIncoming.rates[k]; moneyAdded++;
+        }
+      });
       if (moneyAdded || moneyIncoming.budgetMonthly ||
           moneyIncoming.invoiceProfile.businessName ||
           moneyIncoming.invoiceProfile.logo ||
@@ -12423,6 +12502,48 @@ function importBackupFile(file){
       if (parsed.language && langDef(parsed.language).id === parsed.language){
         lang = parsed.language;
         try { localStorage.setItem(LANG_KEY, lang); } catch(e){}
+      }
+      /* hd93: restore settings from the backup */
+      if (parsed.settings && typeof parsed.settings === "object"){
+        var st = parsed.settings;
+        if (typeof st.sound === "boolean"){
+          soundOn = st.sound;
+          try { localStorage.setItem(SOUND_KEY, soundOn ? "1" : "0"); } catch(e){}
+        }
+        if (SOUND_STYLES.some(function(x){ return x.id === st.soundStyle; })){
+          soundStyle = st.soundStyle;
+          try { localStorage.setItem(SOUND_STYLE_KEY, soundStyle); } catch(e){}
+        }
+        if (["s","m","l"].indexOf(st.fontSize) >= 0){
+          fontPref = st.fontSize;
+          try { localStorage.setItem(FONT_KEY, fontPref); } catch(e){}
+          applyFontSize();
+        }
+        if (st.dailyRem && typeof st.dailyRem === "object"){
+          dailyRem = {on:!!st.dailyRem.on,
+            time:/^\d{2}:\d{2}$/.test(st.dailyRem.time || "")
+              ? st.dailyRem.time : "20:00"};
+          try { localStorage.setItem(DAILY_KEY, JSON.stringify(dailyRem)); }
+          catch(e){}
+        }
+        if (typeof st.notifOff === "boolean"){
+          try {
+            if (st.notifOff) localStorage.setItem("havendue.notifOff.v1", "1");
+            else localStorage.removeItem("havendue.notifOff.v1");
+          } catch(e){}
+        }
+        if (Array.isArray(st.reminderCategories)){
+          var cats = (typeof hdRemCustomCats === "function")
+            ? hdRemCustomCats() : [];
+          st.reminderCategories.forEach(function(name){
+            name = String(name || "").trim().slice(0, 40);
+            if (name && cats.indexOf(name) < 0 && cats.length < 50)
+              cats.push(name);
+          });
+          try { localStorage.setItem("havendue.reminderCats.v1",
+            JSON.stringify(cats)); } catch(e){}
+        }
+        if (typeof renderSoundRow === "function") renderSoundRow();
       }
       applyStaticText();
     }
@@ -15589,18 +15710,26 @@ $("confirmYes").addEventListener("click", function(){
     if (catName) deleteMoneyCategory(catName);
     return;
   }
-  if (mode === "deleteAll"){
+  if (mode === "deleteAll"){ /* hd93: reminders AND money */
     var all = reminders.slice();
+    var allMoney = JSON.parse(JSON.stringify(moneyData));
     var undoAllPhotos = schedulePhotoDelete(
-      all.map(function(r){ return r.photoId; }));
+      all.map(function(r){ return r.photoId; }).concat(
+        moneyData.entries.map(function(e){ return e.photoId; })));
     reminders = [];
+    var keepCurrency = moneyData.currency;
+    moneyData = sanitizeMoneyData(null);
+    moneyData.currency = keepCurrency;
     filterCat = "all"; statusFilter = "all"; searchQuery = "";
     $("searchInput").value = "";
     try { localStorage.removeItem(NOTIF_LOG_KEY); } catch(e){}
-    save(); render();
+    save(); saveMoney(); render();
+    if (typeof renderMoney === "function") renderMoney();
     toast(function(){ return t("toastAllDeleted"); }, function(){ return t("undo"); }, function(){
       reminders = all;
-      save(); render();
+      moneyData = allMoney;
+      save(); saveMoney(); render();
+      if (typeof renderMoney === "function") renderMoney();
       undoAllPhotos();
     });
     return;
@@ -16324,7 +16453,7 @@ function showIntro(){
       };
     });
   }
-  function finish(){try{localStorage.setItem("havendue.intro.v77","1");}catch(e){}closeOv(d);showHub();}
+  function finish(){try{localStorage.setItem("havendue.intro.v78","1");}catch(e){}closeOv(d);showHub();}
   render();
 }
 function showGuide(kind){
@@ -16428,8 +16557,8 @@ function init(){
   addGuideBadges();ctxField();moneyIcon();hdLayout();
   var forceIntro=false;
   try{forceIntro=/(?:[?&]intro=1(?:&|$))/.test(location.search)||location.hash==="#intro";}catch(e){}
-  if(forceIntro){try{localStorage.removeItem("havendue.intro.v77");}catch(e){}}
-  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v77");}catch(e){}
+  if(forceIntro){try{localStorage.removeItem("havendue.intro.v78");}catch(e){}}
+  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v78");}catch(e){}
   if(forceIntro||!seen)showIntro();else showHub();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,350);});
@@ -24621,7 +24750,7 @@ function paintBalance(){
 function soundState(){
  var onBtn=document.querySelector('#soundRow [data-sound="1"]');
  var on=true;
- try{on=localStorage.getItem("havendue.sound.v1")!=="0";}catch(e){}
+ try{on=localStorage.getItem("havendue.sound.v1")==="1";}catch(e){}
  if(onBtn)on=onBtn.getAttribute("aria-pressed")==="true";
  var styles=[].slice.call(document.querySelectorAll("#soundPickRow [data-sound-style]"));
  var cur=styles.filter(function(b){
@@ -26777,5 +26906,110 @@ html.hd-black[data-theme="dark"] #moneyFormCard .money-type button.active{
 
 
 <!-- hd-fix92: intro flag v77 re-show -->
+
+
+
+
+<!-- hd-fix93: backup full, delete-all everything, invoice black,
+     warm name, sound off default, system night black -->
+<style>
+/* invoice section on exact black palette */
+html.hd-black[data-theme="dark"] #invoiceOverlay .sheet,
+html.hd-black[data-theme="dark"] #invoicePreviewOverlay .sheet,
+html.hd-black[data-theme="dark"] #hd52InvPrev,
+html.hd-black[data-theme="dark"] #hdPanelInv{
+ background:#000000!important;color:#FFF8F0!important}
+html.hd-black[data-theme="dark"] #invoiceSheetBody .inv-fieldset,
+html.hd-black[data-theme="dark"] #invoiceSheetBody h3.hd51-step,
+html.hd-black[data-theme="dark"] #invoiceSection .inv-row,
+html.hd-black[data-theme="dark"] #invoiceSection .card,
+html.hd-black[data-theme="dark"] #hdPanelInv .card{
+ background:#1C1C1E!important;border-color:#2C2C2E!important;
+ color:#FFF8F0!important;box-shadow:none!important}
+html.hd-black[data-theme="dark"] #invoiceSheetBody .inv-tpl-btn{
+ background:#1C1C1E!important;border-color:#2C2C2E!important;
+ color:#FFF8F0!important}
+html.hd-black[data-theme="dark"] #invoiceSheetBody .inv-tpl-btn[aria-pressed="true"]{
+ border-color:#E8A468!important;background:#26262A!important}
+html.hd-black[data-theme="dark"] #invoiceSheetBody input,
+html.hd-black[data-theme="dark"] #invoiceSheetBody select,
+html.hd-black[data-theme="dark"] #invoiceSheetBody textarea,
+html.hd-black[data-theme="dark"] .hd52-custom-row input,
+html.hd-black[data-theme="dark"] .hd52-custom-row select{
+ background:#1C1C1E!important;border-color:#2C2C2E!important;
+ color:#FFF8F0!important}
+html.hd-black[data-theme="dark"] #invoiceSheetBody .hd61-feat{
+ background:rgba(232,164,104,.12)!important;color:#E8A468!important}
+html.hd-black[data-theme="dark"] .hd52-add{
+ background:#1C1C1E!important;border-color:#2C2C2E!important;color:#E8A468!important}
+html.hd-black[data-theme="dark"] #invoiceSheetBody legend,
+html.hd-black[data-theme="dark"] #invoiceSheetBody label>span,
+html.hd-black[data-theme="dark"] #invoiceSection{
+ color:#FFF8F0!important}
+/* sound style dropdown: chevron must survive theme background shorthands */
+#subSound #hd71SoundSelect{
+ -webkit-appearance:none!important;appearance:none!important;
+ pointer-events:auto!important;position:relative;z-index:2;
+ min-height:52px!important;padding-inline:16px 48px!important;
+ background-color:#FFF8F0!important;color:#3B2A20!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%239C5527' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-size:20px 20px!important;
+ background-position:left 16px center!important}
+html[dir="ltr"] #subSound #hd71SoundSelect{
+ background-position:right 16px center!important}
+html[data-theme="dark"] #subSound #hd71SoundSelect{
+ background-color:#2A1D15!important;color:#FFF8F0!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23E8A468' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important}
+html.hd-black[data-theme="dark"] #subSound #hd71SoundSelect{
+ background-color:#1C1C1E!important;border-color:#2C2C2E!important;
+ color:#FFF8F0!important}
+#notifCard .hd90-btn{pointer-events:auto!important;touch-action:manipulation}
+</style>
+<script>
+(function(){
+"use strict";
+/* Alerts on/off must always respond visibly: core unsubscribePush()
+   silently returned when Push is unsupported (preview/Pi/Safari tab)
+   and enableNotifications() was silent when unsupported, so the
+   buttons looked dead. Handle here with honest feedback. */
+var OFF={en:"Notifications are off in the app.",
+ fa:"نوتیفیکیشن در اپ خاموش شد.",
+ nl:"Meldingen staan uit in de app.",
+ es:"Notificaciones desactivadas en la app.",
+ ar:"تم إيقاف الإشعارات في التطبيق.",
+ tr:"Bildirimler uygulamada kapatıldı."};
+function lang(){var l=(document.documentElement.lang||"en").slice(0,2);
+ return OFF[l]?l:"en";}
+function tr(k){try{return typeof window.t==="function"?window.t(k):"";}
+ catch(e){return "";}}
+function say(msg){if(msg&&typeof window.toast==="function")window.toast(msg);}
+function paintPressed(on){
+ var card=document.getElementById("notifCard");if(!card)return;
+ var en=card.querySelector("[data-notif-enable]");
+ var dis=card.querySelector("[data-notif-disable]");
+ if(en)en.setAttribute("aria-pressed",String(!!on));
+ if(dis)dis.setAttribute("aria-pressed",String(!on));
+}
+/* pointerdown: an older window click-capture handler stops the
+   click before it reaches us; it still handles permission/push,
+   we add the flag, pressed state and visible toast feedback. */
+window.addEventListener("pointerdown",function(e){
+ var t=e.target;if(!t.closest)return;
+ var offBtn=t.closest("#notifCard [data-notif-disable]");
+ var onBtn=t.closest("#notifCard [data-notif-enable]");
+ if(!offBtn&&!onBtn)return;
+ if(offBtn){
+  try{localStorage.setItem("havendue.notifOff.v1","1");}catch(x){}
+  paintPressed(false);say(OFF[lang()]);return;
+ }
+ try{localStorage.removeItem("havendue.notifOff.v1");}catch(x){}
+ var perm=("Notification" in window&&Notification.permission)||"unsupported";
+ if(perm==="unsupported"){paintPressed(false);say(tr("notifUnsupported"));}
+ else if(perm==="denied"){paintPressed(false);say(tr("toastNotifBlocked"));}
+ else if(perm==="granted"){paintPressed(true);say(tr("toastNotifOn"));}
+ else paintPressed(true);
+},true);
+})();
+</script>
 
 </html>
