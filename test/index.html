@@ -2998,6 +2998,34 @@ var APPEARANCE_KEY = "havendue.appearance.v1";
 var CALENDAR_KEY = "havendue.calendar.v1";
 var NOTIF_LOG_KEY = "havendue.notified.v1";
 var ALERT_DAY_OPTIONS = [0, 1, 3, 7, 14, 30];
+/* Standard advance alerts, minutes before the due moment.
+   A reminder carries up to three of these. */
+var ALERT_MINUTE_OPTIONS = [0, 15, 30, 60, 120, 1440, 4320, 10080];
+function sanitizeAlerts(a){
+  if (!Array.isArray(a)) return null;
+  var out = [];
+  a.forEach(function(m){
+    m = Math.round(+m * 60) / 60;
+    if (m >= 0 && m <= 43200 && out.indexOf(m) < 0)
+      out.push(m);
+  });
+  return out.slice(0, 3).sort(function(x, y){ return y - x; });
+}
+function alertsOf(r){
+  var a = sanitizeAlerts(r && r.alerts);
+  if (a && a.length) return a;
+  if (r && r.alertBeforeHours) return [r.alertBeforeHours * 60];
+  if (r && ALERT_DAY_OPTIONS.indexOf(r.alertDays) >= 0)
+    return [r.alertDays * 1440];
+  return [10080];
+}
+function alertLabelMin(m){
+  if (ALERT_MINUTE_OPTIONS.indexOf(m) >= 0) return t("alertMin" + m);
+  if (m < 1) return t("alertCustomSecs", {n:Math.round(m * 60)});
+  if (m % 1440 === 0) return t("alertCustomDays", {n:m / 1440});
+  if (m % 60 === 0) return t("alertCustomHours", {n:m / 60});
+  return t("alertCustomMins", {n:m});
+}
 var FREE_LIMIT = 10;
 var DUE_SOON_DAYS = 30;
 
@@ -3012,7 +3040,7 @@ var LANGS = [
 var CATEGORIES = ["documents","home","car","insurance","appliances","other"];
 var LEGACY_CATEGORIES = {"Documents":"documents","Home":"home","Car":"car",
   "Insurance & Warranty":"insurance","Appliances":"appliances","Other":"other"};
-var REPEAT_IDS = ["never","weekly","monthly","3months","6months","yearly","2years","5years"];
+var REPEAT_IDS = ["never","daily","weekly","monthly","3months","6months","yearly","2years","5years"];
 var REPEAT_MONTHS = {monthly:1,"3months":3,"6months":6,yearly:12,"2years":24,"5years":60};
 
 /* ---------- UI strings ---------- */
@@ -3072,7 +3100,7 @@ en:{
   toastSaved:"Saved. {status}.", toastAdded:"Added — {status}.", toastDoneNext:"Done! Next one: {date}.",
   toastDone:"Done — nicely handled.", toastRestored:"Restored to your deadlines.", toastDeleted:"Reminder deleted.",
   toastPremiumOn:"Premium preview is on — everything is unlocked.", toastPremiumOff:"You're back on the Free plan.",
-  rep_never:"One time only", rep_weekly:"Every week", rep_monthly:"Every month", rep_3months:"Every 3 months",
+  rep_never:"One time only", rep_daily:"Every day", rep_weekly:"Every week", rep_monthly:"Every month", rep_3months:"Every 3 months",
   rep_6months:"Every 6 months", rep_yearly:"Every year", rep_2years:"Every 2 years", rep_5years:"Every 5 years",
   repShort_never:"One time",
   cat_all:"All", cat_documents:"Documents", cat_home:"Home", cat_car:"Car",
@@ -3134,7 +3162,7 @@ fa:{
   toastSaved:"ذخیره شد. {status}.", toastAdded:"اضافه شد — {status}.", toastDoneNext:"انجام شد! بعدی: {date}.",
   toastDone:"انجام شد؛ آفرین!", toastRestored:"به موعدها برگشت.", toastDeleted:"یادآور حذف شد.",
   toastPremiumOn:"پیش‌نمایش پریمیوم فعال شد؛ همه‌چیز باز است.", toastPremiumOff:"به پلن رایگان برگشتید.",
-  rep_never:"فقط یک بار", rep_weekly:"هر هفته", rep_monthly:"هر ماه", rep_3months:"هر ۳ ماه",
+  rep_never:"فقط یک بار", rep_daily:"هر روز", rep_weekly:"هر هفته", rep_monthly:"هر ماه", rep_3months:"هر ۳ ماه",
   rep_6months:"هر ۶ ماه", rep_yearly:"هر سال", rep_2years:"هر ۲ سال", rep_5years:"هر ۵ سال",
   repShort_never:"یک‌باره",
   cat_all:"همه", cat_documents:"اسناد و مدارک", cat_home:"خانه", cat_car:"ماشین",
@@ -3196,7 +3224,7 @@ nl:{
   toastSaved:"Opgeslagen. {status}.", toastAdded:"Toegevoegd — {status}.", toastDoneNext:"Gedaan! Volgende: {date}.",
   toastDone:"Gedaan — netjes geregeld.", toastRestored:"Teruggezet bij je deadlines.", toastDeleted:"Herinnering verwijderd.",
   toastPremiumOn:"Je probeert Premium — alles is ontgrendeld.", toastPremiumOff:"Je bent terug op het gratis plan.",
-  rep_never:"Eenmalig", rep_weekly:"Elke week", rep_monthly:"Elke maand", rep_3months:"Elke 3 maanden",
+  rep_never:"Eenmalig", rep_daily:"Elke dag", rep_weekly:"Elke week", rep_monthly:"Elke maand", rep_3months:"Elke 3 maanden",
   rep_6months:"Elke 6 maanden", rep_yearly:"Elk jaar", rep_2years:"Elke 2 jaar", rep_5years:"Elke 5 jaar",
   repShort_never:"Eenmalig",
   cat_all:"Alles", cat_documents:"Documenten", cat_home:"Huis", cat_car:"Auto",
@@ -3258,7 +3286,7 @@ es:{
   toastSaved:"Guardado. {status}.", toastAdded:"Añadido: {status}.", toastDoneNext:"¡Hecho! Siguiente: {date}.",
   toastDone:"Hecho, bien resuelto.", toastRestored:"Restaurado en tu lista.", toastDeleted:"Recordatorio eliminado.",
   toastPremiumOn:"La prueba de Premium está activa: todo desbloqueado.", toastPremiumOff:"Has vuelto al plan gratuito.",
-  rep_never:"Solo una vez", rep_weekly:"Cada semana", rep_monthly:"Cada mes", rep_3months:"Cada 3 meses",
+  rep_never:"Solo una vez", rep_daily:"Cada día", rep_weekly:"Cada semana", rep_monthly:"Cada mes", rep_3months:"Cada 3 meses",
   rep_6months:"Cada 6 meses", rep_yearly:"Cada año", rep_2years:"Cada 2 años", rep_5years:"Cada 5 años",
   repShort_never:"Una vez",
   cat_all:"Todo", cat_documents:"Documentos", cat_home:"Hogar", cat_car:"Coche",
@@ -3325,7 +3353,7 @@ ar:{
   toastSaved:"تم الحفظ. {status}.", toastAdded:"تمت الإضافة — {status}.", toastDoneNext:"تم! التالي: {date}.",
   toastDone:"تم — أحسنت.", toastRestored:"أُعيد إلى مواعيدك.", toastDeleted:"تم حذف التذكير.",
   toastPremiumOn:"معاينة بريميوم مفعّلة — كل شيء مفتوح.", toastPremiumOff:"عدت إلى الخطة المجانية.",
-  rep_never:"مرة واحدة فقط", rep_weekly:"كل أسبوع", rep_monthly:"كل شهر", rep_3months:"كل ٣ أشهر",
+  rep_never:"مرة واحدة فقط", rep_daily:"كل يوم", rep_weekly:"كل أسبوع", rep_monthly:"كل شهر", rep_3months:"كل ٣ أشهر",
   rep_6months:"كل ٦ أشهر", rep_yearly:"كل سنة", rep_2years:"كل سنتين", rep_5years:"كل ٥ سنوات",
   repShort_never:"مرة واحدة",
   cat_all:"الكل", cat_documents:"المستندات", cat_home:"المنزل", cat_car:"السيارة",
@@ -3387,7 +3415,7 @@ tr:{
   toastSaved:"Kaydedildi. {status}.", toastAdded:"Eklendi — {status}.", toastDoneNext:"Tamamlandı! Sıradaki: {date}.",
   toastDone:"Tamamlandı — güzelce halledildi.", toastRestored:"Tarihlerinize geri yüklendi.", toastDeleted:"Hatırlatma silindi.",
   toastPremiumOn:"Premium önizleme açık — her şey açık.", toastPremiumOff:"Ücretsiz plana geri döndünüz.",
-  rep_never:"Yalnızca bir kez", rep_weekly:"Her hafta", rep_monthly:"Her ay", rep_3months:"Her 3 ayda bir",
+  rep_never:"Yalnızca bir kez", rep_daily:"Her gün", rep_weekly:"Her hafta", rep_monthly:"Her ay", rep_3months:"Her 3 ayda bir",
   rep_6months:"Her 6 ayda bir", rep_yearly:"Her yıl", rep_2years:"Her 2 yılda bir", rep_5years:"Her 5 yılda bir",
   repShort_never:"Bir kez",
   cat_all:"Tümü", cat_documents:"Belgeler", cat_home:"Ev", cat_car:"Araba",
@@ -3409,7 +3437,7 @@ en:{
   noResultsTitle:"No reminders match", noResultsText:"Try a different search, or clear the filters.", clearFilters:"Clear search & filters",
   fTimeHelp:"Leave empty and HavenDue notifies at 9:00 AM. Set a time to be notified at that time.", fAlert:"Alert me", fAlertHelp:"HavenDue flags it in the app from this point — and sends a browser notification if those are on.",
   alertOpt0:"On the due date", alertOpt1:"1 day before", alertOpt7:"7 days before", alertOpt30:"30 days before",
-  alertChip0:"Alert on due date", alertChip1:"Alert 1 day before", alertChip7:"Alert 7 days before", alertChip30:"Alert 30 days before",
+  alertHoursBefore:"{n} hours before", alertMin0:"At time", alertMin15:"15 min before", alertMin30:"30 min before", alertMin60:"1 hour before", alertMin120:"2 hours before", alertMin1440:"1 day before", alertMin4320:"3 days before", alertMin10080:"7 days before", alertMax3:"Up to 3 alerts", alertCustom:"Custom", alertCustomAdd:"Add", alertUnitSec:"seconds", alertUnitMin:"minutes", alertCustomSecs:"{n} sec before", alertUnitHour:"hours", alertUnitDay:"days", alertCustomMins:"{n} min before", alertCustomHours:"{n} hours before", alertCustomDays:"{n} days before", alertChip0:"Alert on due date", alertChip1:"Alert 1 day before", alertChip7:"Alert 7 days before", alertChip30:"Alert 30 days before",
   snoozeTomorrow:"Snooze until tomorrow", snooze7:"Snooze 7 days", snoozedUntil:"Snoozed until {date}", unsnooze:"End snooze",
   toastSnoozed:"Snoozed until {date}. The due date hasn't changed.", toastUnsnoozed:"Snooze ended — alerts are back on.",
   notifHeading:"Alerts & notifications",
@@ -3440,7 +3468,7 @@ fa:{
   noResultsTitle:"یادآوری پیدا نشد", noResultsText:"جستجوی دیگری امتحان کنید یا فیلترها را پاک کنید.", clearFilters:"پاک‌کردن جستجو و فیلترها",
   fTimeHelp:"خالی بگذارید تا HavenDue ساعت ۹ صبح اطلاع دهد. ساعت بگذارید تا همان ساعت اطلاع دهد.", fAlert:"زمان هشدار", fAlertHelp:"HavenDue از این زمان داخل اپ هشدار نشان می‌دهد و اگر نوتیفیکیشن روشن باشد، نوتیفیکیشن هم می‌فرستد.",
   alertOpt0:"در روز موعد", alertOpt1:"۱ روز قبل", alertOpt7:"۷ روز قبل", alertOpt30:"۳۰ روز قبل",
-  alertChip0:"هشدار در روز موعد", alertChip1:"هشدار ۱ روز قبل", alertChip7:"هشدار ۷ روز قبل", alertChip30:"هشدار ۳۰ روز قبل",
+  alertHoursBefore:"{n} ساعت قبل", alertMin0:"سر وقت", alertMin15:"۱۵ دقیقه قبل", alertMin30:"۳۰ دقیقه قبل", alertMin60:"۱ ساعت قبل", alertMin120:"۲ ساعت قبل", alertMin1440:"۱ روز قبل", alertMin4320:"۳ روز قبل", alertMin10080:"۷ روز قبل", alertMax3:"حداکثر ۳ هشدار", alertCustom:"دلخواه", alertCustomAdd:"افزودن", alertUnitSec:"ثانیه", alertUnitMin:"دقیقه", alertCustomSecs:"{n} ثانیه قبل", alertUnitHour:"ساعت", alertUnitDay:"روز", alertCustomMins:"{n} دقیقه قبل", alertCustomHours:"{n} ساعت قبل", alertCustomDays:"{n} روز قبل", alertChip0:"هشدار در روز موعد", alertChip1:"هشدار ۱ روز قبل", alertChip7:"هشدار ۷ روز قبل", alertChip30:"هشدار ۳۰ روز قبل",
   snoozeTomorrow:"تعویق تا فردا", snooze7:"تعویق ۷ روزه", snoozedUntil:"تا {date} به تعویق افتاده", unsnooze:"پایان تعویق",
   toastSnoozed:"تا {date} به تعویق افتاد. تاریخ موعد عوض نشده است.", toastUnsnoozed:"تعویق تمام شد؛ هشدارها دوباره فعال‌اند.",
   notifHeading:"هشدارها و نوتیفیکیشن",
@@ -3471,7 +3499,7 @@ nl:{
   noResultsTitle:"Geen herinneringen gevonden", noResultsText:"Probeer een andere zoekopdracht of wis de filters.", clearFilters:"Zoekopdracht & filters wissen",
   fTimeHelp:"Laat leeg en HavenDue meldt om 09:00. Stel een tijd in om op dat tijdstip gemeld te worden.", fAlert:"Waarschuw mij", fAlertHelp:"HavenDue markeert het vanaf dit moment in de app — en stuurt een browsermelding als meldingen aanstaan.",
   alertOpt0:"Op de dag zelf", alertOpt1:"1 dag ervoor", alertOpt7:"7 dagen ervoor", alertOpt30:"30 dagen ervoor",
-  alertChip0:"Melding op de dag", alertChip1:"Melding 1 dag ervoor", alertChip7:"Melding 7 dagen ervoor", alertChip30:"Melding 30 dagen ervoor",
+  alertHoursBefore:"{n} uur ervoor", alertMin0:"Op tijd", alertMin15:"15 min ervoor", alertMin30:"30 min ervoor", alertMin60:"1 uur ervoor", alertMin120:"2 uur ervoor", alertMin1440:"1 dag ervoor", alertMin4320:"3 dagen ervoor", alertMin10080:"7 dagen ervoor", alertMax3:"Maximaal 3 meldingen", alertCustom:"Aangepast", alertCustomAdd:"Toevoegen", alertUnitSec:"seconden", alertUnitMin:"minuten", alertCustomSecs:"{n} sec ervoor", alertUnitHour:"uur", alertUnitDay:"dagen", alertCustomMins:"{n} min ervoor", alertCustomHours:"{n} uur ervoor", alertCustomDays:"{n} dagen ervoor", alertChip0:"Melding op de dag", alertChip1:"Melding 1 dag ervoor", alertChip7:"Melding 7 dagen ervoor", alertChip30:"Melding 30 dagen ervoor",
   snoozeTomorrow:"Sluimeren tot morgen", snooze7:"7 dagen sluimeren", snoozedUntil:"Gesluimerd tot {date}", unsnooze:"Sluimeren stoppen",
   toastSnoozed:"Gesluimerd tot {date}. De deadline is niet veranderd.", toastUnsnoozed:"Sluimer gestopt — meldingen staan weer aan.",
   notifHeading:"Waarschuwingen & meldingen",
@@ -3502,7 +3530,7 @@ es:{
   noResultsTitle:"Ningún recordatorio coincide", noResultsText:"Prueba otra búsqueda o borra los filtros.", clearFilters:"Borrar búsqueda y filtros",
   fTimeHelp:"Déjalo vacío y HavenDue avisa a las 9:00. Pon una hora para recibir el aviso a esa hora.", fAlert:"Avísame", fAlertHelp:"HavenDue lo marca en la app desde este momento y envía una notificación del navegador si están activadas.",
   alertOpt0:"El día del vencimiento", alertOpt1:"1 día antes", alertOpt7:"7 días antes", alertOpt30:"30 días antes",
-  alertChip0:"Aviso el mismo día", alertChip1:"Aviso 1 día antes", alertChip7:"Aviso 7 días antes", alertChip30:"Aviso 30 días antes",
+  alertHoursBefore:"{n} horas antes", alertMin0:"A la hora", alertMin15:"15 min antes", alertMin30:"30 min antes", alertMin60:"1 hora antes", alertMin120:"2 horas antes", alertMin1440:"1 día antes", alertMin4320:"3 días antes", alertMin10080:"7 días antes", alertMax3:"Hasta 3 avisos", alertCustom:"Personalizado", alertCustomAdd:"Añadir", alertUnitSec:"segundos", alertUnitMin:"minutos", alertCustomSecs:"{n} seg antes", alertUnitHour:"horas", alertUnitDay:"días", alertCustomMins:"{n} min antes", alertCustomHours:"{n} horas antes", alertCustomDays:"{n} días antes", alertChip0:"Aviso el mismo día", alertChip1:"Aviso 1 día antes", alertChip7:"Aviso 7 días antes", alertChip30:"Aviso 30 días antes",
   snoozeTomorrow:"Posponer hasta mañana", snooze7:"Posponer 7 días", snoozedUntil:"Pospuesto hasta el {date}", unsnooze:"Terminar posposición",
   toastSnoozed:"Pospuesto hasta el {date}. La fecha no ha cambiado.", toastUnsnoozed:"Posposición terminada: los avisos vuelven.",
   notifHeading:"Avisos y notificaciones",
@@ -3533,7 +3561,7 @@ ar:{
   noResultsTitle:"لا تذكيرات مطابقة", noResultsText:"جرّب بحثًا آخر أو امسح عوامل التصفية.", clearFilters:"مسح البحث والتصفية",
   fTimeHelp:"اتركه فارغًا وسيُعلمك HavenDue في 9:00 صباحًا. حدّد وقتًا ليصلك الإشعار في ذلك الوقت.", fAlert:"نبّهني", fAlertHelp:"يُظهر HavenDue تنبيهًا داخل التطبيق بدءًا من هذا الوقت — ويرسل إشعار متصفح إذا كانت الإشعارات مفعّلة.",
   alertOpt0:"في يوم الموعد", alertOpt1:"قبل يوم واحد", alertOpt7:"قبل ٧ أيام", alertOpt30:"قبل ٣٠ يومًا",
-  alertChip0:"تنبيه في اليوم نفسه", alertChip1:"تنبيه قبل يوم", alertChip7:"تنبيه قبل ٧ أيام", alertChip30:"تنبيه قبل ٣٠ يومًا",
+  alertHoursBefore:"قبل {n} ساعة", alertMin0:"في الوقت", alertMin15:"قبل ١٥ دقيقة", alertMin30:"قبل ٣٠ دقيقة", alertMin60:"قبل ساعة", alertMin120:"قبل ساعتين", alertMin1440:"قبل يوم", alertMin4320:"قبل ٣ أيام", alertMin10080:"قبل ٧ أيام", alertMax3:"حتى ٣ تنبيهات", alertCustom:"مخصص", alertCustomAdd:"إضافة", alertUnitSec:"ثانية", alertUnitMin:"دقيقة", alertCustomSecs:"قبل {n} ثانية", alertUnitHour:"ساعة", alertUnitDay:"يوم", alertCustomMins:"قبل {n} دقيقة", alertCustomHours:"قبل {n} ساعة", alertCustomDays:"قبل {n} يوم", alertChip0:"تنبيه في اليوم نفسه", alertChip1:"تنبيه قبل يوم", alertChip7:"تنبيه قبل ٧ أيام", alertChip30:"تنبيه قبل ٣٠ يومًا",
   snoozeTomorrow:"تأجيل حتى الغد", snooze7:"تأجيل ٧ أيام", snoozedUntil:"مؤجّل حتى {date}", unsnooze:"إنهاء التأجيل",
   toastSnoozed:"تم التأجيل حتى {date}. لم يتغير الموعد النهائي.", toastUnsnoozed:"انتهى التأجيل — عادت التنبيهات.",
   notifHeading:"التنبيهات والإشعارات",
@@ -3564,7 +3592,7 @@ tr:{
   noResultsTitle:"Eşleşen hatırlatma yok", noResultsText:"Farklı bir arama deneyin veya filtreleri temizleyin.", clearFilters:"Arama ve filtreleri temizle",
   fTimeHelp:"Boş bırakırsanız HavenDue 09:00'da bildirir. O saatte bildirim için bir saat seçin.", fAlert:"Beni uyar", fAlertHelp:"HavenDue bu noktadan itibaren uygulama içinde işaretler; bildirimler açıksa tarayıcı bildirimi de gönderir.",
   alertOpt0:"Son gününde", alertOpt1:"1 gün önce", alertOpt7:"7 gün önce", alertOpt30:"30 gün önce",
-  alertChip0:"Aynı gün uyar", alertChip1:"1 gün önce uyar", alertChip7:"7 gün önce uyar", alertChip30:"30 gün önce uyar",
+  alertHoursBefore:"{n} saat önce", alertMin0:"Tam zamanında", alertMin15:"15 dk önce", alertMin30:"30 dk önce", alertMin60:"1 saat önce", alertMin120:"2 saat önce", alertMin1440:"1 gün önce", alertMin4320:"3 gün önce", alertMin10080:"7 gün önce", alertMax3:"En fazla 3 uyarı", alertCustom:"Özel", alertCustomAdd:"Ekle", alertUnitSec:"saniye", alertUnitMin:"dakika", alertCustomSecs:"{n} sn önce", alertUnitHour:"saat", alertUnitDay:"gün", alertCustomMins:"{n} dk önce", alertCustomHours:"{n} saat önce", alertCustomDays:"{n} gün önce", alertChip0:"Aynı gün uyar", alertChip1:"1 gün önce uyar", alertChip7:"7 gün önce uyar", alertChip30:"30 gün önce uyar",
   snoozeTomorrow:"Yarına ertele", snooze7:"7 gün ertele", snoozedUntil:"{date} tarihine kadar ertelendi", unsnooze:"Ertelemeyi bitir",
   toastSnoozed:"{date} tarihine kadar ertelendi. Son tarih değişmedi.", toastUnsnoozed:"Erteleme bitti — uyarılar geri döndü.",
   notifHeading:"Uyarılar ve bildirimler",
@@ -7421,6 +7449,14 @@ function parseQuickCapture(raw, todayIso, nowMinutes){
     .replace(/de\s+la\s+mañana/gi, "de-la-manana");
   if (!s) return null;
   var dueDate = null, dueTime = null, dateGuessed = false;
+  var alertDays = null, alertBeforeHours = null, repeatWord = null;
+  var alertsList = [];
+  function pushAlert(mins){
+    if (mins >= 0 && mins <= 43200 &&
+        alertsList.indexOf(mins) < 0 && alertsList.length < 3)
+      alertsList.push(mins);
+  }
+  var nextWeekWeekday = false;
   var impliedDaypart = null; /* "tomorrow evening at 8" */
   var numSrc = "(\\d{1,3}|" + Object.keys(QC_NUMBER_WORDS)
     .sort(function(a, b){ return b.length - a.length; })
@@ -7430,6 +7466,131 @@ function parseQuickCapture(raw, todayIso, nowMinutes){
     return /^\d+$/.test(v) ? parseInt(v, 10) : QC_NUMBER_WORDS[v];
   }
   var hit;
+  /* "دو ساعت قبلش یادم بنداز" / "remind me 2 hours before": the
+     advance alert is not the due time, so take it out first. */
+  hit = qcConsume(s, "(?:remind\\s+me\\s+)?" + numSrc +
+    "\\s*(?:ساعت|hours?|uur|horas?|ساعات|saat)\\s*" +
+    "(?:قبلش|قبل|before|ervoor|antes|قبلها|önce|once)", function(m){
+      var n = numVal(m[3]);
+      if (!n || n > 720) return false;
+      alertBeforeHours = n; pushAlert(n * 60); return true;
+    });
+  if (hit) s = hit.text;
+  if (alertBeforeHours == null){
+    hit = qcConsume(s, numSrc +
+      "\\s*(?:روز|days?|dagen|d[ií]as|أيام|ايام|g[üu]n)\\s*" +
+      "(?:قبلش|قبل|before|ervoor|antes|قبلها|önce|once)", function(m){
+        var n = numVal(m[3]);
+        if (!n || n > 365) return false;
+        alertDays = n; pushAlert(n * 1440); return true;
+      });
+    if (hit) s = hit.text;
+  }
+  if (alertDays == null && alertBeforeHours == null){
+    hit = qcConsume(s,
+      "(?:یک|يك|one|een|una?|bir)?\\s*(?:هفته|week|semana|أسبوع|اسبوع|hafta)\\s*" +
+      "(?:قبلش|قبل|before|ervoor|antes|قبلها|önce|once)", function(){
+        alertDays = 7; pushAlert(10080); return true;
+      });
+    if (hit) s = hit.text;
+  }
+  /* More alert mentions: «یک روز قبل و دو ساعت قبلش هم»,
+     «۱۵ دقیقه قبل», «سر وقت». */
+  for (var ai2 = 0; ai2 < 3; ai2++){
+    hit = qcConsume(s, numSrc +
+      "\\s*(?:ثانیه|seconds?|secs?|seconden|segundos?|ثواني|saniye)\\s*" +
+      "(?:قبلش|قبل|before|ervoor|antes|قبلها|önce|once)", function(m){
+        var n = numVal(m[3]);
+        if (!n || n > 2592000) return false;
+        pushAlert(n / 60); return true;
+      });
+    if (hit){ s = hit.text; continue; }
+    hit = qcConsume(s, numSrc +
+      "\\s*(?:دقیقه|minutes?|mins?|minuten|minutos|دقائق|dakika)\\s*" +
+      "(?:قبلش|قبل|before|ervoor|antes|قبلها|önce|once)", function(m){
+        var n = numVal(m[3]);
+        if (!n || n > 43200) return false;
+        pushAlert(n); return true;
+      });
+    if (hit){ s = hit.text; continue; }
+    hit = qcConsume(s, "(?:remind\\s+me\\s+)?" + numSrc +
+      "\\s*(?:ساعت|hours?|uur|horas?|ساعات|saat)\\s*" +
+      "(?:قبلش|قبل|before|ervoor|antes|قبلها|önce|once)(?:\\s*هم)?",
+      function(m){
+        var n = numVal(m[3]);
+        if (!n || n * 60 > 43200) return false;
+        pushAlert(n * 60);
+        if (alertBeforeHours == null) alertBeforeHours = n;
+        return true;
+      });
+    if (hit){ s = hit.text; continue; }
+    hit = qcConsume(s, numSrc +
+      "\\s*(?:روز|days?|dagen|d[ií]as|أيام|ايام|g[üu]n)\\s*" +
+      "(?:قبلش|قبل|before|ervoor|antes|قبلها|önce|once)(?:\\s*هم)?",
+      function(m){
+        var n = numVal(m[3]);
+        if (!n || n * 1440 > 43200) return false;
+        pushAlert(n * 1440);
+        if (alertDays == null) alertDays = n;
+        return true;
+      });
+    if (hit){ s = hit.text; continue; }
+    break;
+  }
+  hit = qcConsume(s,
+    "(?:سر\\s*وقت|همان\\s*موقع|at\\s+the\\s+time|on\\s+time" +
+    "|op\\s+tijd|a\\s+la\\s+hora|في\\s+الوقت|tam\\s+zaman[ıi]nda)",
+    function(){ pushAlert(0); return true; });
+  if (hit) s = hit.text;
+  /* Repeat words: هر روز / every day, هر هفته, هر ماه. */
+  hit = qcConsume(s,
+    "(?:هر\\s*روز|every\\s+day|daily|elke\\s+dag|dagelijks|cada\\s+d[ií]a" +
+    "|كل\\s+يوم|يوميا|يومياً|her\\s+g[üu]n)", function(){
+      repeatWord = "daily"; return true;
+    });
+  if (hit) s = hit.text;
+  if (!repeatWord){
+    hit = qcConsume(s,
+      "(?:هر\\s*هفته|every\\s+week|weekly|elke\\s+week|cada\\s+semana" +
+      "|كل\\s+أسبوع|كل\\s+اسبوع|her\\s+hafta)", function(){
+        repeatWord = "weekly"; return true;
+      });
+    if (hit) s = hit.text;
+  }
+  if (!repeatWord){
+    hit = qcConsume(s,
+      "(?:هر\\s*ماه|every\\s+month|monthly|elke\\s+maand|cada\\s+mes" +
+      "|كل\\s+شهر|her\\s+ay)", function(){
+        repeatWord = "monthly"; return true;
+      });
+    if (hit) s = hit.text;
+  }
+  /* Jalali date by month name: «۱۵ دی», «15 دی 1405». */
+  hit = qcConsume(s,
+    "(\\d{1,2})\\s+(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)" +
+    "(?:\\s+(1[34]\\d\\d))?", function(m){
+      var months = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور",
+        "مهر","آبان","آذر","دی","بهمن","اسفند"];
+      var mi = months.indexOf(m[4]) + 1;
+      var curY = parseInt(calFields(todayIso, "persian").yearKey, 10);
+      var y = m[5] ? +m[5] : curY;
+      var iso = calToISO("persian", String(y), String(mi), +m[3]);
+      if (!iso) return false;
+      if (!m[5] && iso < todayIso)
+        iso = calToISO("persian", String(y + 1), String(mi), +m[3]);
+      if (!iso) return false;
+      dueDate = iso; return true;
+    });
+  if (hit) s = hit.text;
+  /* «سه‌شنبه هفته بعد»: weekday of next week, not the coming one. */
+  if (!dueDate && /هفته\s+(?:بعد|آینده|اينده|دیگر|ديگر|دیگه)/.test(s) &&
+      QC_WEEKDAYS.some(function(e){
+        return new RegExp("(^|[\\s,،;؛:()«»\"'])(" + e[0] +
+          ")(?=$|[\\s,،;؛:()«»\"'!?؟.])", "i").test(s);
+      })){
+    nextWeekWeekday = true;
+    s = s.replace(/هفته\s+(?:بعد|آینده|اينده|دیگر|ديگر|دیگه)/, " ");
+  }
   /* Explicit numeric date: 2026-12-25, 25/12, 25.12.2026 (day first). */
   hit = qcConsume(s, "(\\d{4})-(\\d{1,2})-(\\d{1,2})", function(m){
     var iso = m[3] + "-" + String(+m[4]).padStart(2, "0") + "-" +
@@ -7528,7 +7689,7 @@ function parseQuickCapture(raw, todayIso, nowMinutes){
   }
   if (!dueDate){
     hit = qcConsume(s,
-      "(?:next\\s+week|هفته\\s+(?:آینده|اينده|دیگر|ديگر|دیگه)" +
+      "(?:next\\s+week|هفته\\s+(?:بعد|آینده|اينده|دیگر|ديگر|دیگه)" +
       "|volgende\\s+week|(?:la\\s+)?semana\\s+que\\s+viene" +
       "|pr[oó]xima\\s+semana|الأسبوع\\s+(?:القادم|المقبل)" +
       "|الاسبوع\\s+(?:القادم|المقبل)|gelecek\\s+hafta" +
@@ -7559,6 +7720,7 @@ function parseQuickCapture(raw, todayIso, nowMinutes){
           function(m){
             var diff = (entry[1] - qcWeekdayOf(todayIso) + 7) % 7;
             if ((m[3] || m[4]) && diff === 0) diff = 7;
+            if (nextWeekWeekday) diff += 7;
             dueDate = qcAddDays(todayIso, diff);
             return true;
           });
@@ -7607,6 +7769,18 @@ function parseQuickCapture(raw, todayIso, nowMinutes){
     ["(\\d{1,2})\\s+tonight", function(m){ return setTime(m[3], 0, "pm"); }],
     /* Dutch: om 9 uur */
     ["(?:om\\s+)?(\\d{1,2})\\s*uur", function(m){ return setTime(m[3], 0); }],
+    /* Persian word hour: ساعت نه شب, ساعت پنج و نیم */
+    ["(?:ساعت|الساعة|الساعه)\\s*" + numSrc +
+      "\\s*(و\\s*نیم|ونصف|و\\s*ربع|بعدازظهر|عصر|شب|صبح|ظهر)?",
+      function(m){
+        var n = numVal(m[3]); if (!n || n > 24) return false;
+        var tail = m[4] || "";
+        var min = /نیم|نصف/.test(tail) ? 30 : /ربع/.test(tail) ? 15 : 0;
+        if (/بعدازظهر|عصر|شب/.test(tail)) return setTime(n, min, "pm");
+        if (/ظهر/.test(tail)) return setTime(n, min, "noon");
+        if (/صبح/.test(tail)) return setTime(n, min, "am");
+        return setTime(n, min);
+      }],
     /* Persian / Arabic half and quarter past */
     ["(?:ساعت|الساعة|الساعه)\\s*(\\d{1,2})\\s*(?:و\\s*نیم|ونصف|و\\s*النصف)",
       function(m){ return setTime(m[3], 30); }],
@@ -7674,7 +7848,7 @@ function parseQuickCapture(raw, todayIso, nowMinutes){
   var fillers = [
     "remind\\s+me\\s+to|remind\\s+me|don'?t\\s+forget\\s+to|remember\\s+to" +
       "|i\\s+need\\s+to|i\\s+have\\s+to|please",
-    "یادم\\s+بیار|یادآوری\\s+کن|یادم\\s+نره|لطفاً|لطفا|باید",
+    "یادم\\s+بیار|یادم\\s+بنداز|یادآوری\\s+کن|یادم\\s+نره|لطفاً|لطفا|باید",
     "herinner\\s+me\\s+eraan\\s+om|herinner\\s+me|vergeet\\s+niet\\s+om" +
       "|vergeet\\s+niet|ik\\s+moet|alsjeblieft|graag",
     "recu[eé]rdame\\s+que|recu[eé]rdame|no\\s+olvides\\s+que|no\\s+olvides" +
@@ -7714,7 +7888,11 @@ function parseQuickCapture(raw, todayIso, nowMinutes){
     dueDate:dueDate,
     dueTime:dueTime,
     category:qcGuessCategory(raw),
-    dateGuessed:dateGuessed
+    dateGuessed:dateGuessed,
+    repeat:repeatWord || "never",
+    alertDays:alertDays,
+    alertBeforeHours:alertBeforeHours,
+    alerts:alertsList.length ? alertsList.slice().sort(function(a,b){return b-a;}) : null
   };
 }
 /* QC-PARSER-END */
@@ -7737,6 +7915,7 @@ function badgeParts(iso){
 function addCycleDate(d, repeat, count, anchorDay){
   var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   if (repeat === "weekly"){ x.setDate(x.getDate() + 7 * count); return x; }
+  if (repeat === "daily"){ x.setDate(x.getDate() + count); return x; }
   var months = (REPEAT_MONTHS[repeat] || 0) * count;
   if (!months) return x;
   var day = anchorDay || x.getDate();
@@ -7763,7 +7942,10 @@ function advanceDate(iso, repeat, anchorDay){
   var anchor = anchorDay || d.getDate();
   var next = addCycleDate(d, repeat, 1, anchor);
   if (next > today) return toISO(next);
-  if (repeat === "weekly"){
+  if (repeat === "daily"){
+    var extraD = Math.floor((today - next) / 86400000) + 1;
+    next = addCycleDate(next, repeat, extraD);
+  } else if (repeat === "weekly"){
     var extra = Math.floor((today - next) / (7 * 86400000)) + 1;
     next = addCycleDate(next, repeat, extra);
   } else {
@@ -7786,6 +7968,13 @@ function occurrencesInRange(r, startISO, endISO){
   var start = parseDate(startISO), end = parseDate(endISO);
   if (!r.repeat || r.repeat === "never")
     return (r.dueDate >= startISO && r.dueDate <= endISO) ? [r.dueDate] : [];
+  if (r.repeat === "daily"){
+    var outD = [], curD = r.dueDate < startISO ? startISO : r.dueDate;
+    for (var gi = 0; curD <= endISO && gi < 400; gi++){
+      outD.push(curD); curD = qcAddDays(curD, 1);
+    }
+    return outD;
+  }
   var anchor = anchorOf(r);
   if (d < start){
     if (r.repeat === "weekly"){
@@ -7873,6 +8062,10 @@ function sanitize(list, opts){
       templateId:tplId,
       alertDays:ALERT_DAY_OPTIONS.indexOf(r.alertDays) >= 0 ? r.alertDays
         : (tplId && TPL_ALERT_DAYS[tplId] != null ? TPL_ALERT_DAYS[tplId] : 7),
+      alertBeforeHours:(typeof r.alertBeforeHours === "number" &&
+        r.alertBeforeHours > 0 && r.alertBeforeHours <= 720)
+        ? Math.round(r.alertBeforeHours) : null,
+      alerts:sanitizeAlerts(r.alerts),
       snoozeUntil:parseDate(r.snoozeUntil) ? toISO(parseDate(r.snoozeUntil)) : null,
       photoId:typeof r.photoId === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(r.photoId)
         ? r.photoId : null,
@@ -9197,6 +9390,8 @@ var formTemplateId = null;
 var formDirtySnapshot = null;
 var pickedCategory = "documents";
 var formDueTime = null; /* set by quick capture; the form has no time field yet */
+var formAlertHours = null;
+var formAlerts = null;
 var yearShownKey = null; /* calendar year shown in the yearly overview */
 function resetYearShown(){
   yearShownKey = calFields(todayISO(), calendarId).yearKey;
@@ -9415,8 +9610,23 @@ function atFreeLimit(){ return !premium && active().length >= FREE_LIMIT; }
 function isSnoozed(r){ return !!(r.snoozeUntil && r.snoozeUntil > todayISO()); }
 /* An alert is due once we are inside the reminder's advance-alert
    window (overdue and due-today always qualify), unless snoozed. */
+function dueMoment(r){
+  var d = parseDate(r.dueDate); if (!d) return null;
+  var tp = validDueTime(r.dueTime) ? r.dueTime.split(":") : [9, 0];
+  d.setHours(+tp[0], +tp[1], 0, 0);
+  return d.getTime();
+}
+function reachedAlerts(r){
+  var due = dueMoment(r); if (due == null) return [];
+  var now = Date.now();
+  return alertsOf(r).filter(function(m){
+    return now >= due - m * 60000;
+  });
+}
 function alertDue(r){
-  return r.status !== "done" && !isSnoozed(r) && daysLeft(r.dueDate) <= r.alertDays;
+  if (r.status === "done" || isSnoozed(r)) return false;
+  if (daysLeft(r.dueDate) < 0) return true;
+  return reachedAlerts(r).length > 0;
 }
 function groupOf(r){
   var n = daysLeft(r.dueDate);
@@ -11952,12 +12162,18 @@ var swRegistration = null;
 function checkNotifications(){
   if (notifState() !== "granted") return;
   var today = todayISO(), log = notifLog(), changed = false;
-  var pending = active().filter(alertDue).filter(function(r){ return log[r.id] !== today; });
+  var pending = active().filter(alertDue).filter(function(r){
+    return reachedAlerts(r).some(function(m){
+      return log[r.id + ":" + m] !== r.dueDate; });
+  });
   if (pending.length > 3){
     var body = pending.slice(0, 3).map(displayTitle).join(" · ") +
       " · +" + fmtNum(pending.length - 3);
     if (sendNotification("HavenDue — " + t("alertTitle"), body, "havendue-summary-" + today)){
-      pending.forEach(function(r){ log[r.id] = today; });
+      pending.forEach(function(r){
+        reachedAlerts(r).forEach(function(m){
+          log[r.id + ":" + m] = r.dueDate; });
+      });
       changed = true;
     }
   } else {
@@ -11965,7 +12181,9 @@ function checkNotifications(){
       if (sendNotification("HavenDue — " + displayTitle(r),
           statusText(r.dueDate) + " · " + fmtDate(r.dueDate),
           "havendue-" + r.id + "-" + today)){
-        log[r.id] = today; changed = true;
+        reachedAlerts(r).forEach(function(m){
+          log[r.id + ":" + m] = r.dueDate; });
+        changed = true;
       }
     });
   }
@@ -13818,6 +14036,11 @@ function openForm(prefill, editId){
   editingId = editId || null;
   prefill = prefill || {};
   formDueTime = validDueTime(prefill.dueTime);
+  formAlertHours = (typeof prefill.alertBeforeHours === "number" &&
+    prefill.alertBeforeHours > 0) ? prefill.alertBeforeHours : null;
+  formAlerts = sanitizeAlerts(prefill.alerts) ||
+    alertsOf({alertDays:prefill.alertDays,
+      alertBeforeHours:formAlertHours});
   formTemplateId = tplById(prefill.templateId) ? prefill.templateId : null;
   $("formTitle").textContent = t(editingId ? "formEditTitle" : "formAddTitle");
   $("formSub").textContent = t(editingId ? "formEditSub" : "formAddSub");
@@ -13894,6 +14117,9 @@ var qcCategory = "other";
 var qcDateGuessed = false;
 var qcAiNote = "";
 var qcAiRepeat = "never";
+var qcAlertDays = 7;
+var qcAlertHours = null;
+var qcAlerts = null;
 var qcAiBusy = false;
 var qcFetchAbort = null; /* cancels the in-flight AI request */
 var qcCancelGeneration = 0; /* bumped on Cancel; stale async
@@ -14091,7 +14317,7 @@ function qcQuotaStatus(data, kind){
       {n:Math.max(0, data.quotaRemaining), limit:limit}, "ok");
   } else setQcAiStatus(null);
 }
-function qcNormalizeAiReminder(data){
+function qcNormalizeAiReminder(data, rawText){
   var r = data && (data.reminder || data.result || data);
   if (!r || typeof r !== "object") return null;
   var title = typeof r.title === "string" ? r.title.trim().slice(0, 80) : "";
@@ -14113,24 +14339,76 @@ function qcNormalizeAiReminder(data){
       date = qcAddDays(date, 1);
   }
   if (parsedDate && !guessed) date = toISO(parsedDate);
-  var repeatMap = {none:"never", never:"never", weekly:"weekly",
-    monthly:"monthly", yearly:"yearly", "3months":"3months",
-    "6months":"6months", "2years":"2years", "5years":"5years"};
-  return {
+  var repeatMap = {none:"never", never:"never", daily:"daily",
+    weekly:"weekly", monthly:"monthly", yearly:"yearly",
+    "3months":"3months", "6months":"6months", "2years":"2years",
+    "5years":"5years"};
+  var alertDays = ALERT_DAY_OPTIONS.indexOf(r.alertDays) >= 0
+    ? r.alertDays : null;
+  var alertBeforeHours =
+    (typeof r.alertBeforeHours === "number" &&
+     r.alertBeforeHours > 0 && r.alertBeforeHours <= 720)
+    ? Math.round(r.alertBeforeHours) : null;
+  var alerts = sanitizeAlerts(r.alerts);
+  if ((!alerts || !alerts.length) && alertBeforeHours)
+    alerts = sanitizeAlerts([alertBeforeHours * 60]);
+  if ((!alerts || !alerts.length) && alertDays != null)
+    alerts = sanitizeAlerts([alertDays * 1440]);
+  /* A past AI date is a parse error, never a real due date. */
+  if (!guessed && date < todayISO()){
+    date = todayISO(); guessed = true;
+    if (time){
+      var now2 = new Date(), pp = time.split(":");
+      if (+pp[0] * 60 + +pp[1] <= now2.getHours() * 60 + now2.getMinutes())
+        date = qcAddDays(date, 1);
+    }
+  }
+  var out = {
     title:title,
     dueDate:date,
     dueTime:time,
     category:CATEGORIES.indexOf(r.category) >= 0 ? r.category : "other",
     dateGuessed:guessed,
     note:typeof r.note === "string" ? r.note.trim().slice(0, 240) : "",
-    repeat:repeatMap[r.repeat] || "never"
+    repeat:repeatMap[r.repeat] || "never",
+    alertDays:alertDays,
+    alertBeforeHours:alertBeforeHours,
+    alerts:alerts
   };
+  /* Deterministic local parse of her exact words beats the model
+     on date/time/alert/repeat (پس‌فردا, ۱۵ دی, سه روز دیگه…). */
+  if (rawText){
+    try {
+      var now3 = new Date();
+      var local = parseQuickCapture(rawText, todayISO(),
+        now3.getHours() * 60 + now3.getMinutes());
+      if (local){
+        if (!local.dateGuessed){
+          out.dueDate = local.dueDate; out.dateGuessed = false;
+        }
+        if (local.dueTime) out.dueTime = local.dueTime;
+        if (local.alertBeforeHours != null)
+          out.alertBeforeHours = local.alertBeforeHours;
+        if (local.alertDays != null) out.alertDays = local.alertDays;
+        if (local.alerts && local.alerts.length)
+          out.alerts = sanitizeAlerts(local.alerts);
+        if (local.repeat && local.repeat !== "never")
+          out.repeat = local.repeat;
+      }
+    } catch(e){}
+  }
+  return out;
 }
 function showQcPreview(parsed){
   qcCategory = parsed.category;
   qcDateGuessed = !!parsed.dateGuessed;
   qcAiNote = parsed.note || "";
   qcAiRepeat = parsed.repeat || "never";
+  qcAlertDays = ALERT_DAY_OPTIONS.indexOf(parsed.alertDays) >= 0
+    ? parsed.alertDays : 7;
+  qcAlertHours = (typeof parsed.alertBeforeHours === "number" &&
+    parsed.alertBeforeHours > 0) ? parsed.alertBeforeHours : null;
+  qcAlerts = sanitizeAlerts(parsed.alerts);
   $("qcTitle").value = parsed.title;
   $("qcDate").value = parsed.dueDate;
   $("qcTime").value = parsed.dueTime || "";
@@ -14172,7 +14450,7 @@ function runQuickCaptureAi(raw){
       quotaText:aiQuota("text"), quotaVoice:aiQuota("voice")})
   }, 20000).then(function(data){
     setQcAiBusy(false);
-    var parsed = qcNormalizeAiReminder(data);
+    var parsed = qcNormalizeAiReminder(data, raw);
     if (!parsed){
       runQuickCaptureLocal(raw, "qcAiFallback");
       return;
@@ -14560,7 +14838,7 @@ function transcribeQcAudio(blob){
     var transcript = typeof data.transcript === "string"
       ? data.transcript.trim().slice(0, 160) : "";
     qcQuotaStatus(data, "voice");
-    var parsed = qcNormalizeAiReminder(data);
+    var parsed = qcNormalizeAiReminder(data, transcript);
     if (transcript){
       /* Her own words appear typed in the box first; only then
          does the editable preview open below it. */
@@ -14698,7 +14976,9 @@ function qcPrefill(){
     dueDate:$("qcDate").value,
     dueTime:validDueTime($("qcTime").value),
     repeat:qcAiRepeat || "never",
-    alertDays:7,
+    alertDays:qcAlertDays,
+    alertBeforeHours:qcAlertHours,
+    alerts:qcAlerts,
     note:qcAiNote || ""
   };
 }
@@ -14772,7 +15052,11 @@ function updateQcMeta(){
   var time = validDueTime($("qcTime").value);
   $("qcMeta").textContent = parseDate(due)
     ? fmtDate(due) + (time ? " · " + fmtTime(time) : "") +
-      " · " + statusText(due) + " · " + catName(qcCategory)
+      " · " + statusText(due) + " · " + catName(qcCategory) +
+      (qcAlerts && qcAlerts.length
+        ? " · 🔔 " + qcAlerts.map(alertLabelMin).join("، ")
+        : qcAlertHours ? " · 🔔 " + t("alertHoursBefore", {n:qcAlertHours})
+        : qcAlertDays !== 7 ? " · 🔔 " + t("alertChip" + qcAlertDays) : "")
     : "";
   var guessed = $("qcGuessed");
   guessed.hidden = !qcDateGuessed;
@@ -14824,6 +15108,9 @@ function hideQcPreview(clearInput){
   qcDateGuessed = false;
   qcAiNote = "";
   qcAiRepeat = "never";
+  qcAlertDays = 7;
+  qcAlertHours = null;
+  qcAlerts = null;
   showQcError("qcPreviewError", null);
   if (clearInput) $("qcInput").value = "";
   updateQcControls();
@@ -14862,7 +15149,9 @@ function saveQuickCapture(){
   var savedId = uid();
   reminders.push({id:savedId, title:prefill.title, category:prefill.category,
     dueDate:prefill.dueDate, dueTime:prefill.dueTime,
-    anchorDay:parsed.getDate(), repeat:prefill.repeat, alertDays:7,
+    anchorDay:parsed.getDate(), repeat:prefill.repeat,
+    alertDays:prefill.alertDays, alertBeforeHours:prefill.alertBeforeHours,
+    alerts:sanitizeAlerts(prefill.alerts),
     snoozeUntil:null, history:[], note:prefill.note, status:"active",
     templateId:tplId, createdAt:new Date().toISOString(),
     completedAt:null});
@@ -14954,8 +15243,11 @@ $("qcMoreBtn").addEventListener("click", function(){
     $("qcTitle").focus();
     return;
   }
-  hideQcPreview(false);
+  /* Open the full form first, then collapse the preview under it:
+     hiding first made the page jump before the sheet arrived. */
+  document.body.classList.remove("hd-qc-open");
   tryAdd(prefill);
+  setTimeout(function(){ hideQcPreview(false); }, 380);
 });
 ["qcTitle","qcDate","qcTime"].forEach(function(id){
   $(id).addEventListener("input", function(){
@@ -15022,7 +15314,9 @@ async function submitReminderForm(){
   if (!editingId && atFreeLimit()){
     var typed = {title:title, category:pickedCategory, dueDate:due,
       dueTime:formDueTime,
-      repeat:$("fRepeat").value, alertDays:alertDays, templateId:titleTplId,
+      repeat:$("fRepeat").value, alertDays:alertDays,
+      alertBeforeHours:formAlertHours, alerts:formAlerts,
+      templateId:titleTplId,
       photoId:formPhotoRemoved ? null : formPhotoId,
       photoPending:formPhotoPending,
       note:$("fNote").value.trim().slice(0,240), ctxLabel:ctxLabel, ctxValue:ctxValue, prep:sanitizePrep(formPrep)};
@@ -15057,6 +15351,7 @@ async function submitReminderForm(){
             dueTime:formDueTime,
             anchorDay:r.dueDate === due ? anchorOf(r) : parsed.getDate(),
             repeat:$("fRepeat").value, alertDays:alertDays,
+            alertBeforeHours:formAlertHours, alerts:formAlerts,
             snoozeUntil:r.dueDate === due ? r.snoozeUntil : null,
             note:$("fNote").value.trim().slice(0,240), ctxLabel:ctxLabel, ctxValue:ctxValue,
             photoId:nextPhotoId, prep:sanitizePrep(formPrep),
@@ -15069,7 +15364,9 @@ async function submitReminderForm(){
     reminders.push({id:savedId, title:title, category:pickedCategory, dueDate:due,
       dueTime:formDueTime,
       anchorDay:parsed.getDate(),
-      repeat:$("fRepeat").value, alertDays:alertDays, snoozeUntil:null, history:[],
+      repeat:$("fRepeat").value, alertDays:alertDays,
+      alertBeforeHours:formAlertHours, alerts:formAlerts,
+      snoozeUntil:null, history:[],
       note:$("fNote").value.trim().slice(0,240), ctxLabel:ctxLabel, ctxValue:ctxValue,
       photoId:nextPhotoId,
       status:"active", templateId:titleTplId, prep:sanitizePrep(formPrep),
@@ -28845,4 +29142,592 @@ body.hd81-has-entries #hdMoneyNav{margin-top:16px!important}
 </style>
 
 <!-- hd-fix107: +10 currencies KRW SGD NZD SEK NOK DKK PLN BRL MXN ZAR -->
+
+<!-- hd-fix108: voice date/time accuracy, alert-before, daily repeat,
+     category dropdowns, smooth more-details -->
+<style>
+#fCategories,#qcCategories{display:none!important}
+.qc-preview{animation:hdQcIn .28s ease both}
+@keyframes hdQcIn{from{opacity:0;transform:translateY(8px)}
+ to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.qc-preview{animation:none}}
+#hdQcCatDD{position:relative;margin-top:8px}
+#hdQcCatBtn{display:flex;align-items:center;gap:10px;width:100%;
+ box-sizing:border-box;text-align:start}
+#hdQcCatBtn .hd-qc-cat-ic{display:inline-flex;flex:none;
+ color:var(--hd-amber,#9C5527)}
+#hdQcCatBtn .hd-qc-cat-ic svg{width:22px;height:22px}
+#hdQcCatBtn .hd-qc-cat-nm{flex:1;min-width:0;overflow:hidden;
+ text-overflow:ellipsis;white-space:nowrap}
+#hdQcCatList{position:absolute;inset-inline:0;top:calc(100% + 6px);
+ z-index:80;background:#FFF8F0;border:1px solid #E3CDB2;
+ border-radius:16px;padding:6px;box-shadow:0 18px 40px rgba(59,42,32,.22);
+ max-height:320px;overflow:auto}
+#hdQcCatList[hidden]{display:none!important}
+:root[data-theme="dark"] #hdQcCatList{background:#33241A;
+ border-color:rgba(255,248,240,.2)}
+#hdQcCatList .hd82-del{flex:none;border:none;background:#fbe3e0;
+ color:#b3352c;width:28px;height:28px;border-radius:9px;font-size:14px;
+ cursor:pointer;margin-inline-start:auto}
+:root[data-theme="dark"] #hdQcCatList .hd82-del{
+ background:rgba(255,120,100,.18);color:#ffb3a7}
+#hdQcNewRow{display:none;gap:10px;padding:10px}
+#hdQcNewRow.show{display:flex}
+#hdQcNewRow input{flex:1;min-width:0;min-height:48px;border-radius:14px;
+ border:1px solid rgba(156,85,39,.35);padding:0 14px;font:inherit;
+ background:rgba(255,248,240,.8);color:inherit}
+:root[data-theme="dark"] #hdQcNewRow input{
+ background:rgba(255,248,240,.08);color:#FFF8F0}
+.hd-alert-pick{position:relative;margin-top:8px}
+#hdAlertCustomList{display:block}
+#hdAlertCustomRow{padding:10px 12px 4px}
+#hdAlertHint{display:block;padding:8px 12px 4px;opacity:.75}
+#hdAlertCustomRow{display:flex;align-items:center;gap:8px;flex-basis:100%}
+#hdAlertCustomRow input{width:76px;min-height:44px;border-radius:14px;
+ border:1px solid rgba(156,85,39,.35);padding:0 12px;font:inherit;
+ background:rgba(255,248,240,.8);color:inherit;text-align:center}
+#hdAlertCustomRow select{min-height:44px;border-radius:14px;
+ border:1px solid rgba(156,85,39,.35);padding:0 10px;font:inherit;
+ background:rgba(255,248,240,.8);color:inherit}
+#hdAlertCustomAdd{min-height:44px;padding:0 16px;border:none;
+ border-radius:14px;background:#9C5527;color:#FFF8F0;font:inherit;
+ font-weight:700;cursor:pointer}
+:root[data-theme="dark"] #hdAlertCustomRow input,
+:root[data-theme="dark"] #hdAlertCustomRow select{
+ background:rgba(255,248,240,.08);color:#FFF8F0}
+#hdAlertBtn{display:flex;align-items:center;justify-content:space-between;
+ gap:10px;width:100%;min-height:52px;padding:10px 16px;border-radius:16px;
+ border:1px solid rgba(156,85,39,.35);background:rgba(255,248,240,.85);
+ color:inherit;font:inherit;font-weight:600;cursor:pointer;text-align:start}
+#hdAlertBtnLab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd-alert-chev{transition:transform .2s}
+.hd-alert-pick.open .hd-alert-chev{transform:rotate(180deg)}
+#hdAlertPanel{position:absolute;inset-inline-end:0;width:min(300px,calc(100vw - 48px));top:calc(100% + 6px);z-index:60;
+ border-radius:18px;padding:8px;background:#FFF8F0;color:#3B2A20;
+ border:1px solid rgba(156,85,39,.3);
+ box-shadow:0 18px 44px rgba(59,42,32,.28);max-height:340px;overflow:auto}
+.hd-alert-row{display:flex;align-items:center;gap:10px;width:100%;
+ min-height:46px;padding:8px 12px;border:none;border-radius:12px;
+ background:transparent;color:inherit;font:inherit;cursor:pointer;
+ text-align:start}
+.hd-alert-row.on{background:rgba(232,164,104,.28);font-weight:700}
+.hd-alert-check{width:20px;flex:none;color:#9C5527;font-weight:800}
+.hd-alert-lab{flex:1}
+:root[data-theme="dark"] #hdAlertBtn{background:rgba(255,248,240,.08);
+ color:#FFF8F0}
+:root[data-theme="dark"] #hdAlertPanel{background:#1C1C1E;color:#FFF8F0;
+ border-color:rgba(255,248,240,.18)}
+#hdAlertHint{flex-basis:100%;color:var(--muted,#8a7460);font-size:12.5px}
+#hdQcNewRow button{flex:0 0 auto;min-height:48px;padding:0 18px;
+ border:none;border-radius:14px;background:#9C5527;color:#FFF8F0;
+ font:inherit;font-weight:700;cursor:pointer}
+
+/* combobox: typeable input + arrow beside it */
+.hd-combo{display:flex;gap:8px;align-items:stretch}
+.hd-combo input{flex:1;min-width:0;min-height:52px;box-sizing:border-box;
+ border-radius:16px;border:1px solid rgba(156,85,39,.35);
+ padding:10px 16px;font:inherit;font-weight:600;
+ background:rgba(255,248,240,.85);color:inherit}
+.hd-combo .hd-combo-arrow{flex:0 0 52px;width:52px;min-height:52px;
+ display:flex;align-items:center;justify-content:center;
+ border-radius:16px;border:1px solid rgba(156,85,39,.35);
+ background:rgba(255,248,240,.85);color:inherit;cursor:pointer;
+ font:inherit}
+.hd-combo .hd-rem-cat-nm,.hd-combo .hd-qc-cat-nm,
+.hd-combo .hd-rem-cat-ic,.hd-combo .hd-qc-cat-ic,
+.hd-combo #hdAlertBtnLab{display:none!important}
+:root[data-theme="dark"] .hd-combo input,
+:root[data-theme="dark"] .hd-combo .hd-combo-arrow{
+ background:rgba(255,248,240,.08);color:#FFF8F0}
+</style>
+<script>
+(function(){
+"use strict";
+var KEY="havendue.reminderCats.v1";
+function $(id){return document.getElementById(id);}
+function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||"[]");
+ return Array.isArray(a)?a.filter(function(n){
+  return typeof n==="string"&&n.trim();}).slice(0,50):[];}
+ catch(e){return[];}}
+function saveCats(a){try{localStorage.setItem(KEY,
+ JSON.stringify(a.slice(0,50)));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>\"']/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;",
+ "'":"&#39;"}[c];});}
+function paint(){
+ var nm=$("hdQcCatName"),ic=$("hdQcCatIcon");
+ if(!nm||typeof qcCategory==="undefined")return;
+ try{
+  var name=catName(qcCategory);
+  if(nm.textContent!==name)nm.textContent=name;
+  var icon=(typeof CAT_ICONS!=="undefined"&&
+   (CAT_ICONS[qcCategory]||CAT_ICONS.other))||"";
+  if(ic&&ic.dataset.hdIc!==qcCategory){
+   ic.dataset.hdIc=qcCategory;ic.innerHTML=icon;}
+  var list=$("hdQcCatList");
+  if(list)list.querySelectorAll("[data-qc-cat-opt]").forEach(function(o){
+   o.setAttribute("aria-selected",
+    o.dataset.qcCatOpt===qcCategory?"true":"false");});
+ }catch(e){}
+}
+function build(){
+ var chips=$("qcCategories");
+ if(!chips||$("hdQcCatDD")){paint();return;}
+ var field=chips.closest(".field-label");
+ if(!field)return;
+ var dd=document.createElement("div");dd.id="hdQcCatDD";
+ dd.innerHTML='<button type="button" class="cat-dd-btn" id="hdQcCatBtn"'+
+  ' aria-haspopup="listbox" aria-expanded="false">'+
+  '<span class="hd-qc-cat-ic" id="hdQcCatIcon"></span>'+
+  '<span class="hd-qc-cat-nm" id="hdQcCatName"></span>'+
+  '<span class="chev" aria-hidden="true">▾</span></button>'+
+  '<div id="hdQcCatList" role="listbox" hidden></div>';
+ field.appendChild(dd);
+ var list=$("hdQcCatList"),btn=$("hdQcCatBtn");
+ function close(){list.hidden=true;
+  btn.setAttribute("aria-expanded","false");}
+ function pick(id){
+  qcCategory=id;
+  if(typeof renderQuickCapture==="function")renderQuickCapture();
+  paint();close();btn.focus();
+ }
+ function buildList(){
+  var html=CATEGORIES.map(function(c){
+   return '<button type="button" class="hd-rem-cat-opt" role="option"'+
+    ' data-qc-cat-opt="'+c+'" aria-selected="false">'+
+    ((typeof CAT_ICONS!=="undefined"&&
+     (CAT_ICONS[c]||CAT_ICONS.other))||"")+
+    '<span class="nm">'+esc(catName(c))+'</span></button>';
+  }).join("");
+  load().forEach(function(name){
+   var id="c:"+name;
+   html+='<button type="button" class="hd-rem-cat-opt" role="option"'+
+    ' data-qc-cat-opt="'+esc(id)+'" aria-selected="false">'+
+    ((typeof CAT_ICONS!=="undefined"&&CAT_ICONS.other)||"")+
+    '<span class="nm">'+esc(name)+'</span>'+
+    '<span class="hd82-del" role="button" tabindex="-1" aria-label="'+
+    esc(t("moneyCatDelete"))+': '+esc(name)+'">✕</span></button>';
+  });
+  html+='<button type="button" class="hd-rem-cat-opt" data-qc-new="1">'+
+   '<span class="nm">'+esc(t("moneyCatNew"))+'</span></button>'+
+   '<div id="hdQcNewRow"><input type="text" id="hdQcNewName"'+
+   ' maxlength="40" autocomplete="off">'+
+   '<button type="button" id="hdQcNewAdd"></button></div>';
+  list.innerHTML=html;
+  list.querySelectorAll("[data-qc-cat-opt]").forEach(function(o){
+   o.onclick=function(e){
+    var id=o.dataset.qcCatOpt;
+    if(e.target.closest(".hd82-del")){
+     e.stopPropagation();
+     var name=id.slice(2);
+     saveCats(load().filter(function(n){return n!==name;}));
+     try{(window.reminders||[]).forEach(function(r){
+       if(r.category===id)r.category="other";});
+      if(typeof save==="function")save();
+      if(typeof render==="function")render();}catch(err){}
+     if(qcCategory===id)qcCategory="other";
+     buildList();paint();
+     try{toast(function(){return t("moneyCatDeleted");});}catch(err){}
+     return;
+    }
+    pick(id);
+   };
+  });
+  var row=$("hdQcNewRow"),inp=$("hdQcNewName"),add=$("hdQcNewAdd");
+  inp.placeholder=t("moneyCatNamePh");
+  inp.setAttribute("aria-label",t("moneyCatNamePh"));
+  add.textContent=t("moneyCatAdd");
+  list.querySelector("[data-qc-new]").onclick=function(){
+   row.classList.add("show");inp.value="";inp.focus();};
+  function doAdd(){
+   var name=inp.value.trim().slice(0,40);
+   if(!name){inp.focus();return;}
+   var cats=load();
+   if(cats.indexOf(name)<0){
+    if(cats.length>=50)return;
+    cats.push(name);saveCats(cats);}
+   pick("c:"+name);
+   try{toast(function(){return t("moneyCatAdded");});}catch(e){}
+  }
+  add.onclick=doAdd;
+  inp.onkeydown=function(e){
+   if(e.key==="Enter"){e.preventDefault();doAdd();}};
+  paint();
+ }
+ btn.onclick=function(){
+  if(list.hidden){buildList();list.hidden=false;
+   btn.setAttribute("aria-expanded","true");}
+  else close();
+ };
+ document.addEventListener("click",function(e){
+  if(!list.hidden&&!dd.contains(e.target))close();});
+ document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&!list.hidden){close();btn.focus();}});
+ new MutationObserver(paint).observe(chips,
+  {childList:true,subtree:true,attributes:true,characterData:true});
+ paint();
+}
+function setup(){build();}
+var deb=null;
+function queue(){clearTimeout(deb);deb=setTimeout(setup,60);}
+setup();
+new MutationObserver(queue).observe(document.body,
+ {childList:true,subtree:true});
+document.addEventListener("click",function(){setTimeout(paint,30);},true);
+/* ---- standard alerts picker in the reminder form (max 3) ---- */
+function paintAlerts(){
+ var wrap=$("hdAlertPick");if(!wrap)return;
+ var cur=(typeof formAlerts!=="undefined"&&formAlerts)||[10080];
+ wrap.querySelectorAll("[data-alert-min]").forEach(function(b){
+  var m=+b.dataset.alertMin;
+  var on=cur.indexOf(m)>=0;
+  b.classList.toggle("on",on);
+  b.setAttribute("aria-pressed",on?"true":"false");
+  var lab=b.querySelector(".hd-alert-lab");
+  if(lab)lab.textContent=alertLabelMin(m);
+  var chk=b.querySelector(".hd-alert-check");
+  if(chk)chk.textContent=on?"✓":"";
+ });
+ var btn=$("hdAlertBtnLab");
+ if(btn)btn.textContent=cur.length?
+  cur.map(alertLabelMin).join("، "):t("alertMax3");
+ var hint=$("hdAlertHint");
+ if(hint)hint.textContent=t("alertMax3")+" · "+cur.length+"/3";
+ var cust=$("hdAlertCustomList");
+ if(cust){
+  var customs=cur.filter(function(m){
+   return ALERT_MINUTE_OPTIONS.indexOf(m)<0;});
+  cust.innerHTML=customs.map(function(m){
+   return '<button type="button" class="hd-alert-row on"'+
+    ' data-alert-custom="'+m+'" aria-pressed="true">'+
+    '<span class="hd-alert-check">✓</span>'+
+    '<span class="hd-alert-lab">'+alertLabelMin(m)+'</span>'+
+    '<span aria-hidden="true">✕</span></button>';
+  }).join("");
+  cust.querySelectorAll("[data-alert-custom]").forEach(function(b){
+   b.onclick=function(){
+    formAlerts=sanitizeAlerts((formAlerts||[]).filter(function(x){
+     return x!==+b.dataset.alertCustom;}))||[];
+    paintAlerts();
+   };
+  });
+ }
+ var cIn=$("hdAlertCustomNum"),cUnit=$("hdAlertCustomUnit"),
+     cAdd=$("hdAlertCustomAdd"),cLab=$("hdAlertCustomLab");
+ if(cLab)cLab.textContent=t("alertCustom");
+ if(cAdd)cAdd.textContent=t("alertCustomAdd");
+ if(cUnit&&cUnit.options.length===4){
+  cUnit.options[0].textContent=t("alertUnitSec");
+  cUnit.options[1].textContent=t("alertUnitMin");
+  cUnit.options[2].textContent=t("alertUnitHour");
+  cUnit.options[3].textContent=t("alertUnitDay");
+  if(!cUnit.dataset.init){cUnit.dataset.init="1";cUnit.value="1";}
+ }
+ if(cIn)cIn.setAttribute("aria-label",t("alertCustom"));
+}
+function buildAlerts(){
+ var sel=$("fAlert");
+ if(!sel||$("hdAlertPick")){paintAlerts();return;}
+ var label=sel.closest("label");if(!label)return;
+ sel.style.display="none";
+ var wrap=document.createElement("div");
+ wrap.id="hdAlertPick";wrap.className="hd-alert-pick";
+ wrap.setAttribute("role","group");
+ wrap.innerHTML=
+  '<button type="button" id="hdAlertBtn" aria-haspopup="listbox"'+
+  ' aria-expanded="false"><span id="hdAlertBtnLab"></span>'+
+  '<span class="hd-alert-chev" aria-hidden="true">▾</span></button>'+
+  '<div id="hdAlertPanel" role="listbox" aria-multiselectable="true" hidden>'+
+  ALERT_MINUTE_OPTIONS.map(function(m){
+  return '<button type="button" class="hd-alert-row" data-alert-min="'+m+
+   '" role="option" aria-selected="false" aria-pressed="false">'+
+   '<span class="hd-alert-check"></span>'+
+   '<span class="hd-alert-lab"></span></button>';
+ }).join("")+'<span id="hdAlertCustomList"></span>'+
+  '<div id="hdAlertCustomRow"><span id="hdAlertCustomLab"></span>'+
+  '<input type="text" inputmode="numeric" id="hdAlertCustomNum"'+
+  ' maxlength="5" autocomplete="off">'+
+  '<select id="hdAlertCustomUnit">'+
+  '<option value="0.0166666667"></option><option value="1"></option>'+
+  '<option value="60"></option><option value="1440"></option></select>'+
+  '<button type="button" id="hdAlertCustomAdd"></button></div>'+
+  '<small id="hdAlertHint"></small></div>';
+ label.appendChild(wrap);
+ var aBtn=$("hdAlertBtn"),aPanel=$("hdAlertPanel");
+ function setAlertOpen(open){
+  aPanel.hidden=!open;
+  aBtn.setAttribute("aria-expanded",open?"true":"false");
+  wrap.classList.toggle("open",open);
+ }
+ aBtn.onclick=function(e){e.stopPropagation();setAlertOpen(aPanel.hidden);};
+ aPanel.addEventListener("click",function(e){e.stopPropagation();});
+ document.addEventListener("click",function(e){
+  if(!wrap.contains(e.target))setAlertOpen(false);});
+ document.addEventListener("keydown",function(e){
+  if(e.key==="Escape")setAlertOpen(false);});
+ wrap.querySelectorAll("[data-alert-min]").forEach(function(b){
+  b.onclick=function(){
+   var m=+b.dataset.alertMin;
+   var cur=((typeof formAlerts!=="undefined"&&formAlerts)||[]).slice();
+   var i=cur.indexOf(m);
+   if(i>=0)cur.splice(i,1);
+   else{
+    if(cur.length>=3){
+     try{toast(function(){return t("alertMax3");});}catch(e){}
+     return;
+    }
+    cur.push(m);
+   }
+   formAlerts=sanitizeAlerts(cur)||[];
+   /* keep legacy fields roughly in sync */
+   var days=formAlerts.filter(function(x){return x%1440===0;});
+   if(days.length&&ALERT_DAY_OPTIONS.indexOf(days[0]/1440)>=0)
+    sel.value=String(days[0]/1440);
+   var hrs=formAlerts.filter(function(x){
+    return x>0&&x%60===0&&x<1440;});
+   formAlertHours=hrs.length?hrs[0]/60:null;
+   paintAlerts();
+  };
+ });
+ var cAdd=$("hdAlertCustomAdd");
+ if(cAdd)cAdd.onclick=function(){
+  var inp=$("hdAlertCustomNum"),unit=$("hdAlertCustomUnit");
+  var raw=(inp.value||"").replace(/[۰-۹٠-٩]/g,function(ch){
+   var c=ch.charCodeAt(0);
+   return String(c>=0x06F0?c-0x06F0:c-0x0660);});
+  var n=parseInt(raw,10);
+  if(!n||n<1){inp.focus();return;}
+  var mins=n*(+unit.value||1);
+  if(!mins||mins>43200){inp.focus();return;}
+  var cur=((typeof formAlerts!=="undefined"&&formAlerts)||[]).slice();
+  if(cur.indexOf(mins)<0){
+   if(cur.length>=3){
+    try{toast(function(){return t("alertMax3");});}catch(e){}
+    return;
+   }
+   cur.push(mins);
+  }
+  formAlerts=sanitizeAlerts(cur)||[];
+  inp.value="";
+  paintAlerts();
+ };
+ paintAlerts();
+}
+function setupAlerts(){buildAlerts();}
+var debA=null;
+function queueA(){clearTimeout(debA);debA=setTimeout(setupAlerts,60);}
+setupAlerts();
+new MutationObserver(queueA).observe(document.body,
+ {childList:true,subtree:true});
+document.addEventListener("click",function(){
+ setTimeout(paintAlerts,30);},true);
+var ovA=$("formOverlay");
+if(ovA)new MutationObserver(function(){
+ setTimeout(paintAlerts,30);
+}).observe(ovA,{attributes:true,attributeFilter:["class"]});
+
+/* ---- combobox pattern: typeable box + arrow (alert + category) ---- */
+function comboify(btnId,inputId,nameId,listId,onEnter){
+ var btn=$(btnId);
+ if(!btn||btn.dataset.combo)return;
+ btn.dataset.combo="1";
+ var row=document.createElement("div");row.className="hd-combo";
+ btn.parentNode.insertBefore(row,btn);
+ var inp=document.createElement("input");
+ inp.type="text";inp.id=inputId;inp.autocomplete="off";
+ inp.setAttribute("role","combobox");
+ inp.setAttribute("aria-expanded","false");
+ inp.setAttribute("aria-controls",listId);
+ row.appendChild(inp);row.appendChild(btn);
+ btn.classList.add("hd-combo-arrow");
+ function sync(){
+  var nm=$(nameId);
+  if(nm&&document.activeElement!==inp)inp.value=nm.textContent||"";
+  inp.setAttribute("aria-expanded",
+   btn.getAttribute("aria-expanded")||"false");
+ }
+ sync();
+ var nmEl=$(nameId);
+ if(nmEl)new MutationObserver(sync).observe(nmEl,
+  {childList:true,characterData:true,subtree:true});
+ inp.addEventListener("focus",function(){
+  var list=$(listId);
+  if(list&&list.hidden){btn.click();inp.focus();}
+  inp.select();
+ });
+ inp.addEventListener("input",function(){
+  var list=$(listId);if(!list)return;
+  var q=inp.value.trim().toLowerCase();
+  list.querySelectorAll("button").forEach(function(o){
+   if(o.dataset.qcNew||o.dataset.hd82New)return;
+   o.style.display=(!q||o.textContent.toLowerCase().indexOf(q)>=0)?
+    "":"none";
+  });
+ });
+ inp.addEventListener("keydown",function(e){
+  if(e.key==="Enter"){e.preventDefault();onEnter(inp.value.trim());}
+  if(e.key==="Escape"){var list=$(listId);
+   if(list&&!list.hidden)btn.click();sync();}
+ });
+ inp.addEventListener("blur",function(){setTimeout(sync,150);});
+}
+function catEnter(setCat){
+ return function(v){
+  if(!v)return;
+  var id=null;
+  try{
+   CATEGORIES.forEach(function(c){
+    if(catName(c).toLowerCase()===v.toLowerCase())id=c;});
+  }catch(e){}
+  if(!id){
+   var cats=load();
+   var found=cats.filter(function(n){
+    return n.toLowerCase()===v.toLowerCase();})[0];
+   if(found)id="c:"+found;
+   else{
+    var name=v.slice(0,40);
+    if(cats.length>=50)return;
+    cats.push(name);saveCats(cats);id="c:"+name;
+    try{toast(function(){return t("moneyCatAdded");});}catch(e){}
+   }
+  }
+  setCat(id);
+ };
+}
+function setupCombos(){
+ comboify("hdRemCatBtn","hdRemCatInput","hdRemCatName","hdRemCatList",
+  catEnter(function(id){
+   window.pickedCategory=id;
+   if(typeof renderCategoryPick==="function")renderCategoryPick();
+   var list=$("hdRemCatList"),btn=$("hdRemCatBtn");
+   if(list&&!list.hidden&&btn)btn.click();
+   var inp=$("hdRemCatInput");if(inp)inp.blur();
+  }));
+ comboify("hdQcCatBtn","hdQcCatInput","hdQcCatName","hdQcCatList",
+  catEnter(function(id){
+   qcCategory=id;
+   if(typeof renderQuickCapture==="function")renderQuickCapture();
+   paint();
+   var list=$("hdQcCatList"),btn=$("hdQcCatBtn");
+   if(list&&!list.hidden&&btn)btn.click();
+   var inp=$("hdQcCatInput");if(inp)inp.blur();
+  }));
+ comboify("hdAlertBtn","hdAlertInput","hdAlertBtnLab","hdAlertPanel",
+  function(v){
+   var norm=v.replace(/[۰-۹٠-٩]/g,function(ch){
+    var c=ch.charCodeAt(0);
+    return String(c>=0x06F0?c-0x06F0:c-0x0660);});
+   var m=norm.match(/(\d+)\s*(ثانیه|sec|دقیقه|min|ساعت|hour|روز|day|هفته|week)?/i);
+   if(!m)return;
+   var n=+m[1],u=(m[2]||"").toLowerCase();
+   var mins=u.indexOf("ثانیه")>=0||u==="sec"?n/60:
+    u.indexOf("ساعت")>=0||u==="hour"?n*60:
+    u.indexOf("روز")>=0||u==="day"?n*1440:
+    u.indexOf("هفته")>=0||u==="week"?n*10080:n;
+   if(!mins||mins>43200)return;
+   var cur=((typeof formAlerts!=="undefined"&&formAlerts)||[]).slice();
+   if(cur.indexOf(mins)<0){
+    if(cur.length>=3){
+     try{toast(function(){return t("alertMax3");});}catch(e){}
+     return;
+    }
+    cur.push(mins);
+   }
+   formAlerts=sanitizeAlerts(cur)||[];
+   paintAlerts();
+   var inp=$("hdAlertInput");if(inp)inp.blur();
+  });
+}
+setupCombos();
+new MutationObserver(function(){setupCombos();})
+ .observe(document.body,{childList:true,subtree:true});
+
+})();
+</script>
+
+
+<!-- hd-fix109: qc sheet scrim + hidden page behind; preview voice message -->
+<style>
+/* dim scrim behind the quick-capture sheet (sheet z-index 900) */
+body.hd-qc-open::before{content:"";position:fixed;inset:0;z-index:899;
+ background:rgba(43,28,18,.52);backdrop-filter:blur(6px);
+ -webkit-backdrop-filter:blur(6px)}
+html[data-theme="dark"] body.hd-qc-open::before{background:rgba(0,0,0,.62)}
+/* nothing of the page/form behind may peek out from under the sheet */
+body.hd-qc-open header.hero,body.hd-qc-open #mainNav,
+body.hd-qc-open .overlay,body.hd-qc-open main>:not(#view-home),
+body.hd-qc-open #view-home>:not(#quickCapture){
+ visibility:hidden!important}
+body.hd-qc-open #quickCapture{visibility:visible!important}
+/* Persian (or any RTL) typing displays in its own direction */
+#qcInput{unicode-bidi:plaintext}
+</style>
+<script>
+(function(){
+"use strict";
+/* Origins the AI voice Worker accepts. Anywhere else (the in-chat
+   preview, a local file) voice cannot reach the Worker, so say so
+   plainly and point to the test link instead of failing vaguely. */
+var VOICE_HOSTS=["havendue.pages.dev","havendue-test.pages.dev",
+ "havendue1472.pinet.com","adibeig.github.io"];
+var MSG={
+ en:"Voice: use havendue-test.pages.dev. Here, type it.",
+ fa:"ویس: havendue-test.pages.dev — اینجا بنویس.",
+ nl:"Stem: havendue-test.pages.dev. Typ hier.",
+ es:"Voz: havendue-test.pages.dev. Escribe aquí.",
+ ar:"الصوت: havendue-test.pages.dev — اكتب هنا.",
+ tr:"Ses: havendue-test.pages.dev. Buraya yaz."};
+function lang(){var l=(document.documentElement.lang||"en").slice(0,2);
+ return MSG[l]?l:"en";}
+function voiceBlocked(){
+ return VOICE_HOSTS.indexOf(location.hostname)<0;}
+var msgShown=false;
+function showMsg(){
+ var err=document.getElementById("qcError");
+ if(!err)return;
+ if(err.textContent!==MSG[lang()])err.textContent=MSG[lang()];
+ err.classList.add("show");
+ msgShown=true;
+ var input=document.getElementById("qcInput");
+ if(input){input.readOnly=false;input.removeAttribute("readonly");}
+}
+/* window capture runs before the older document-capture mic handlers */
+window.addEventListener("click",function(e){
+ var t=e.target;
+ if(!t||!t.closest||!t.closest("#hdQcMic,#qcMicBtn"))return;
+ if(!voiceBlocked())return; /* real sites: voice works as before */
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ document.body.classList.add("hd-qc-open");
+ showMsg();
+ var input=document.getElementById("qcInput");
+ if(input){try{input.focus({preventScroll:true});}catch(x){}}
+},true);
+/* keep the clear message from being rewritten by older gentle-error
+   painters; clear the flag once the sheet closes or typing starts */
+function paint(){
+ var input=document.getElementById("qcInput");
+ if(input&&input.getAttribute("dir")!=="auto")
+  input.setAttribute("dir","auto");
+ if(!document.body.classList.contains("hd-qc-open")){msgShown=false;return;}
+ if(msgShown&&voiceBlocked()){
+  var err=document.getElementById("qcError");
+  var vague=/didn't work|Try again|نشد|کار نکرد|lukte niet|No funcionó|لم ينجح|Olmadı|couldn't be reached|دسترسی پیدا نشد/;
+  if(err&&err.textContent&&err.textContent!==MSG[lang()]&&
+     vague.test(err.textContent))showMsg();
+ }
+}
+document.addEventListener("input",function(e){
+ if(e.target&&e.target.id==="qcInput"&&msgShown){
+  msgShown=false;
+  var err=document.getElementById("qcError");
+  if(err){err.textContent="";err.classList.remove("show");}
+ }
+},true);
+function init(){paint();setInterval(paint,500);}
+if(document.readyState==="loading")
+ document.addEventListener("DOMContentLoaded",init);
+else init();
+})();
+</script>
+
 </html>
