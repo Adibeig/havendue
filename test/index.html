@@ -10589,8 +10589,7 @@ function renderMoney(){
       : period === "week" ? "moneyWeek"
       : period === "year" ? "moneyYear" : "moneyMonth");
     btn.innerHTML = esc(label) + (period === "year" && !premium
-      ? '<span class="lock">' + ICONS.crown + esc(t("premium")) + '</span>'
-      : '');
+      ? ' 🔒' : ''); /* hd95 */
     btn.setAttribute("aria-pressed",
       period === moneyPeriod ? "true" : "false");
     btn.setAttribute("aria-label", period === "year" && !premium
@@ -10622,12 +10621,13 @@ function renderMoney(){
     (periodBal < 0 ? "neg" : periodBal > 0 ? "pos" : "") +
     '" dir="auto">' + esc((periodBal < 0 ? "−" : "") +
     fmtMoney(Math.abs(periodBal))) + '</div>' +
+    '<div class="hd-halves">' + /* hd95 */
     '<div class="money-line"><span>' + esc(t("moneyIncome")) +
     '</span><span class="in" dir="auto">+' +
     esc(fmtMoney(periodTotals.income)) + '</span></div>' +
     '<div class="money-line"><span>' + esc(t("moneyExpense")) +
     '</span><span class="out" dir="auto">−' +
-    esc(fmtMoney(periodTotals.expense)) + '</span></div></div>';
+    esc(fmtMoney(periodTotals.expense)) + '</span></div></div></div>';
   bindMoneyAmountInput($("moneyAmount"));
   /* Type toggle + form labels (the form itself is static HTML,
      so typed values survive re-renders). */
@@ -14820,8 +14820,12 @@ async function submitReminderForm(){
   var parsed = parseDate(due);
   if (!parsed || parsed.getFullYear() < 1990 || parsed.getFullYear() > 2100){
     err.textContent = t("errDate"); err.classList.add("show");
-    (!$("fYear").value ? $("fYear")
-      : (!$("fMonth").value ? $("fMonth") : $("fDay"))).focus();
+    /* hd95: highlight, never focus a select (iOS picker) */
+    var df95=document.querySelector("#reminderForm .date-field");
+    if(df95){df95.classList.add("hd-date-invalid");
+      ["fYear","fMonth","fDay"].forEach(function(id95){var s95=$(id95);
+        if(s95&&!s95.value)s95.setAttribute("aria-invalid","true");});
+      df95.scrollIntoView({behavior:"smooth",block:"center"});}
     return;
   }
   formDueTime = validDueTime($("fTime").value);
@@ -16276,6 +16280,7 @@ function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function overlay(html){var d=document.createElement("div");d.className="hd-overlay";d.innerHTML=html;document.body.appendChild(d);document.body.classList.add("no-scroll");return d;}
 function closeOv(d){d.remove();document.body.classList.remove("no-scroll");}
 function showHub(){
+  if(document.querySelector(".hd-overlay .hd-stage"))return; /* hd95 */
   var dateTxt="";
   try{
     var cal=localStorage.getItem("havendue.calendar.v1")||(lang()==="fa"?"persian":"gregory");
@@ -16399,7 +16404,7 @@ function showIntro(){
       };
     });
   }
-  function finish(){try{localStorage.setItem("havendue.intro.v79","1");}catch(e){}closeOv(d);showHub();}
+  function finish(){try{localStorage.setItem("havendue.intro.v80","1");}catch(e){}closeOv(d);showHub();}
   render();
 }
 function showGuide(kind){
@@ -16503,8 +16508,8 @@ function init(){
   addGuideBadges();ctxField();moneyIcon();hdLayout();
   var forceIntro=false;
   try{forceIntro=/(?:[?&]intro=1(?:&|$))/.test(location.search)||location.hash==="#intro";}catch(e){}
-  if(forceIntro){try{localStorage.removeItem("havendue.intro.v79");}catch(e){}}
-  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v79");}catch(e){}
+  if(forceIntro){try{localStorage.removeItem("havendue.intro.v80");}catch(e){}}
+  var seen=false;try{seen=!!localStorage.getItem("havendue.intro.v80");}catch(e){}
   if(forceIntro||!seen)showIntro();else showHub();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,350);});
@@ -20520,7 +20525,7 @@ function open(feat,title){
   o.querySelector("#hd41Mock").innerHTML=mock(feat);
   o.querySelector("#hd41Lock").textContent=s.unlock;
   o.querySelector("[data-hd41-close]").setAttribute("aria-label",s.close);
-  o.dataset.hd41feat=feat;
+  if(o.dataset.hd41feat!==feat)o.dataset.hd41feat=feat;
   lastFocus=document.activeElement;
   o.classList.add("open");
   var x=o.querySelector("[data-hd41-close]");if(x)x.focus();
@@ -21367,8 +21372,7 @@ function paint(){
     if(btn.textContent!==L[lang()].entry)btn.textContent=L[lang()].entry;
   });
 }
-var deb=null;
-function queue(){clearTimeout(deb);deb=setTimeout(paint,30);}
+var deb=0;function queue(){if(deb)return;deb=requestAnimationFrame(function(){deb=0;paint();});} /* hd95 */
 function init(){
   paint();
   new MutationObserver(queue).observe(document.body,
@@ -21536,7 +21540,7 @@ function cleanPremium(){
     /* remap remaining rows to their real showcase features */
     ul.querySelectorAll("li").forEach(function(li,i){
       if(FEATS[i]&&li.dataset.hd41feat!==FEATS[i])
-        li.dataset.hd41feat=FEATS[i];
+        if(li.dataset.hd41feat!==FEATS[i])if(li.dataset.hd41feat!==FEATS[i])li.dataset.hd41feat=FEATS[i];
     });
   });
 }
@@ -21551,8 +21555,7 @@ window.addEventListener("click",function(e){
   var li=e.target.closest&&e.target.closest('li[data-hd41feat="templates"]');
   if(li){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}
 },true);
-var deb=null;
-function queue(){clearTimeout(deb);deb=setTimeout(paint,30);}
+var deb=0;function queue(){if(deb)return;deb=requestAnimationFrame(function(){deb=0;paint();});} /* hd95 */
 function init(){
   paint();
   var tries=0;
@@ -22970,7 +22973,7 @@ function ensureYearlyRow(){
     map[window.t("pitchInvoice")]="invoices";
     map[window.t("pitchPhotos")]="photos";}catch(e){}
    Object.keys(map).forEach(function(k){
-    if(k&&txt.indexOf(k)>=0)li.dataset.hd41feat=map[k];});
+    if(k&&txt.indexOf(k)>=0&&li.dataset.hd41feat!==map[k])li.dataset.hd41feat=map[k];});
   });
   if(ul.querySelector('li[data-hd41feat="yearly"]'))return;
   var txt="";try{txt=window.t("pitchYearItem");}catch(e){}
@@ -23214,11 +23217,11 @@ function paintPremium(){
    try{unlimited=txt.indexOf(window.t("pitchUnlimited"))>=0;}catch(e){}
    templates=/(24|۲۴|٢٤)/.test(txt)&&/(قالب|template|sjabloon|plantilla|قوالب|şablon)/i.test(txt);
    if(unlimited||templates||!f||ORDER.indexOf(f)<0||seen[f]){li.remove();return;}
-   seen[f]=li;li.dataset.hd41feat=f;
+   seen[f]=li;if(li.dataset.hd41feat!==f)li.dataset.hd41feat=f;
    if(!/›\s*$/.test(txt.trim()))li.insertAdjacentHTML("beforeend",'<span aria-hidden="true"> ›</span>');
   });
-  ORDER.forEach(function(f){
-   if(seen[f]){ul.appendChild(seen[f]);return;}
+  ORDER.forEach(function(f,fi){ /* hd95: kill mutation loop */
+   if(seen[f]){if(ul.children[fi]!==seen[f])ul.appendChild(seen[f]);return;}
    var key={yearly:"pitchYearItem",ai:"pitchAi",money:"pitchMoney",
     invoices:"pitchInvoice",photos:"pitchPhotos"}[f],txt="";
    try{txt=window.t(key);}catch(e){}
@@ -24533,14 +24536,19 @@ function paintFab(){
  if(home&&!home.hidden&&home.querySelector("#reminderList .card"))
   show=true;
  if(money&&!money.hidden&&money.querySelector(".money-row"))show=true;
- if(document.querySelector("#menuOverlay.open,#formOverlay.open")||
+ if(document.querySelector(".overlay.open,.hd-overlay,#hd47Page.open")||
     document.body.classList.contains("hd-money-form-open")||
-    document.body.classList.contains("hd-qc-open"))show=false;
- fab.style.setProperty("display",show?"grid":"none","important");
+    document.body.classList.contains("hd-qc-open"))show=false; /* hd95 */
+ var _d95=show?"grid":"none";
+ if(fab.style.display!==_d95)
+  fab.style.setProperty("display",_d95,"important");
  if(show){
-  fab.style.setProperty("visibility","visible","important");
-  fab.style.setProperty("opacity","1","important");
-  fab.style.setProperty("pointer-events","auto","important");
+  if(fab.style.visibility!=="visible")
+   fab.style.setProperty("visibility","visible","important");
+  if(fab.style.opacity!=="1")
+   fab.style.setProperty("opacity","1","important");
+  if(fab.style.pointerEvents!=="auto")
+   fab.style.setProperty("pointer-events","auto","important");
  }
 }
 
@@ -25731,15 +25739,18 @@ function fabShouldShow(){
  return !!(view&&!view.hidden&&totalEntries()>0&&
   !document.body.classList.contains("hd-money-form-open")&&
   !document.body.classList.contains("hd-qc-open")&&
-  !document.querySelector("#menuOverlay.open,#formOverlay.open"));
+  !document.querySelector(".overlay.open,.hd-overlay,#hd47Page.open")); /* hd95 */
 }
 function paintFab81(){
  var fab=$("hdFab");if(!fab||!fabShouldShow())return;
  if(fab.style.display!=="grid")
   fab.style.setProperty("display","grid","important");
- fab.style.setProperty("visibility","visible","important");
- fab.style.setProperty("opacity","1","important");
- fab.style.setProperty("pointer-events","auto","important");
+ if(fab.style.visibility!=="visible") /* hd95 */
+  fab.style.setProperty("visibility","visible","important");
+ if(fab.style.opacity!=="1")
+  fab.style.setProperty("opacity","1","important");
+ if(fab.style.pointerEvents!=="auto")
+  fab.style.setProperty("pointer-events","auto","important");
  if(!fab.dataset.hd81Obs){
   fab.dataset.hd81Obs="1";
   new MutationObserver(function(){paintFab81();})
@@ -27125,6 +27136,166 @@ function init(){
     {attributes:true,attributeFilter:["lang"]});
   document.addEventListener("click",function(){setTimeout(paint,60);},true);
 }
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",init);
+else init();
+})();
+</script>
+
+
+
+
+
+
+
+
+
+<!-- hd-fix95: premium entries, hub en layout, chips, menu submenus, FAB, empty money, date error -->
+<style>
+/* 7 hub physical layout like English in every language */
+.hd-logo{direction:ltr!important;justify-content:flex-start!important}
+.hd-logo .hd-date{margin-inline-start:auto!important}
+.hd-overlay:has(.hd-stage) .hd-slogan{text-align:left!important}
+.money-hero .hd-halves{margin:0!important}
+.money-hero .money-line{box-sizing:border-box}
+.hd-glass .hd-row{direction:ltr!important}
+/* 11 stars clear of intro dots/next */
+html.hd-black[data-theme="dark"] .hd-intro::before,
+html.hd-black[data-theme="dark"] .hd-intro::after{
+  -webkit-mask-image:linear-gradient(#000 66%,transparent 76%)!important;
+  mask-image:linear-gradient(#000 66%,transparent 76%)!important}
+/* C FAB never over menu/sheet/form/hub/premium */
+body:has(.overlay.open) #hdFab,
+body:has(.hd-overlay) #hdFab,
+body:has(#premiumOverlay.open) #hdFab,
+body:has(#formOverlay.open) #hdFab,
+body:has(#hd47Page.open) #hdFab,
+body.hd-money-form-open #hdFab,body.hd-qc-open #hdFab{
+  visibility:hidden!important;pointer-events:none!important}
+/* D empty money: invoice + advanced tools access rows */
+body.hd71-money-first #hdMoneyNav{display:flex!important;margin-top:12px}
+body.hd71-money-first #hdPanelInv:not([hidden]) #invoiceSection,
+body.hd71-money-first #hdPanelAdv:not([hidden]) #moneyAdvanced{
+  display:block!important}
+body.hd71-money-first #moneyListWrap .empty{
+  height:auto!important;min-height:0!important}
+body.hd71-money-first #moneyListWrap .empty img{max-height:190px}
+body.hd71-money-first #view-money{
+  padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
+/* E date required highlight */
+.date-field.hd-date-invalid select[aria-invalid="true"]{
+  border-color:#E5484D!important;
+  box-shadow:0 0 0 2px rgba(229,72,77,.35)!important}
+/* A inline submenu options, no dropdown */
+#subLanguage .lang-row{display:flex!important;flex-wrap:wrap;gap:8px}
+#hd66Language,#hd66LanguageNote,#calendarSelect,#hd64Currency{
+  display:none!important}
+.hd95-opts{display:flex;flex-wrap:wrap;gap:8px;padding:6px 2px 10px}
+.hd95-opt{min-height:44px;padding:9px 14px;border-radius:30px;cursor:pointer;
+  font:inherit;font-weight:700;font-size:14px;color:inherit;
+  background:rgba(255,248,240,.10);
+  border:1px solid rgba(255,248,240,.28)}
+:root:not([data-theme="dark"]) .hd95-opt{
+  background:rgba(59,42,32,.06);border-color:rgba(59,42,32,.22)}
+.hd95-opt[aria-pressed="true"]{color:#FFF8F0;border-color:transparent;
+  background:linear-gradient(180deg,#C97A3D,#9C5527)}
+/* 1 bottom entry spacing */
+.hd95-entry-bottom{margin:16px 0 4px!important;width:100%}
+</style>
+<script>
+(function(){
+"use strict";
+var ENTRY={en:"See the advanced tools 👀",fa:"ابزارهای پیشرفته را ببین 👀",
+ nl:"Bekijk de geavanceerde tools 👀",es:"Mira las herramientas avanzadas 👀",
+ ar:"شاهد الأدوات المتقدمة 👀",tr:"Gelişmiş araçları gör 👀"};
+function lang(){var l=(document.documentElement.lang||"en").slice(0,2);
+  return ENTRY[l]?l:"en";}
+function premium(){
+  document.querySelectorAll(
+   "#premiumContent .premium-card,#premiumSheetBody .premium-card")
+  .forEach(function(card){
+    var top=card.querySelector(".hd47-entry:not(.hd94-entry-bottom)" +
+      ":not(.hd95-entry-bottom)");
+    if(!top)return; /* fix47 creates top; loop killed so it arrives */
+    var bot=card.querySelector(".hd95-entry-bottom,.hd94-entry-bottom");
+    if(!bot){
+      bot=document.createElement("button");bot.type="button";
+      bot.className="hd47-entry hd95-entry-bottom";
+      bot.addEventListener("click",function(){
+        var t=card.querySelector(
+          ".hd47-entry:not(.hd94-entry-bottom):not(.hd95-entry-bottom)");
+        if(t)t.click();});
+      var buy=card.querySelector("[data-pi-pay],.btn-teal.btn-block");
+      if(buy&&buy.parentNode===card)card.insertBefore(bot,buy);
+      else card.appendChild(bot);
+    }
+    if(bot.textContent!==ENTRY[lang()])bot.textContent=ENTRY[lang()];
+    card.querySelectorAll(".hd94-entry-bottom,.hd95-entry-bottom")
+    .forEach(function(x){if(x!==bot)x.remove();});
+  });
+}
+function hubDedupe(){
+  var hubs=document.querySelectorAll(".hd-overlay .hd-stage");
+  for(var i=0;i<hubs.length-1;i++){
+    var ov=hubs[i].closest(".hd-overlay");if(ov)ov.remove();}
+}
+function inlineOpts(subId,selectId){
+  var sub=document.getElementById(subId),
+      sel=document.getElementById(selectId);
+  if(!sub||!sel||!sel.options.length)return;
+  var sig=[].map.call(sel.options,function(o){
+    return o.value+"="+o.textContent;}).join("|")+"#"+sel.value;
+  var box=sub.querySelector(".hd95-opts");
+  if(box&&box.dataset.sig===sig)return;
+  if(!box){box=document.createElement("div");box.className="hd95-opts";
+    sub.appendChild(box);}
+  box.dataset.sig=sig;box.innerHTML="";
+  [].forEach.call(sel.options,function(o){
+    if(!o.value)return;
+    var b=document.createElement("button");b.type="button";
+    b.className="hd95-opt";b.textContent=o.textContent.trim();
+    b.setAttribute("aria-pressed",String(o.value===sel.value));
+    b.addEventListener("click",function(){
+      sel.value=o.value;
+      sel.dispatchEvent(new Event("change",{bubbles:true}));
+      queue();});
+    box.appendChild(b);});
+}
+function dateClear(){
+  var df=document.querySelector("#reminderForm .date-field");
+  if(!df||!df.classList.contains("hd-date-invalid"))return;
+  var ok=["fYear","fMonth","fDay"].every(function(id){
+    var e=document.getElementById(id);return e&&e.value;});
+  if(ok){df.classList.remove("hd-date-invalid");
+    df.querySelectorAll("[aria-invalid]").forEach(function(e){
+      e.removeAttribute("aria-invalid");});}
+}
+function fab(){
+  var f=document.getElementById("hdFab");if(!f)return;
+  var over=document.querySelector(
+    ".overlay.open,.hd-overlay,#hd47Page.open")||
+    document.body.classList.contains("hd-money-form-open")||
+    document.body.classList.contains("hd-qc-open");
+  if(over){
+    if(f.style.visibility!=="hidden")
+      f.style.setProperty("visibility","hidden","important");
+    if(f.style.pointerEvents!=="none")
+      f.style.setProperty("pointer-events","none","important");
+  }else if(f.style.visibility==="hidden"){
+    f.style.removeProperty("visibility");
+    f.style.removeProperty("pointer-events");}
+}
+function paint(){premium();hubDedupe();dateClear();fab();
+  inlineOpts("subCalendar","calendarSelect");
+  inlineOpts("subCurrency","hd64Currency");}
+var raf=0;
+function queue(){if(raf)return;
+  raf=requestAnimationFrame(function(){raf=0;paint();});}
+function init(){paint();
+  new MutationObserver(queue).observe(document.body,
+    {childList:true,subtree:true});
+  document.addEventListener("click",queue,true);
+  document.addEventListener("change",queue,true);}
 if(document.readyState==="loading")
   document.addEventListener("DOMContentLoaded",init);
 else init();
