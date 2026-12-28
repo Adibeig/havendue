@@ -8083,7 +8083,11 @@ function sanitize(list, opts){
         r.alertBeforeHours > 0 && r.alertBeforeHours <= 720)
         ? Math.round(r.alertBeforeHours) : null,
       alerts:sanitizeAlerts(r.alerts),
-      snoozeUntil:parseDate(r.snoozeUntil) ? toISO(parseDate(r.snoozeUntil)) : null,
+      snoozeUntil:(typeof r.snoozeUntil === "string" &&
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(r.snoozeUntil) &&
+        !isNaN(Date.parse(r.snoozeUntil)))
+        ? new Date(Date.parse(r.snoozeUntil)).toISOString()
+        : (parseDate(r.snoozeUntil) ? toISO(parseDate(r.snoozeUntil)) : null),
       photoId:typeof r.photoId === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(r.photoId)
         ? r.photoId : null,
       prep:sanitizePrep(r.prep),
@@ -9628,7 +9632,23 @@ function syncDoneToggle(){
   else panel.setAttribute("inert", "");
 }
 function atFreeLimit(){ return !premium && active().length >= FREE_LIMIT; }
-function isSnoozed(r){ return !!(r.snoozeUntil && r.snoozeUntil > todayISO()); }
+function isSnoozed(r){
+  if (!r.snoozeUntil) return false;
+  if (String(r.snoozeUntil).indexOf("T") >= 0){
+    var ts = Date.parse(r.snoozeUntil);
+    return !isNaN(ts) && ts > Date.now();
+  }
+  return r.snoozeUntil > todayISO();
+}
+/* fix113: snoozed-until label for date and datetime forms */
+function snoozeUntilLabel(iso){
+  if (String(iso || "").indexOf("T") < 0) return fmtDate(iso);
+  var d = new Date(Date.parse(iso));
+  if (isNaN(d.getTime())) return fmtDate(iso);
+  var hh = String(d.getHours()).padStart(2, "0"),
+      mm = String(d.getMinutes()).padStart(2, "0");
+  return fmtDate(toISO(d)) + " · " + fmtTime(hh + ":" + mm);
+}
 /* An alert is due once we are inside the reminder's advance-alert
    window (overdue and due-today always qualify), unless snoozed. */
 function dueMoment(r){
@@ -9744,7 +9764,7 @@ function reminderCard(r){
         '<span class="cat">'+(CAT_ICONS[r.category] || CAT_ICONS.other)+esc(catName(r.category))+'</span>' +
         (r.repeat && r.repeat !== "never" ? ' <span class="cat">'+ICONS.calendar+esc(repeatLabel(r.repeat))+'</span>' : '') +
         ' <span class="cat">'+ICONS.bell+esc(t("alertChip" + r.alertDays))+'</span>' +
-        (isSnoozed(r) ? ' <span class="cat snoozed">'+ICONS.moon+esc(t("snoozedUntil", {date:fmtDate(r.snoozeUntil)}))+'</span>' : '') +
+        (isSnoozed(r) ? ' <span class="cat snoozed">'+ICONS.moon+esc(t("snoozedUntil", {date:snoozeUntilLabel(r.snoozeUntil)}))+'</span>' : '') +
       '</div>' +
     '</div>' +
     (displayNote(r) ? '<p class="note">'+esc(displayNote(r))+'</p>' : '') +
@@ -12284,7 +12304,11 @@ function urlBase64ToUint8(base64){
 function computePushEvents(){
   var events = [], now = Date.now(), horizon = now + 90 * 86400000;
   active().forEach(function(r){
-    if (isSnoozed(r)) return;
+    var snoozeTs = (r.snoozeUntil &&
+      String(r.snoozeUntil).indexOf("T") >= 0)
+      ? Date.parse(r.snoozeUntil)
+      : (isSnoozed(r)
+          ? new Date(r.snoozeUntil + "T00:00:00").getTime() : 0);
     var due = parseDate(r.dueDate); if (!due) return;
     var start = new Date(due); start.setDate(start.getDate() - (r.alertDays || 0));
     var day = new Date(Math.max(start.getTime(),
@@ -12294,7 +12318,7 @@ function computePushEvents(){
     for (var i = 0; i < 120; i++){
       var at = new Date(day); at.setHours(+tp[0], +tp[1], 0, 0);
       if (at.getTime() > horizon) break;
-      if (at.getTime() > now){
+      if (at.getTime() > now && at.getTime() > snoozeTs){
         events.push({ at: at.getTime(),
           title: "HavenDue — " + displayTitle(r),
           body: statusText(r.dueDate) + " · " + fmtDate(r.dueDate) +
@@ -30292,7 +30316,8 @@ function paint(){
  paintSection("hd112FormList","hd112FormAdd",formCur(),function(m){
   formAlerts=sanitizeAlerts(formCur().filter(function(x){
    return x!==m;}))||[];
-  document.dispatchEvent(new Event("click"));
+  document.body.dispatchEvent(
+   new Event("click",{bubbles:true}));
   paint();
  });
  paintSection("hd112QcList","hd112QcAdd",qcCur(),function(m){
@@ -30336,6 +30361,393 @@ new MutationObserver(function(){
 }).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("click",function(){
  setTimeout(paint,40);},true);
+setInterval(paint,500);
+})();
+</script>
+
+
+<!-- hd-fix113: selected alerts hidden in add panel, auto-close
+     after add, stable page, add button until max 3 -->
+<style>
+/* 1) already-selected alerts never show as selected in the panel:
+   the row is gone from the list (removal is the row ✕ outside) */
+#hdAlertPanel .hd-alert-row.on,
+#hdQcAlertPanel .hd-alert-row.on{display:none!important}
+#hdAlertPanel .hd-alert-check,
+#hdQcAlertPanel .hd-alert-check{display:none!important}
+/* 3) stable page: panel expands in-flow under the add button
+   instead of an absolute overlay extending the sheet's scroll
+   area; no animation/transition/transform anywhere in it */
+#hdAlertPanel,#hdQcAlertPanel{position:static!important;
+ width:auto!important;max-width:none!important;margin-top:8px;
+ max-height:min(440px,70dvh);overflow-y:auto;overflow-x:hidden;
+ overscroll-behavior:contain;scrollbar-gutter:stable;
+ overflow-anchor:none;transform:none!important;
+ transition:none!important;animation:none!important;
+ box-sizing:border-box}
+#hdAlertPanel[hidden],#hdQcAlertPanel[hidden]{
+ display:none!important}
+#hdAlertPick,#hdQcAlertPick{overflow-anchor:none}
+#hdAlertPanel .hd-alert-row,#hdQcAlertPanel .hd-alert-row,
+.hd112-add,.hd112-row{transition:none!important;
+ animation:none!important;transform:none!important;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#hdAlertPick .hd-alert-chev,#hdAlertPick .hd-combo-arrow svg,
+#hdQcAlertPick #hdQcAlertBtn svg{transition:none!important}
+html{scrollbar-gutter:stable;overflow-anchor:none}
+#formOverlay,#quickCapture .sheet,.overlay .sheet{
+ overflow-anchor:none;scrollbar-gutter:stable;
+ scroll-behavior:auto!important}
+/* 16px inputs: iOS Safari focus-zoom is a page-jump source */
+#hdAlertCustomNum,#hdAlertCustomUnit,
+#hdQcAlertCustomNum,#hdQcAlertCustomUnit{
+ font-size:16px!important}
+/* custom row stays one line: label + number + unit + add */
+#hdAlertCustomRow,#hdQcAlertCustomRow{flex-wrap:nowrap!important;
+ gap:6px!important;padding-inline:8px!important}
+#hdAlertCustomNum,#hdQcAlertCustomNum{width:64px!important;
+ flex:none}
+#hdAlertCustomUnit,#hdQcAlertCustomUnit{flex:1;min-width:0!important}
+#hdAlertCustomAdd,#hdQcAlertCustomAdd{flex:none;
+ padding-inline:12px!important}
+/* 4) add button always occupies its space (no jump at max 3);
+   visible until 3 alerts, then invisibly reserved */
+#hd112FormAdd,#hd112QcAdd{display:flex!important;
+ position:relative;z-index:2}
+#hd112FormAdd.hd113-full,#hd112QcAdd.hd113-full{
+ visibility:hidden!important;pointer-events:none!important}
+/* snooze (تعویق) menu: same in-flow panel pattern, stable page */
+.hd-pop-card{overflow-anchor:none;scrollbar-gutter:stable;
+ scroll-behavior:auto!important}
+.hd-pop-card .snooze-row.hd113-snooze{display:block!important}
+.hd113-snooze-btn{display:flex;align-items:center;
+ justify-content:center;gap:8px;width:100%;min-height:54px;
+ margin-top:10px;border-radius:999px;border:1.5px solid
+ rgba(156,85,39,.45);background:rgba(255,248,240,.55);
+ color:inherit;font:inherit;font-size:15px;font-weight:800;
+ cursor:pointer;transition:none!important;animation:none!important;
+ transform:none!important;touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent}
+.hd113-snooze-status{margin-top:10px;text-align:center;
+ font-weight:700;opacity:.85}
+.hd113-snooze-panel{margin-top:8px;border-radius:18px;padding:8px;
+ background:#FFF8F0;color:#3B2A20;
+ border:1px solid rgba(156,85,39,.3);
+ box-shadow:0 10px 28px rgba(59,42,32,.18);
+ max-height:min(440px,70dvh);overflow-y:auto;overflow-x:hidden;
+ overscroll-behavior:contain;scrollbar-gutter:stable;
+ overflow-anchor:none;transform:none!important;
+ transition:none!important;animation:none!important;
+ box-sizing:border-box}
+.hd113-snooze-panel[hidden]{display:none!important}
+.hd113-snooze-custom{display:flex;align-items:center;gap:6px;
+ flex-wrap:nowrap;border-bottom:1px solid rgba(156,85,39,.25);
+ padding:10px 8px 12px;margin-bottom:6px}
+.hd113-snooze-custom>span{flex:none}
+.hd113-snooze-custom input{width:64px;flex:none;min-height:44px;
+ border-radius:14px;border:1px solid rgba(156,85,39,.35);
+ padding:0 12px;font:inherit;font-size:16px!important;
+ background:rgba(255,248,240,.8);color:inherit;text-align:center}
+.hd113-snooze-custom select{flex:1;min-width:0;min-height:44px;
+ border-radius:14px;border:1px solid rgba(156,85,39,.35);
+ padding:0 10px;font:inherit;font-size:16px!important;
+ background:rgba(255,248,240,.8);color:inherit}
+.hd113-snooze-custom-add{flex:none;min-height:44px;padding:0 12px;
+ border:none;border-radius:14px;background:#9C5527;color:#FFF8F0;
+ font:inherit;font-weight:700;cursor:pointer}
+.hd113-snooze-preset{display:flex;align-items:center;gap:10px;
+ width:100%;min-height:46px;padding:8px 12px;border:none;
+ border-radius:12px;background:transparent;color:inherit;
+ font:inherit;cursor:pointer;text-align:start;
+ transition:none!important;animation:none!important;
+ transform:none!important;touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent}
+:root[data-theme="dark"] .hd113-snooze-btn{
+ background:rgba(255,248,240,.10);color:#FFF8F0;
+ border-color:rgba(255,248,240,.2)}
+:root[data-theme="dark"] .hd113-snooze-panel{background:#1C1C1E;
+ color:#FFF8F0;border-color:rgba(255,248,240,.18)}
+:root[data-theme="dark"] .hd113-snooze-custom input,
+:root[data-theme="dark"] .hd113-snooze-custom select{
+ background:rgba(255,248,240,.08);color:#FFF8F0}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function formCur(){
+ return (typeof formAlerts!=="undefined"&&formAlerts)||[];}
+function qcCur(){
+ if(typeof qcAlerts!=="undefined"&&Array.isArray(qcAlerts))
+  return qcAlerts.slice();
+ if(typeof qcAlertHours!=="undefined"&&qcAlertHours)
+  return [qcAlertHours*60];
+ if(typeof qcAlertDays!=="undefined"&&qcAlertDays!=null)
+  return [qcAlertDays*1440];
+ return [];
+}
+/* scroll containers around an element, for position keeping */
+function scrollers(el){
+ var out=[],n=el;
+ while(n&&n!==document.body){
+  if(n.scrollHeight>n.clientHeight+1)out.push(n);
+  n=n.parentElement;
+ }
+ if(document.scrollingElement)out.push(document.scrollingElement);
+ return out;
+}
+function recordScroll(el){
+ return scrollers(el).map(function(n){
+  return {n:n,top:n.scrollTop,left:n.scrollLeft};});
+}
+function restoreScroll(rec){
+ rec.forEach(function(r){
+  if(r.n.scrollTop!==r.top)r.n.scrollTop=r.top;
+  if(r.n.scrollLeft!==r.left)r.n.scrollLeft=r.left;
+ });
+}
+/* 4) add button visible until 3; at 3 space stays reserved.
+   Also keep selected preset rows out of the list even if a
+   painter re-marks them (CSS .on rule is the primary guard). */
+function paintSection(addId,panelId,cur,rowSel){
+ var add=$(addId);
+ if(add){
+  var full=cur.length>=3;
+  if(add.classList.contains("hd113-full")!==full)
+   add.classList.toggle("hd113-full",full);
+  if(add.disabled!==full)add.disabled=full;
+  if(full&&add.getAttribute("aria-hidden")!=="true")
+   add.setAttribute("aria-hidden","true");
+  if(!full&&add.hasAttribute("aria-hidden"))
+   add.removeAttribute("aria-hidden");
+  if(add.hidden)add.hidden=false;
+ }
+ var panel=$(panelId);
+ if(panel)panel.querySelectorAll(rowSel).forEach(function(b){
+  var m=+(b.dataset.alertMin||b.dataset.qcAlertMin);
+  var want=cur.indexOf(m)>=0?"none":"";
+  if(b.style.display!==want)b.style.display=want;
+ });
+}
+function paint(){
+ paintSection("hd112FormAdd","hdAlertPanel",formCur(),
+  "[data-alert-min]");
+ paintSection("hd112QcAdd","hdQcAlertPanel",qcCur(),
+  "[data-qc-alert-min]");
+ paintSnooze();
+}
+/* ---- snooze (تعویق) menu, same pattern as the alert panel ---- */
+var SNZ_TOGGLE={fa:"🌙 تعویق",en:"🌙 Snooze",nl:"🌙 Uitstellen",
+ es:"🌙 Posponer",ar:"🌙 تأجيل",tr:"🌙 Ertele"};
+var SNZ_PRESETS=[15,60,180,1440,4320,10080,20160,43200];
+var SNZ_LABELS={
+ fa:["۱۵ دقیقه","۱ ساعت","۳ ساعت",null,"۳ روز",null,"۱۴ روز","۳۰ روز"],
+ en:["15 minutes","1 hour","3 hours",null,"3 days",null,
+  "14 days","30 days"],
+ nl:["15 minuten","1 uur","3 uur",null,"3 dagen",null,
+  "14 dagen","30 dagen"],
+ es:["15 minutos","1 hora","3 horas",null,"3 días",null,
+  "14 días","30 días"],
+ ar:["١٥ دقيقة","ساعة","٣ ساعات",null,"٣ أيام",null,
+  "١٤ يومًا","٣٠ يومًا"],
+ tr:["15 dakika","1 saat","3 saat",null,"3 gün",null,
+  "14 gün","30 gün"]};
+function lang113(){
+ var l=(document.documentElement.lang||"en").slice(0,2);
+ return SNZ_TOGGLE[l]?l:"en";}
+function esc113(s){return String(s==null?"":s)
+ .replace(/[&<>"]/g,function(c){
+  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function coreT113(k,vars){
+ try{var v=t(k,vars);if(v&&v!==k)return v;}catch(e){}
+ return "";}
+function snoozeReminderObj(id){
+ if(typeof reminders==="undefined"||!Array.isArray(reminders))
+  return null;
+ return reminders.filter(function(r){return r.id===id;})[0]||null;
+}
+function updateSnoozeRow(row){
+ var id=row.dataset.hd113,r=snoozeReminderObj(id);
+ var snoozed=!!(r&&typeof isSnoozed==="function"&&isSnoozed(r));
+ var status=row.querySelector(".hd113-snooze-status");
+ var uns=row.querySelector("[data-unsnooze]");
+ if(status){
+  var txt=snoozed?coreT113("snoozedUntil",
+   {date:snoozeUntilLabel(r.snoozeUntil)}):"";
+  if(status.textContent!==txt)status.textContent=txt;
+  if(status.hidden===snoozed)status.hidden=!snoozed;
+ }
+ if(uns&&uns.hidden===snoozed)uns.hidden=!snoozed;
+}
+function applySnooze(id,minutes,row){
+ var until=new Date(Date.now()+minutes*60000);
+ var iso=until.toISOString();
+ reminders=reminders.map(function(r){
+  return r.id===id?Object.assign({},r,{snoozeUntil:iso}):r;});
+ save();render();
+ var panel=row.querySelector(".hd113-snooze-panel");
+ var rec=recordScroll(row);
+ var active=document.activeElement;
+ if(active&&panel&&panel.contains(active)&&active.blur)
+  active.blur();
+ if(panel)panel.hidden=true; /* panel auto-closes after pick */
+ var tog=row.querySelector(".hd113-snooze-toggle");
+ if(tog)tog.setAttribute("aria-expanded","false");
+ updateSnoozeRow(row);
+ restoreScroll(rec);
+ requestAnimationFrame(function(){restoreScroll(rec);});
+ try{toast(function(){
+  return t("toastSnoozed",{date:snoozeUntilLabel(iso)});});}
+ catch(e){}
+}
+function buildSnoozeRow(row,id){
+ var l=lang113();
+ row.classList.add("hd113-snooze");
+ row.dataset.hd113=id;row.dataset.hd113Lang=l;
+ var units=["alertUnitSec","alertUnitMin","alertUnitHour",
+  "alertUnitDay","alertUnitWeek","alertUnitMonth","alertUnitYear"];
+ var vals=["0.0166666667","1","60","1440","10080","43200",
+  "525600"];
+ row.innerHTML=
+  '<div class="hd113-snooze-status" hidden></div>'+
+  '<button type="button" class="hd113-snooze-btn" '+
+  'data-unsnooze="'+esc113(id)+'" hidden>'+
+  esc113(coreT113("unsnooze"))+'</button>'+
+  '<button type="button" class="hd113-snooze-btn '+
+  'hd113-snooze-toggle" aria-haspopup="true" '+
+  'aria-expanded="false">'+esc113(SNZ_TOGGLE[l])+
+  ' <span aria-hidden="true">▾</span></button>'+
+  '<div class="hd113-snooze-panel" role="listbox" hidden>'+
+  '<div class="hd113-snooze-custom">'+
+  '<span>'+esc113(coreT113("alertCustom"))+'</span>'+
+  '<input type="text" inputmode="numeric" '+
+  'class="hd113-snooze-num" maxlength="5" autocomplete="off" '+
+  'aria-label="'+esc113(coreT113("alertCustom"))+'">'+
+  '<select class="hd113-snooze-unit">'+
+  vals.map(function(v,i){
+   return '<option value="'+v+'"'+(v==="1440"?" selected":"")+
+    '>'+esc113(coreT113(units[i]))+'</option>';}).join("")+
+  '</select>'+
+  '<button type="button" class="hd113-snooze-custom-add">'+
+  esc113(coreT113("alertCustomAdd"))+'</button></div>'+
+  SNZ_PRESETS.map(function(m,i){
+   var lab=SNZ_LABELS[l][i]||
+    coreT113(m===1440?"snoozeTomorrow":"snooze7");
+   return '<button type="button" class="hd113-snooze-preset" '+
+    'data-hd113-snooze-min="'+m+'" role="option">'+
+    esc113(lab)+'</button>';}).join("")+
+  '</div>';
+ var tog=row.querySelector(".hd113-snooze-toggle");
+ var panel=row.querySelector(".hd113-snooze-panel");
+ tog.onclick=function(e){
+  e.stopPropagation();
+  var rec=recordScroll(row);
+  panel.hidden=!panel.hidden;
+  tog.setAttribute("aria-expanded",panel.hidden?"false":"true");
+  restoreScroll(rec);
+  requestAnimationFrame(function(){restoreScroll(rec);});
+ };
+ panel.addEventListener("click",function(e){
+  e.stopPropagation();});
+ row.querySelectorAll("[data-hd113-snooze-min]")
+  .forEach(function(b){
+   b.onclick=function(){
+    applySnooze(id,+b.dataset.hd113SnoozeMin,row);};
+  });
+ row.querySelector(".hd113-snooze-custom-add").onclick=
+  function(){
+   var num=row.querySelector(".hd113-snooze-num");
+   var unit=row.querySelector(".hd113-snooze-unit");
+   var raw=(num.value||"").replace(/[۰-۹٠-٩]/g,function(ch){
+    var c=ch.charCodeAt(0);
+    return String(c>=0x06F0?c-0x06F0:c-0x0660);});
+   var n=parseInt(raw,10);
+   if(!n||n<1){num.focus();return;}
+   var mins=n*(+unit.value||1);
+   if(!mins||mins>525600){num.focus();return;}
+   num.value="";
+   applySnooze(id,mins,row);
+  };
+ updateSnoozeRow(row);
+}
+function paintSnooze(){
+ var pop=document.querySelector(".hd-pop-card");
+ if(!pop)return;
+ var row=pop.querySelector(".snooze-row");
+ if(!row)return;
+ if(row.dataset.hd113&&row.dataset.hd113Lang===lang113()){
+  updateSnoozeRow(row);return;
+ }
+ var id=row.dataset.hd113||null;
+ if(!id){
+  var old=row.querySelector("[data-snooze]");
+  var uns=row.querySelector("[data-unsnooze]");
+  if(old)id=String(old.dataset.snooze).split(":")[0];
+  else if(uns)id=uns.dataset.unsnooze;
+ }
+ if(id)buildSnoozeRow(row,id);
+}
+function closePanel(panelId,pickId){
+ var panel=$(panelId);if(!panel||panel.hidden)return;
+ var rec=recordScroll(panel);
+ var active=document.activeElement;
+ if(active&&panel.contains(active)&&active.blur)active.blur();
+ panel.hidden=true;
+ var pick=$(pickId);
+ if(pick)pick.classList.remove("open");
+ ["hdAlertBtn","hdAlertInput","hdQcAlertBtn","hdQcAlertInput"]
+  .forEach(function(id){
+   var b=$(id);
+   if(b&&pick&&pick.contains(b))
+    b.setAttribute("aria-expanded","false");
+  });
+ restoreScroll(rec);
+ paint();
+ requestAnimationFrame(function(){restoreScroll(rec);});
+}
+/* 2) auto-close after a successful add; 3) keep scroll still
+   across the add-button toggle too. Capture runs before the
+   existing onclick handlers, so compare counts afterwards. */
+document.addEventListener("click",function(e){
+ var t=e.target;
+ if(!t||!t.closest)return;
+ var addBtn=t.closest("#hd112FormAdd,#hd112QcAdd");
+ if(addBtn){
+  var rec=recordScroll(addBtn);
+  requestAnimationFrame(function(){restoreScroll(rec);paint();});
+  setTimeout(function(){restoreScroll(rec);paint();},80);
+  return;
+ }
+ var preset=t.closest("[data-alert-min],[data-qc-alert-min]");
+ var custom=t.closest("#hdAlertCustomAdd,#hdQcAlertCustomAdd");
+ if(!preset&&!custom)return;
+ var isQc=!!t.closest("#hdQcAlertPanel");
+ var panelId=isQc?"hdQcAlertPanel":"hdAlertPanel";
+ var pickId=isQc?"hdQcAlertPick":"hdAlertPick";
+ var before=(isQc?qcCur():formCur()).length;
+ var numIn=$(isQc?"hdQcAlertCustomNum":"hdAlertCustomNum");
+ var beforeVal=numIn?numIn.value:"";
+ /* wait for the existing handler + row repaint (40-60ms) so the
+    close and the new row land in the same settled layout */
+ setTimeout(function(){
+  var after=(isQc?qcCur():formCur()).length;
+  var customDone=custom&&beforeVal&&numIn&&!numIn.value;
+  if(after>before||customDone)closePanel(panelId,pickId);
+  else paint();
+ },70);
+},true);
+paint();
+var deb=null;
+new MutationObserver(function(){
+ /* transform a fresh snooze row at once, before it can be tapped */
+ var row=document.querySelector(
+  ".hd-pop-card .snooze-row");
+ if(row&&(!row.dataset.hd113||
+    row.dataset.hd113Lang!==lang113())){paint();return;}
+ clearTimeout(deb);deb=setTimeout(paint,60);
+}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("click",function(){
+ setTimeout(paint,90);},true);
 setInterval(paint,500);
 })();
 </script>
