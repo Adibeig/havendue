@@ -3016,7 +3016,7 @@ function alertsOf(r){
   if (r && r.alertBeforeHours) return [r.alertBeforeHours * 60];
   if (r && ALERT_DAY_OPTIONS.indexOf(r.alertDays) >= 0)
     return [r.alertDays * 1440];
-  return [10080];
+  return [];
 }
 function alertLabelMin(m){
   if (ALERT_MINUTE_OPTIONS.indexOf(m) >= 0) return t("alertMin" + m);
@@ -8078,7 +8078,9 @@ function sanitize(list, opts){
       status:r.status === "done" ? "done" : "active",
       templateId:tplId,
       alertDays:ALERT_DAY_OPTIONS.indexOf(r.alertDays) >= 0 ? r.alertDays
-        : (tplId && TPL_ALERT_DAYS[tplId] != null ? TPL_ALERT_DAYS[tplId] : 7),
+        : (Array.isArray(r.alerts) ? null
+           : (tplId && TPL_ALERT_DAYS[tplId] != null
+              ? TPL_ALERT_DAYS[tplId] : null)),
       alertBeforeHours:(typeof r.alertBeforeHours === "number" &&
         r.alertBeforeHours > 0 && r.alertBeforeHours <= 720)
         ? Math.round(r.alertBeforeHours) : null,
@@ -9763,7 +9765,8 @@ function reminderCard(r){
         (r.dueTime ? ' · '+esc(fmtTime(r.dueTime)) : '')+'</div>' +
         '<span class="cat">'+(CAT_ICONS[r.category] || CAT_ICONS.other)+esc(catName(r.category))+'</span>' +
         (r.repeat && r.repeat !== "never" ? ' <span class="cat">'+ICONS.calendar+esc(repeatLabel(r.repeat))+'</span>' : '') +
-        ' <span class="cat">'+ICONS.bell+esc(t("alertChip" + r.alertDays))+'</span>' +
+        (alertsOf(r).length ? ' <span class="cat">'+ICONS.bell+
+          esc(alertsOf(r).map(alertLabelMin).join("، "))+'</span>' : '') +
         (isSnoozed(r) ? ' <span class="cat snoozed">'+ICONS.moon+esc(t("snoozedUntil", {date:snoozeUntilLabel(r.snoozeUntil)}))+'</span>' : '') +
       '</div>' +
     '</div>' +
@@ -13057,11 +13060,14 @@ function exportCalendar(){
           : "RDATE;VALUE=DATE:" +
             occ.map(function(iso){ return iso.replace(/-/g, ""); }).join(","));
     } else if (rrule[r.repeat]) lines.push("RRULE:" + rrule[r.repeat]);
-    lines.push("BEGIN:VALARM");
-    lines.push("ACTION:DISPLAY");
-    lines.push("DESCRIPTION:" + icsEscape(displayTitle(r)));
-    lines.push("TRIGGER:" + (r.alertDays > 0 ? "-P" + r.alertDays + "D" : "PT0S"));
-    lines.push("END:VALARM");
+    alertsOf(r).forEach(function(m){
+      lines.push("BEGIN:VALARM");
+      lines.push("ACTION:DISPLAY");
+      lines.push("DESCRIPTION:" + icsEscape(displayTitle(r)));
+      lines.push("TRIGGER:" + (m > 0
+        ? "-PT" + Math.round(m) + "M" : "PT0S"));
+      lines.push("END:VALARM");
+    });
     lines.push("END:VEVENT");
   });
   lines.push("END:VCALENDAR");
@@ -13667,7 +13673,7 @@ function renderAlertOptions(){
   $("fAlert").innerHTML = ALERT_DAY_OPTIONS.map(function(d){
     return '<option value="'+d+'">'+esc(t("alertOpt" + d))+'</option>';
   }).join("");
-  $("fAlert").value = ALERT_DAY_OPTIONS.indexOf(current) >= 0 ? String(current) : "7";
+  $("fAlert").value = ALERT_DAY_OPTIONS.indexOf(current) >= 0 ? String(current) : "";
 }
 function renderCategoryPick(){
   syncChipRow($("fCategories"), CATEGORIES.concat( /* hd82 */
@@ -14085,7 +14091,7 @@ function openForm(prefill, editId){
     prefill.alertBeforeHours > 0) ? prefill.alertBeforeHours : null;
   formAlerts = sanitizeAlerts(prefill.alerts) ||
     alertsOf({alertDays:prefill.alertDays,
-      alertBeforeHours:formAlertHours});
+      alertBeforeHours:formAlertHours}) || [];
   formTemplateId = tplById(prefill.templateId) ? prefill.templateId : null;
   $("formTitle").textContent = t(editingId ? "formEditTitle" : "formAddTitle");
   $("formSub").textContent = t(editingId ? "formEditSub" : "formAddSub");
@@ -14101,7 +14107,7 @@ function openForm(prefill, editId){
   $("fRepeat").value = REPEAT_IDS.indexOf(prefill.repeat) >= 0 ? prefill.repeat : "never";
   renderAlertOptions();
   $("fAlert").value = ALERT_DAY_OPTIONS.indexOf(prefill.alertDays) >= 0
-    ? String(prefill.alertDays) : "7";
+    ? String(prefill.alertDays) : "";
   $("fNote").value = prefill.note || "";
   (function(){ var w=document.getElementById("hdCtx"); if(!w) return; var inp=document.getElementById("hdCtxInput"), lab=document.getElementById("hdCtxLabel"); if(prefill.ctxValue){ w.hidden=false; lab.textContent=prefill.ctxLabel||""; inp.value=prefill.ctxValue; } else { inp.value=""; $("fTitle").dispatchEvent(new Event("input",{bubbles:true})); } })();
   formPhotoId = typeof prefill.photoId === "string" ? prefill.photoId : null;
@@ -14133,7 +14139,7 @@ function openTemplateForm(tpl){
   var text = tplText(tpl);
   tryAdd({title:text[0], category:tpl.category, repeat:tpl.repeat, note:text[2] || "",
     templateId:tpl.id,
-    alertDays:TPL_ALERT_DAYS[tpl.id] != null ? TPL_ALERT_DAYS[tpl.id] : 7});
+    alerts:[]});
 }
 
 /* ---------- quick capture UI ----------
@@ -14162,7 +14168,7 @@ var qcCategory = "other";
 var qcDateGuessed = false;
 var qcAiNote = "";
 var qcAiRepeat = "never";
-var qcAlertDays = 7;
+var qcAlertDays = null;
 var qcAlertHours = null;
 var qcAlerts = null;
 var qcAiBusy = false;
@@ -14452,10 +14458,10 @@ function showQcPreview(parsed){
   qcAiNote = parsed.note || "";
   qcAiRepeat = parsed.repeat || "never";
   qcAlertDays = ALERT_DAY_OPTIONS.indexOf(parsed.alertDays) >= 0
-    ? parsed.alertDays : 7;
+    ? parsed.alertDays : null;
   qcAlertHours = (typeof parsed.alertBeforeHours === "number" &&
     parsed.alertBeforeHours > 0) ? parsed.alertBeforeHours : null;
-  qcAlerts = sanitizeAlerts(parsed.alerts);
+  qcAlerts = sanitizeAlerts(parsed.alerts) || [];
   $("qcTitle").value = parsed.title;
   $("qcDate").value = parsed.dueDate;
   $("qcTime").value = parsed.dueTime || "";
@@ -15385,8 +15391,10 @@ async function submitReminderForm(){
   var _ctxW = document.getElementById("hdCtx");
   var ctxLabel = (_ctxW && !_ctxW.hidden) ? (document.getElementById("hdCtxLabel").textContent || "").trim().slice(0,60) : "";
   var ctxValue = ctxLabel ? (document.getElementById("hdCtxInput").value || "").trim().slice(0,120) : "";
-  var alertDays = parseInt($("fAlert").value, 10);
-  if (ALERT_DAY_OPTIONS.indexOf(alertDays) < 0) alertDays = 7;
+  var _dayAlerts = (formAlerts || []).filter(function(m){
+    return m > 0 && m % 1440 === 0 &&
+      ALERT_DAY_OPTIONS.indexOf(m / 1440) >= 0; });
+  var alertDays = _dayAlerts.length ? _dayAlerts[0] / 1440 : null;
   /* Deleted in another tab while being edited: save it as new. */
   if (editingId && !reminders.some(function(r){ return r.id === editingId; }))
     editingId = null;
@@ -29468,7 +29476,7 @@ document.addEventListener("click",function(){setTimeout(paint,30);},true);
 /* ---- standard alerts picker in the reminder form (max 3) ---- */
 function paintAlerts(){
  var wrap=$("hdAlertPick");if(!wrap)return;
- var cur=(typeof formAlerts!=="undefined"&&formAlerts)||[10080];
+ var cur=(typeof formAlerts!=="undefined"&&formAlerts)||[];
  wrap.querySelectorAll("[data-alert-min]").forEach(function(b){
   var m=+b.dataset.alertMin;
   var on=cur.indexOf(m)>=0;
@@ -30749,6 +30757,180 @@ new MutationObserver(function(){
 document.addEventListener("click",function(){
  setTimeout(paint,90);},true);
 setInterval(paint,500);
+})();
+</script>
+
+
+<!-- hd-fix114: no default pre-alerts; panel/rows/keyboard stable -->
+<style>
+/* panel, rows and add button are plain in-flow blocks with opaque
+   backgrounds: nothing floats over «تکرار» or the add button.
+   svh (not dvh): heights do not change when the iOS keyboard
+   opens, so the sheet does not resize under the user's finger. */
+#hdAlertPanel,#hdQcAlertPanel{position:relative!important;
+ z-index:1;clear:both;float:none;margin:8px 0 4px;
+ max-height:min(380px,58svh)!important}
+.hd112-list,.hd112-row,#hd112FormAdd,#hd112QcAdd{
+ position:static!important;clear:both;float:none}
+.hd112-row{background:#FFF8F0!important}
+:root[data-theme="dark"] .hd112-row{background:#2C2C2E!important}
+#hd112FormAdd,#hd112QcAdd{background:transparent}
+#formOverlay{overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch}
+#formOverlay .hd-form-inner{min-height:100svh!important}
+body.hd114-kb.hd-qc-open #quickCapture{bottom:12px!important;
+ max-height:92svh;overflow-y:auto;overscroll-behavior:contain}
+#reminderForm label:has(#hdAlertPick),
+#quickCapture label:has(#hdQcAlertPick){
+ display:block;width:100%;box-sizing:border-box}
+/* while the keyboard is up the panel shrinks a little instead of
+   pushing the whole sheet around */
+.hd114-kb #hdAlertPanel,.hd114-kb #hdQcAlertPanel{
+ max-height:min(300px,42svh)!important}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;",
+  "'":"&#39;"}[c];});}
+var DEL={fa:"حذف",en:"Remove",nl:"Verwijder",es:"Quitar",
+ ar:"حذف",tr:"Kaldır"};
+function lang(){var l=(document.documentElement.lang||"en")
+ .slice(0,2);return DEL[l]?l:"en";}
+function curOf(isQc){
+ if(isQc)return (typeof qcAlerts!=="undefined"&&
+  Array.isArray(qcAlerts))?qcAlerts.slice():[];
+ return (typeof formAlerts!=="undefined"&&formAlerts)?
+  formAlerts.slice():[];
+}
+/* paint the separate rows NOW (synchronously on add) so the new
+   label never flashes over the add button while a delayed
+   painter catches up; identical HTML to fix112's painter, so
+   its later pass is a no-op */
+function paintRows(isQc){
+ var list=$(isQc?"hd112QcList":"hd112FormList");
+ if(!list)return;
+ var html=curOf(isQc).map(function(m){
+  return '<div class="hd112-row" data-hd112-min="'+m+'">'+
+   '<span class="hd112-lab">🔔 '+esc(alertLabelMin(m))+'</span>'+
+   '<button type="button" class="hd112-del" data-hd112-del="'+m+
+   '" aria-label="'+esc(DEL[lang()]+": "+alertLabelMin(m))+
+   '">✕</button></div>';
+ }).join("");
+ if(list.innerHTML===html)return;
+ list.innerHTML=html;
+ list.querySelectorAll("[data-hd112-del]").forEach(function(b){
+  b.onclick=function(){
+   var m=+b.dataset.hd112Del;
+   if(isQc){
+    qcAlerts=sanitizeAlerts(curOf(true).filter(function(x){
+     return x!==m;}))||[];
+    var days=qcAlerts.filter(function(x){
+     return x>0&&x%1440===0&&
+      ALERT_DAY_OPTIONS.indexOf(x/1440)>=0;});
+    qcAlertDays=days.length?days[0]/1440:null;
+    var hrs=qcAlerts.filter(function(x){
+     return x>0&&x%60===0&&x<1440;});
+    qcAlertHours=hrs.length?hrs[0]/60:null;
+    if(typeof updateQcMeta==="function")updateQcMeta();
+   }else{
+    formAlerts=sanitizeAlerts(curOf(false).filter(function(x){
+     return x!==m;}))||[];
+   }
+   paintRows(isQc);
+   document.body.dispatchEvent(
+    new Event("click",{bubbles:true}));
+  };
+ });
+}
+/* keep the add button at the same viewport spot across
+   open/close/add: compensate the sheet scroll by the delta */
+function nearestScroller(el){
+ var n=el&&el.parentElement;
+ while(n&&n!==document.body){
+  var oy=getComputedStyle(n).overflowY;
+  if((oy==="auto"||oy==="scroll")&&
+     n.scrollHeight>n.clientHeight+1)return n;
+  n=n.parentElement;
+ }
+ return document.scrollingElement;
+}
+function anchor(addId){
+ var add=$(addId);if(!add)return null;
+ return {add:add,top:add.getBoundingClientRect().top,
+  sc:nearestScroller(add)};
+}
+function settle(a){
+ if(!a||!a.add.isConnected)return;
+ paintRows(a.add.id==="hd112QcAdd");
+ /* No scroll compensation: the closing panel shrinks the
+    scroll height, so compensating made the page jump. The
+    only movement is the new row's own height above the add
+    button; scroll position itself never changes. */
+}
+var pending=null;
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ var add=t.closest("#hd112FormAdd,#hd112QcAdd");
+ var preset=t.closest("[data-alert-min],[data-qc-alert-min]");
+ var custom=t.closest("#hdAlertCustomAdd,#hdQcAlertCustomAdd");
+ if(!add&&!preset&&!custom)return;
+ var isQc=!!t.closest("#hdQcAlertPanel")||
+  (add&&add.id==="hd112QcAdd");
+ pending=anchor(isQc?"hd112QcAdd":"hd112FormAdd");
+},true);
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(!t.closest("#hd112FormAdd,#hd112QcAdd,"+
+   "[data-alert-min],[data-qc-alert-min],"+
+   "#hdAlertCustomAdd,#hdQcAlertCustomAdd"))return;
+ var a=pending;pending=null;
+ if(!a)return;
+ /* rows first, in the same frame as the tap */
+ paintRows(a.add.id==="hd112QcAdd");
+ requestAnimationFrame(function(){settle(a);});
+ /* again after fix113's auto-close (70ms) and row repaint */
+ setTimeout(function(){settle(a);},110);
+ setTimeout(function(){settle(a);},220);
+});
+/* keyboard: keep the custom-duration input visible inside the
+   sheet without resizing the sheet itself */
+function keepVisible(inp){
+ if(!inp)return;
+ setTimeout(function(){
+  try{inp.scrollIntoView({block:"center",
+   behavior:"auto"});}catch(e){}
+ },320);
+}
+document.addEventListener("focusin",function(e){
+ var t=e.target;
+ if(t&&(t.id==="hdAlertCustomNum"||t.id==="hdQcAlertCustomNum"||
+        t.id==="hdAlertCustomUnit"||t.id==="hdQcAlertCustomUnit")){
+  document.body.classList.add("hd114-kb");
+  keepVisible(t);
+ }
+});
+document.addEventListener("focusout",function(e){
+ var t=e.target;
+ if(t&&(t.id==="hdAlertCustomNum"||t.id==="hdQcAlertCustomNum"||
+        t.id==="hdAlertCustomUnit"||t.id==="hdQcAlertCustomUnit"))
+  setTimeout(function(){
+   var a=document.activeElement;
+   if(!a||!/Custom(Num|Unit)$/.test(a.id||""))
+    document.body.classList.remove("hd114-kb");
+  },60);
+});
+if(window.visualViewport){
+ var baseH=window.visualViewport.height;
+ window.visualViewport.addEventListener("resize",function(){
+  var kb=window.visualViewport.height<baseH-120;
+  document.body.classList.toggle("hd114-kb",kb);
+  if(kb)keepVisible(document.activeElement);
+  else baseH=Math.max(baseH,window.visualViewport.height);
+ });
+}
 })();
 </script>
 
