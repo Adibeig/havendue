@@ -30182,4 +30182,162 @@ setInterval(paint,500);
 })();
 </script>
 
+
+<!-- hd-fix112: separate alert rows + add button, stacked meta, no shake -->
+<style>
+.hd112-list{display:grid;gap:8px;margin-top:8px}
+.hd112-row{display:flex;align-items:center;justify-content:space-between;
+ gap:10px;min-height:52px;padding:10px 16px;border-radius:16px;
+ border:1px solid rgba(156,85,39,.35);
+ background:rgba(255,248,240,.85);font-weight:600}
+.hd112-row .hd112-lab{flex:1;min-width:0}
+.hd112-del{flex:none;width:36px;height:36px;border:none;border-radius:12px;
+ background:rgba(156,85,39,.12);color:#9C5527;font:inherit;
+ font-weight:800;cursor:pointer}
+.hd112-add{display:flex;align-items:center;justify-content:center;gap:8px;
+ width:100%;min-height:52px;margin-top:8px;border-radius:16px;
+ border:1.5px dashed rgba(156,85,39,.55);background:transparent;
+ color:#9C5527;font:inherit;font-weight:700;cursor:pointer}
+:root[data-theme="dark"] .hd112-row{background:rgba(255,248,240,.08);
+ color:#FFF8F0}
+:root[data-theme="dark"] .hd112-add{color:#E8A468;
+ border-color:rgba(232,164,104,.55)}
+:root[data-theme="dark"] .hd112-del{color:#E8A468;
+ background:rgba(232,164,104,.16)}
+/* the old one-box combobox is replaced by separate rows */
+#hdAlertPick>.hd-combo,#hdQcAlertPick>.hd-combo{display:none!important}
+/* explanation lines stacked, one per line */
+#qcMeta .hd112-line{display:block;line-height:1.9}
+#qcMeta .hd112-line+.hd112-line{margin-top:2px}
+/* no shaking / jumping while editing */
+html{scroll-behavior:auto!important}
+.qc-invalid,#qcInput.qc-invalid{animation:none!important;
+ transform:none!important}
+#formOverlay .sheet,#quickCapture .sheet{
+ transition:none!important;animation:none!important}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+var ADD={fa:"افزودن پیش‌یادآوری",en:"Add advance alert",
+ nl:"Voeg voorafmelding toe",es:"Añadir aviso previo",
+ ar:"إضافة تنبيه مسبق",tr:"Önceden uyarı ekle"};
+var DEL={fa:"حذف",en:"Remove",nl:"Verwijder",es:"Quitar",
+ ar:"حذف",tr:"Kaldır"};
+function lang(){var l=(document.documentElement.lang||"en").slice(0,2);
+ return ADD[l]?l:"en";}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+/* alert panel opening must never jump/shake the page */
+var _siv=Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView=function(o){
+ if(this.id==="hdAlertPanel"||this.id==="hdQcAlertPanel")return;
+ return _siv.call(this,o);};
+
+function rowsHtml(list){
+ return list.map(function(m){
+  return '<div class="hd112-row" data-hd112-min="'+m+'">'+
+   '<span class="hd112-lab">🔔 '+esc(alertLabelMin(m))+'</span>'+
+   '<button type="button" class="hd112-del" data-hd112-del="'+m+
+   '" aria-label="'+esc(DEL[lang()]+": "+alertLabelMin(m))+
+   '">✕</button></div>';
+ }).join("");
+}
+function buildSection(pickId,listId,addId,panelId){
+ var pick=$(pickId);if(!pick||$(listId))return;
+ var list=document.createElement("div");
+ list.id=listId;list.className="hd112-list";
+ var add=document.createElement("button");
+ add.type="button";add.id=addId;add.className="hd112-add";
+ pick.insertBefore(add,pick.firstChild);
+ pick.insertBefore(list,add);
+ add.onclick=function(e){
+  e.stopPropagation();
+  var panel=$(panelId);if(!panel)return;
+  panel.hidden=!panel.hidden;
+  pick.classList.toggle("open",!panel.hidden);
+ };
+}
+function paintSection(listId,addId,cur,onDel){
+ var list=$(listId),add=$(addId);if(!list||!add)return;
+ var html=rowsHtml(cur);
+ if(list.innerHTML!==html){
+  list.innerHTML=html;
+  list.querySelectorAll("[data-hd112-del]").forEach(function(b){
+   b.onclick=function(){onDel(+b.dataset.hd112Del);};
+  });
+ }
+ var label="+ "+ADD[lang()];
+ if(add.textContent!==label)add.textContent=label;
+ add.style.display=cur.length>=3?"none":"";
+}
+function formCur(){
+ return (typeof formAlerts!=="undefined"&&formAlerts)||[];}
+function qcCur(){
+ if(typeof qcAlerts!=="undefined"&&qcAlerts&&qcAlerts.length)
+  return qcAlerts.slice();
+ if(typeof qcAlerts!=="undefined"&&Array.isArray(qcAlerts))return [];
+ if(typeof qcAlertHours!=="undefined"&&qcAlertHours)
+  return [qcAlertHours*60];
+ if(typeof qcAlertDays!=="undefined"&&qcAlertDays!=null)
+  return [qcAlertDays*1440];
+ return [];
+}
+function paint(){
+ buildSection("hdAlertPick","hd112FormList","hd112FormAdd",
+  "hdAlertPanel");
+ buildSection("hdQcAlertPick","hd112QcList","hd112QcAdd",
+  "hdQcAlertPanel");
+ paintSection("hd112FormList","hd112FormAdd",formCur(),function(m){
+  formAlerts=sanitizeAlerts(formCur().filter(function(x){
+   return x!==m;}))||[];
+  document.dispatchEvent(new Event("click"));
+  paint();
+ });
+ paintSection("hd112QcList","hd112QcAdd",qcCur(),function(m){
+  qcAlerts=sanitizeAlerts(qcCur().filter(function(x){
+   return x!==m;}))||[];
+  var days=qcAlerts.filter(function(x){
+   return x>0&&x%1440===0&&ALERT_DAY_OPTIONS.indexOf(x/1440)>=0;});
+  qcAlertDays=days.length?days[0]/1440:null;
+  var hrs=qcAlerts.filter(function(x){
+   return x>0&&x%60===0&&x<1440;});
+  qcAlertHours=hrs.length?hrs[0]/60:null;
+  if(typeof updateQcMeta==="function")updateQcMeta();
+  paint();
+ });
+ /* stacked explanation lines */
+ var meta=$("qcMeta");
+ if(meta&&meta.textContent&&!meta.querySelector(".hd112-line")){
+  var raw=meta.textContent;
+  var parts=raw.split(" · ").filter(Boolean);
+  var lines=[];
+  /* date+time one line, status+category one line, alerts stacked */
+  var head=parts.filter(function(x){return x.indexOf("🔔")<0;});
+  if(head.length>2){lines.push(head.slice(0,2).join(" · "));
+   lines.push(head.slice(2).join(" · "));}
+  else if(head.length)lines.push(head.join(" · "));
+  parts.forEach(function(part){
+   if(part.indexOf("🔔")>=0){
+    part.replace("🔔","").trim().split(/، |, /).filter(Boolean)
+     .forEach(function(a){lines.push("🔔 "+a.trim());});
+   }
+  });
+  meta.innerHTML=lines.map(function(l){
+   return '<span class="hd112-line">'+esc(l)+'</span>';}).join("");
+  meta.dataset.hd112raw=raw;
+ }
+}
+paint();
+var deb=null;
+new MutationObserver(function(){
+ clearTimeout(deb);deb=setTimeout(paint,60);
+}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("click",function(){
+ setTimeout(paint,40);},true);
+setInterval(paint,500);
+})();
+</script>
+
 </html>
