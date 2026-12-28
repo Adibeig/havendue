@@ -27310,6 +27310,7 @@ else init();
 
 
 
+
 <!-- hd-fix97: hub fixed/opaque/deduped, FAB, chips, submenus, empty money (no :has) -->
 <style>
 /* --- hub: one fixed screen, no scroll/move, opaque (no duplicate ghost) --- */
@@ -27358,8 +27359,12 @@ body.hd97-over #hdFab{display:none!important;visibility:hidden!important;
 body.hd71-money-first #moneyListWrap .empty{height:auto!important;
   min-height:0!important}
 body.hd71-money-first #moneyListWrap .empty img{flex:none!important;
-  width:min(58vw,210px)!important;height:150px!important;max-height:150px!important;
-  object-fit:contain;margin:0 auto}
+  width:min(68vw,260px)!important;height:175px!important;max-height:175px!important;
+  object-fit:contain;margin:0 auto;filter:none!important;opacity:1!important}
+body.hd71-money-first #moneyListWrap .empty h3{margin:8px 0 4px!important;
+  line-height:1.6!important}
+body.hd71-money-first #moneyListWrap .empty p{line-height:1.95!important;
+  margin:0 0 4px!important}
 body.hd71-money-first #hdMoneyNav{display:flex!important;margin-top:12px}
 body.hd71-money-first #view-money{
   padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
