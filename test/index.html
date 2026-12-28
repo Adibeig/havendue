@@ -19,7 +19,7 @@
 (function(){
   try{
     var pref = localStorage.getItem("havendue.appearance.v1"); /* hd85-default */
-    if (["system","light","dark","black"].indexOf(pref) < 0) pref = "black";
+    if (["system","light","dark","black"].indexOf(pref) < 0) pref = "system"; /* hd96 default system */
     var savedLang = localStorage.getItem("havendue.language.v1");
     if (["en","fa","nl","es","ar","tr"].indexOf(savedLang) >= 0) {
       document.documentElement.lang = savedLang;
@@ -6915,7 +6915,7 @@ function locale(){ return langDef(lang).locale; }
    Dates are always stored as Gregorian ISO (YYYY-MM-DD); the chosen
    calendar only changes how they are shown and picked. */
 function defaultCalendarFor(langId){ return langId === "fa" ? "persian" : "gregory"; }
-var appearancePref = "black"; /* hd85-default */
+var appearancePref = "system"; /* hd96 default system: day light, night black */
 try {
   var storedAppearance = localStorage.getItem(APPEARANCE_KEY);
   if (["system","light","dark","black"].indexOf(storedAppearance) >= 0) /* hd83 */
@@ -27108,7 +27108,7 @@ function paint(){
   });
   /* 2+3 sync pressed from stored choice */
   try{
-    var ap=localStorage.getItem("havendue.appearance.v1")||"black";
+    var ap=localStorage.getItem("havendue.appearance.v1")||"system"; /* hd96 */
     document.querySelectorAll("#appearanceRow [data-appearance]")
     .forEach(function(b){
       var v=String(b.dataset.appearance===ap);
@@ -27302,4 +27302,5 @@ else init();
 })();
 </script>
 
+<!-- hd-fix96: default appearance system (day light, night black); saved manual choice preserved -->
 </html>
