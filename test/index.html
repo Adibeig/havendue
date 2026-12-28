@@ -27312,6 +27312,9 @@ else init();
 
 
 
+
+
+
 <!-- hd-fix97: hub fixed/opaque/deduped, FAB, chips, submenus, empty money (no :has) -->
 <style>
 /* --- hub: one fixed screen, no scroll/move, opaque (no duplicate ghost) --- */
@@ -27351,18 +27354,46 @@ html.hd-black[data-theme="dark"] .hd-hub-ov{background:#000000!important}
 /* --- FAB: gone (display) over menu/form/any overlay, no :has --- */
 body.hd97-over #hdFab{display:none!important;visibility:hidden!important;
   pointer-events:none!important}
+/* FAB in dock centre: never covers amount/title text */
+#hdFab{position:fixed!important;left:50%!important;right:auto!important;
+  transform:translateX(-50%)!important;
+  bottom:calc(30px + env(safe-area-inset-bottom,0px))!important;
+  z-index:130!important;box-shadow:0 10px 24px rgba(0,0,0,.35)!important}
+#view-money,#view-home{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
+/* --- guide/terms sheet: standard top spacing, scroll inside --- */
+#guideOverlay{align-items:flex-start!important;justify-content:center!important;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) 0 0!important}
+#guideOverlay .sheet{width:100%!important;max-width:430px!important;
+  height:calc(100% - env(safe-area-inset-top,0px) - 16px)!important;
+  max-height:calc(100% - env(safe-area-inset-top,0px) - 16px)!important;
+  overflow-y:auto!important;overscroll-behavior:contain;
+  border-radius:28px 28px 0 0!important;box-sizing:border-box}
+.hd63-pop{align-items:flex-start!important;
+  padding-top:calc(env(safe-area-inset-top,0px) + 16px)!important}
+.hd63-card{max-height:calc(100% - env(safe-area-inset-top,0px) - 16px)!important;
+  overflow-y:auto!important;overscroll-behavior:contain;box-sizing:border-box}
+.hd-overlay .hd-guide{padding-top:8px!important}
+.hd-guide .step p,.hd63-terms p{line-height:1.95!important}
 /* --- period chips: no jump --- */
 #view-money,#moneyListWrap,.money-hero{overflow-anchor:none!important}
 #moneyPeriodGroup{flex:none}
 .money-hero{box-sizing:border-box;min-height:214px}
 #moneyListWrap{min-height:320px}
 /* --- menu submenus: tidy 2-column option grid, selected marked --- */
-.hd95-opts{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;
-  padding:6px 2px 10px}
-.hd95-opt{min-height:44px;padding:9px 10px;font-size:13.5px;line-height:1.35;
-  white-space:normal;word-break:break-word}
+.hd95-opts{display:flex!important;flex-direction:column;gap:0;
+  padding:2px 2px 10px}
+.hd95-opt{width:100%;min-height:48px;padding:11px 14px;font-size:14.5px;
+  line-height:1.4;text-align:start;white-space:normal;word-break:break-word;
+  border-radius:0!important;border:none!important;
+  border-bottom:1px solid rgba(255,248,240,.14)!important;background:transparent!important}
+:root:not([data-theme="dark"]) .hd95-opt{
+  border-bottom-color:rgba(59,42,32,.12)!important}
+.hd95-opt[aria-pressed="true"]{color:#E8A468!important;font-weight:900}
+:root:not([data-theme="dark"]) .hd95-opt[aria-pressed="true"]{color:#9C5527!important}
 .hd95-opt[aria-pressed="true"]::after{content:" ✓";font-weight:900}
-#subLanguage .lang-row{display:flex!important;flex-wrap:wrap;gap:8px}
+#subLanguage .lang-row{display:flex!important;flex-direction:column;gap:0}
+#subLanguage .lang-row>*{width:100%!important;min-height:48px;
+  text-align:start;justify-content:flex-start}
 /* --- empty money: art visible, invoice/tools rows above dock --- */
 body.hd71-money-first #moneyListWrap .empty{height:auto!important;
   min-height:0!important}
@@ -27402,6 +27433,22 @@ function paint(){
     else seen[k]=1;});
   var cards=document.querySelectorAll("#menuOverlay .hd-premium-card");
   for(var j=1;j<cards.length;j++)cards[j].remove();
+  /* single guide/terms content: drop duplicate steps/sections */
+  var guides=document.querySelectorAll(".hd-overlay .hd-guide");
+  for(var g=0;g<guides.length-1;g++){
+    var go=guides[g].closest(".hd-overlay");if(go)go.remove();}
+  document.querySelectorAll(".hd-guide").forEach(function(el){
+    var seenT={};
+    el.querySelectorAll(".step").forEach(function(st){
+      var k=st.textContent.trim();
+      if(seenT[k])st.remove();else seenT[k]=1;});});
+  document.querySelectorAll(".hd63-terms").forEach(function(el){
+    var seenH={};
+    el.querySelectorAll("h4").forEach(function(h){
+      var k=h.textContent.trim();
+      if(seenH[k]){var n=h.nextElementSibling;h.remove();
+        if(n&&n.tagName==="P")n.remove();}
+      else seenH[k]=1;});});
 }
 var raf=0;
 function queue(){if(raf)return;
