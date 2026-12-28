@@ -31079,4 +31079,183 @@ new MutationObserver(function(){
 })();
 </script>
 
+<!-- hd-fix116: no page jumping/shaking anywhere + standard gap -->
+<style>
+/* 6) standard gap between last reminder card and done card */
+body.hd-has-rems #reminderList{min-height:0!important}
+/* parent flex gap (26) + card margin (8) - 18 = 16px standard */
+#doneSection{margin-top:-18px!important;padding-bottom:96px}
+#emptyState:empty{margin:0!important;padding:0!important;height:0}
+/* dock/FAB clearance moves below done card, not between cards */
+body:has(#doneSection:not([hidden])) #reminderList{
+ padding-bottom:0!important}
+/* 3) gentle motion stays, vertical movement goes: fade only */
+@keyframes hd115In{from{opacity:0}to{opacity:1}}
+@keyframes hd115Sheet{from{opacity:0}to{opacity:1}}
+@keyframes hd116Fade{from{opacity:0}to{opacity:1}}
+/* 1) alert/snooze panels: fixed bottom sheets, zero page reflow */
+#hdAlertPanel,#hdQcAlertPanel,.hd113-snooze-panel{
+ position:fixed!important;top:auto!important;
+ bottom:calc(14px + env(safe-area-inset-bottom,0px));
+ inset-inline:14px;width:auto!important;max-width:430px;
+ margin:0 auto!important;max-height:min(440px,62svh)!important;
+ overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+ z-index:3000;border-radius:22px;
+ box-shadow:0 18px 48px rgba(20,12,6,.35);
+ animation:hd116Fade 160ms ease!important;
+ transform:none!important;transition:none!important}
+#hdAlertPanel[hidden],#hdQcAlertPanel[hidden],
+.hd113-snooze-panel[hidden]{display:none!important}
+#hd116Scrim{position:fixed;inset:0;z-index:2999;
+ background:rgba(24,16,10,.30);animation:hd116Fade 160ms ease}
+#hd116Scrim[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){
+ #hdAlertPanel,#hdQcAlertPanel,.hd113-snooze-panel,#hd116Scrim{
+  animation:none!important}}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+/* 2) no programmatic scroll jumps from panel/custom inputs */
+var _siv=Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView=function(o){
+ if(/^(hdAlertPanel|hdQcAlertPanel|hdAlertCustomNum|hdAlertCustomUnit|hdQcAlertCustomNum|hdQcAlertCustomUnit)$/.test(this.id||""))
+  return;
+ return _siv.call(this,o);};
+/* 5) after save: never smooth-scroll the page around */
+try{
+ var _origScrollToCard=window.scrollToCard;
+ window.scrollToCard=function(id){
+  var card=document.querySelector('[data-rem-id="'+id+'"]')||
+   document.getElementById("rem-"+id);
+  if(!card){if(_origScrollToCard)return;return;}
+  var r=card.getBoundingClientRect();
+  if(r.top>=0&&r.bottom<=window.innerHeight)return; /* visible: stay */
+  card.scrollIntoView({behavior:"auto",block:"center"});
+ };
+}catch(e){}
+/* 1) scrim behind fixed panels; tap outside closes, no reflow */
+var scrim=document.createElement("div");
+scrim.id="hd116Scrim";scrim.hidden=true;
+document.body.appendChild(scrim);
+function openPanels(){
+ return Array.prototype.slice.call(document.querySelectorAll(
+  "#hdAlertPanel:not([hidden]),#hdQcAlertPanel:not([hidden]),"+
+  ".hd113-snooze-panel:not([hidden])"));
+}
+function closeAllPanels(){
+ openPanels().forEach(function(p){
+  p.hidden=true;p.style.bottom="";
+  var pick=p.closest("#hdAlertPick,#hdQcAlertPick");
+  if(pick)pick.classList.remove("open");
+  var row=p.closest(".hd113-snooze");
+  var tog=row&&row.querySelector(".hd113-snooze-toggle");
+  if(tog)tog.setAttribute("aria-expanded","false");
+ });
+ ["hdAlertBtn","hdQcAlertBtn"].forEach(function(id){
+  var b=$(id);if(b)b.setAttribute("aria-expanded","false");});
+ syncScrim();
+}
+/* open panels move to <body> so they paint/tap above the scrim
+   (their overlays create stacking contexts below it); restored
+   to their exact original spot on close */
+var moved=[];
+function syncScrim(){
+ openPanels().forEach(function(p){
+  if(p.parentElement!==document.body){
+   var row=p.closest(".hd113-snooze");
+   moved.push({p:p,parent:p.parentElement,next:p.nextSibling,
+    tog:row?row.querySelector(".hd113-snooze-toggle"):null});
+   document.body.appendChild(p);
+  }
+ });
+ for(var i=moved.length-1;i>=0;i--){
+  if(moved[i].p.hidden){
+   var m=moved.splice(i,1)[0];
+   m.p.style.bottom="";
+   if(m.tog)m.tog.setAttribute("aria-expanded","false");
+   if(m.parent&&m.parent.isConnected)
+    m.parent.insertBefore(m.p,m.next);
+  }
+ }
+ var open=openPanels().length>0;
+ if(scrim.hidden===open)scrim.hidden=!open;
+}
+scrim.addEventListener("click",function(e){
+ e.stopPropagation();closeAllPanels();});
+scrim.addEventListener("touchmove",function(e){
+ e.preventDefault();},{passive:false});
+scrim.addEventListener("wheel",function(e){
+ e.preventDefault();},{passive:false});
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape")closeAllPanels();});
+new MutationObserver(syncScrim).observe(document.body,
+ {attributes:true,attributeFilter:["hidden"],subtree:true});
+setInterval(syncScrim,250);
+/* 2) keyboard: panel rides above it; page behind never scrolls */
+if(window.visualViewport){
+ var vv=window.visualViewport;
+ var ride=function(){
+  var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+  openPanels().forEach(function(p){
+   p.style.bottom=(kb>40?kb+10:14)+"px";});
+ };
+ vv.addEventListener("resize",ride);
+ vv.addEventListener("scroll",ride);
+}
+/* 4) add/remove alert row: keep add button pixel-still.
+   Compensation runs in rAF, before paint, so no frame ever
+   shows the button displaced. */
+function nearestScroller(el){
+ var n=el&&el.parentElement;
+ while(n&&n!==document.body){
+  var oy=getComputedStyle(n).overflowY;
+  if((oy==="auto"||oy==="scroll")&&
+     n.scrollHeight>n.clientHeight+1)return n;
+  n=n.parentElement;
+ }
+ return document.scrollingElement;
+}
+var trackUntil=0,trackEl=null,trackTop=0,trackSc=null;
+function track(add){
+ if(!add)return;
+ trackEl=add;trackTop=add.getBoundingClientRect().top;
+ trackSc=nearestScroller(add);
+ trackUntil=performance.now()+420;
+ requestAnimationFrame(step);
+}
+function step(){
+ if(!trackEl||performance.now()>trackUntil)return;
+ if(trackEl.isConnected&&trackSc){
+  var d=trackEl.getBoundingClientRect().top-trackTop;
+  if(Math.abs(d)>0.5)trackSc.scrollTop+=d;
+ }
+ requestAnimationFrame(step);
+}
+["touchmove","wheel"].forEach(function(ev){
+ document.addEventListener(ev,function(){trackUntil=0;},
+  {passive:true,capture:true});});
+/* row add/remove lands in a mutation microtask, before paint:
+   compensate there so no painted frame ever shows displacement */
+["hd112FormList","hd112QcList"].forEach(function(id){
+ var list=$(id);if(!list)return;
+ new MutationObserver(function(){
+  if(!trackEl||performance.now()>trackUntil)return;
+  var d=trackEl.getBoundingClientRect().top-trackTop;
+  if(Math.abs(d)>0.5&&trackSc)trackSc.scrollTop+=d;
+ }).observe(list,{childList:true});
+});
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ var preset=t.closest("[data-alert-min],[data-qc-alert-min]");
+ var custom=t.closest("#hdAlertCustomAdd,#hdQcAlertCustomAdd");
+ var del=t.closest("[data-hd112-del]");
+ if(!preset&&!custom&&!del)return;
+ var isQc=!!t.closest("#hdQcAlertPanel,#hd112QcList");
+ track($(isQc?"hd112QcAdd":"hd112FormAdd"));
+},true);
+syncScrim();
+})();
+</script>
 </html>
