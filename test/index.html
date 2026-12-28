@@ -27538,4 +27538,87 @@ html[dir="rtl"] .hd-hub-ov .hd-slogan{text-align:right!important}
 html[dir="rtl"] .hd-hub-ov .hd-glass .hd-row{direction:rtl!important}
 </style>
 
+
+
+
+
+<!-- hd-fix100: uniform submenu rows, readable all themes, same chevrons -->
+<style>
+/* one container style for all three submenus */
+#subLanguage .lang-row,#subCalendar .hd95-opts,#subCurrency .hd95-opts{
+  display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+  gap:0!important;padding:2px 2px 10px!important}
+/* one row style: language chips and calendar/currency options alike */
+#subLanguage .lang-chip,#subCalendar .hd95-opt,#subCurrency .hd95-opt{
+  width:100%!important;min-height:48px!important;box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;gap:8px!important;
+  padding:11px 14px!important;padding-inline-start:22px!important;
+  margin:0!important;font:inherit!important;font-size:14.5px!important;
+  font-weight:700!important;line-height:1.4!important;text-align:start!important;
+  justify-content:flex-start!important;white-space:normal!important;
+  word-break:break-word!important;cursor:pointer!important;
+  border-radius:0!important;border:none!important;background:transparent!important;
+  box-shadow:none!important;color:#3B2A20!important;
+  border-bottom:none!important}
+:root[data-theme="dark"] #subLanguage .lang-chip,
+:root[data-theme="dark"] #subCalendar .hd95-opt,
+:root[data-theme="dark"] #subCurrency .hd95-opt{
+  color:#FFF8F0!important;border-bottom:none!important}
+/* selected: same amber fill + cream text + visible check in all three */
+#subLanguage .lang-chip[aria-pressed="true"],
+#subCalendar .hd95-opt[aria-pressed="true"],
+#subCurrency .hd95-opt[aria-pressed="true"]{
+  background:transparent!important;background-image:none!important;
+  color:#9C5527!important;font-weight:900!important;border-bottom:none!important}
+:root[data-theme="dark"] #subLanguage .lang-chip[aria-pressed="true"],
+:root[data-theme="dark"] #subCalendar .hd95-opt[aria-pressed="true"],
+:root[data-theme="dark"] #subCurrency .hd95-opt[aria-pressed="true"],
+html.hd-black #subLanguage .lang-chip[aria-pressed="true"],
+html.hd-black #subCalendar .hd95-opt[aria-pressed="true"],
+html.hd-black #subCurrency .hd95-opt[aria-pressed="true"]{
+  background:transparent!important;background-image:none!important;
+  color:#E8A468!important}
+:root[data-theme="dark"] #subLanguage .lang-chip[aria-pressed="true"] .check,
+:root[data-theme="dark"] #subCalendar .hd95-opt[aria-pressed="true"]::after,
+:root[data-theme="dark"] #subCurrency .hd95-opt[aria-pressed="true"]::after{
+  color:#E8A468!important}
+#subLanguage .lang-chip .check{display:none!important}
+#subLanguage .lang-chip[aria-pressed="true"] .check{
+  display:inline!important;color:#9C5527!important;font-weight:900!important}
+#subCalendar .hd95-opt[aria-pressed="true"]::after,
+#subCurrency .hd95-opt[aria-pressed="true"]::after{
+  content:" ✓"!important;color:#9C5527!important;font-weight:900!important}
+/* same chevron on all three parent rows, same rotation when open */
+#menuOverlay [aria-controls="subLanguage"] .chev,
+#menuOverlay [aria-controls="subCalendar"] .chev,
+#menuOverlay [aria-controls="subCurrency"] .chev{
+  display:grid!important;place-items:center!important;visibility:visible!important;
+  opacity:1!important;flex:none!important;width:20px!important;height:20px!important;
+  color:#9C5527!important;transition:transform .3s ease!important}
+:root[data-theme="dark"] #menuOverlay [aria-controls="subLanguage"] .chev,
+:root[data-theme="dark"] #menuOverlay [aria-controls="subCalendar"] .chev,
+:root[data-theme="dark"] #menuOverlay [aria-controls="subCurrency"] .chev{
+  color:#E8A468!important}
+#menuOverlay [aria-controls="subLanguage"] .chev svg,
+#menuOverlay [aria-controls="subCalendar"] .chev svg,
+#menuOverlay [aria-controls="subCurrency"] .chev svg{
+  width:20px!important;height:20px!important;display:block!important}
+html[dir="ltr"] #menuOverlay [aria-controls="subLanguage"] .chev,
+html[dir="ltr"] #menuOverlay [aria-controls="subCalendar"] .chev,
+html[dir="ltr"] #menuOverlay [aria-controls="subCurrency"] .chev{
+  transform:none!important}
+html[dir="rtl"] #menuOverlay [aria-controls="subLanguage"] .chev,
+html[dir="rtl"] #menuOverlay [aria-controls="subCalendar"] .chev,
+html[dir="rtl"] #menuOverlay [aria-controls="subCurrency"] .chev{
+  transform:scaleX(-1)!important}
+html[dir="ltr"] #menuOverlay [aria-controls="subLanguage"][aria-expanded="true"] .chev,
+html[dir="ltr"] #menuOverlay [aria-controls="subCalendar"][aria-expanded="true"] .chev,
+html[dir="ltr"] #menuOverlay [aria-controls="subCurrency"][aria-expanded="true"] .chev{
+  transform:rotate(90deg)!important}
+html[dir="rtl"] #menuOverlay [aria-controls="subLanguage"][aria-expanded="true"] .chev,
+html[dir="rtl"] #menuOverlay [aria-controls="subCalendar"][aria-expanded="true"] .chev,
+html[dir="rtl"] #menuOverlay [aria-controls="subCurrency"][aria-expanded="true"] .chev{
+  transform:scaleX(-1) rotate(-90deg)!important}
+</style>
+
 </html>
