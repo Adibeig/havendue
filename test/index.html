@@ -30934,4 +30934,149 @@ if(window.visualViewport){
 })();
 </script>
 
+
+<!-- hd-fix115: snooze badge + outside-tap close + gentle motion -->
+<style>
+/* 1) snoozed reminder card shows a visible snooze badge
+   (core already renders .cat.snoozed only while snoozed;
+   the new-UI layer was hiding every .cat chip) */
+#reminderList .card .cat.snoozed{display:inline-flex!important;
+ align-items:center;gap:4px;margin-inline-start:6px;
+ padding:2px 9px;border-radius:999px;vertical-align:middle;
+ background:rgba(232,164,104,.30);color:#8A3E08;
+ font-size:11px;font-weight:800;line-height:1.7;white-space:nowrap}
+#reminderList .card .cat.snoozed svg{width:12px;height:12px;flex:none}
+:root[data-theme="dark"] #reminderList .card .cat.snoozed{
+ background:rgba(232,164,104,.20);color:#F0BE8E}
+
+/* 3) gentle standard motion: short, small, ease-out.
+   Panels/sheets fade+rise a few px; buttons press softly;
+   page/tab/filter changes cross-fade instead of jumping. */
+@keyframes hd115In{from{opacity:0;transform:translateY(8px)}
+ to{opacity:1;transform:none}}
+@keyframes hd115Sheet{from{opacity:0;transform:translateY(14px)}
+ to{opacity:1;transform:none}}
+#hdAlertPanel:not([hidden]),#hdQcAlertPanel:not([hidden]),
+.hd113-snooze-panel:not([hidden]){
+ animation:hd115In 220ms cubic-bezier(.22,.9,.28,1)!important}
+.hd-pop-card{animation:hd115Sheet 280ms cubic-bezier(.22,.9,.28,1)}
+.hd115-enter{animation:hd115In 300ms cubic-bezier(.22,.9,.28,1)}
+#reminderList.hd115-enter,#moneyListWrap.hd115-enter{
+ animation:hd115In 300ms cubic-bezier(.22,.9,.28,1)!important}
+/* existing view cascade: same idea, gentler/faster than 560ms */
+.view-enter-fwd>*,.view-enter-back>*,
+.view-enter-fwd .card,.view-enter-back .card,
+.view-enter-fwd .tpl,.view-enter-back .tpl{
+ animation-duration:320ms!important}
+.view-enter-fwd>*:nth-child(2),.view-enter-back>*:nth-child(2){
+ animation-delay:40ms!important}
+.view-enter-fwd>*:nth-child(3),.view-enter-back>*:nth-child(3){
+ animation-delay:80ms!important}
+.view-enter-fwd>*:nth-child(n+4),.view-enter-back>*:nth-child(n+4){
+ animation-delay:110ms!important}
+/* press feedback + state transitions on interactive rows/buttons */
+.btn,.segment,.tab,.menu-row,.hd-row,.tpl,.hd-fab,
+.money-period button,.hd113-snooze-btn,.hd113-snooze-preset,
+.hd112-add,.hd-tpl-chips button,#statusFilters .segment{
+ transition:transform 160ms cubic-bezier(.22,.9,.28,1),
+  background-color 200ms ease,color 200ms ease,
+  border-color 200ms ease,box-shadow 200ms ease!important}
+.btn:active,.segment:active,.tab:active,.menu-row:active,
+.hd-row:active,.tpl:active,.hd-fab:active,
+.money-period button:active,.hd113-snooze-btn:active,
+.hd113-snooze-preset:active,.hd112-add:active,
+.hd-tpl-chips button:active{transform:scale(.985)}
+#reminderList .card{transition:transform 160ms cubic-bezier(.22,.9,.28,1),
+ box-shadow 200ms ease!important}
+#reminderList .card:active{transform:scale(.992)}
+/* chevrons rotate gently instead of snapping */
+.hd113-snooze-toggle .hd115-chev{display:inline-block;
+ transition:transform 200ms cubic-bezier(.22,.9,.28,1)}
+.hd113-snooze-toggle[aria-expanded="true"] .hd115-chev{
+ transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after,#statusFilters .segment,
+ #reminderList .card,#reminderList.hd115-enter,
+ #hdAlertPanel,#hdQcAlertPanel,.hd113-snooze-panel,
+ .hd-pop-card,.hd115-enter{transition:none!important;
+  animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+<script>
+(function(){
+"use strict";
+function closeSnoozePanels(exceptRow){
+ document.querySelectorAll(".hd113-snooze-panel:not([hidden])")
+  .forEach(function(panel){
+   var row=panel.closest(".hd113-snooze");
+   if(exceptRow&&row===exceptRow)return;
+   panel.hidden=true;
+   var tog=row&&row.querySelector(".hd113-snooze-toggle");
+   if(tog)tog.setAttribute("aria-expanded","false");
+  });
+}
+/* 2) outside tap closes the snooze panel (standard pattern);
+   taps inside the snooze row (toggle/panel) are handled there */
+document.addEventListener("click",function(e){
+ var t=e.target;
+ if(t&&t.closest&&t.closest(".hd113-snooze"))return;
+ closeSnoozePanels(null);
+});
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape")closeSnoozePanels(null);
+});
+/* chevron span so it can rotate (fix113 rendered a bare ▾) */
+function paintChev(){
+ document.querySelectorAll(".hd113-snooze-toggle")
+  .forEach(function(tog){
+   if(tog.querySelector(".hd115-chev"))return;
+   var sp=tog.querySelector("span:last-of-type");
+   if(sp)sp.classList.add("hd115-chev");
+  });
+}
+/* 3) gentle enter motion on tab / filter / period changes */
+function enter(el){
+ if(!el)return;
+ el.classList.remove("hd115-enter");
+ void el.offsetWidth; /* restart the animation */
+ el.classList.add("hd115-enter");
+ setTimeout(function(){el.classList.remove("hd115-enter");},340);
+}
+document.addEventListener("click",function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest("#statusFilters .segment"))
+  setTimeout(function(){
+   enter(document.getElementById("reminderList"));},30);
+ else if(t.closest(".money-period button"))
+  setTimeout(function(){
+   enter(document.getElementById("moneyListWrap"));},30);
+ else if(t.closest("#mainNav .tab"))
+  setTimeout(function(){
+   enter(document.querySelector("main.wrap"));},30);
+},true);
+/* short badge on the card; full until-text stays as title */
+var SNZ_BADGE={fa:"🌙 تعویق‌خورده",en:"🌙 Snoozed",
+ nl:"🌙 Uitgesteld",es:"🌙 Pospuesto",ar:"🌙 مؤجّل",
+ tr:"🌙 Ertelendi"};
+function paintBadge(){
+ var l=(document.documentElement.lang||"en").slice(0,2);
+ document.querySelectorAll("#reminderList .cat.snoozed")
+  .forEach(function(b){
+   if(b.dataset.hd115)return;
+   b.dataset.hd115="1";b.title=b.textContent.trim();
+   b.textContent=SNZ_BADGE[l]||SNZ_BADGE.en;
+  });
+}
+paintChev();paintBadge();
+/* constant painter mutations starve a debounce; poll lightly */
+setInterval(function(){paintChev();paintBadge();},400);
+document.addEventListener("click",function(){
+ setTimeout(function(){paintChev();paintBadge();},120);},true);
+var deb=null;
+new MutationObserver(function(){
+ clearTimeout(deb);deb=setTimeout(function(){paintChev();paintBadge();},60);
+}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
 </html>
