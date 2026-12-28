@@ -27311,6 +27311,7 @@ else init();
 
 
 
+
 <!-- hd-fix97: hub fixed/opaque/deduped, FAB, chips, submenus, empty money (no :has) -->
 <style>
 /* --- hub: one fixed screen, no scroll/move, opaque (no duplicate ghost) --- */
@@ -27340,6 +27341,13 @@ html.hd-black[data-theme="dark"] .hd-hub-ov{background:#000000!important}
   font-size:12px;padding-right:2px;box-sizing:border-box}
 .hd-hub-ov .hd-slogan{text-align:left!important;flex:none}
 .hd-hub-ov .hd-glass .hd-row{direction:ltr!important}
+/* --- menu drawer: full height, no bottom gap --- */
+#menuOverlay{position:fixed!important;inset:0!important;height:100%!important;
+  align-items:stretch!important;padding:0!important}
+#menuOverlay .sheet.menu-drawer{height:100%!important;max-height:100%!important;
+  min-height:100%!important;margin:0!important;box-sizing:border-box;
+  overflow-y:auto!important;overscroll-behavior:contain;
+  padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))!important}
 /* --- FAB: gone (display) over menu/form/any overlay, no :has --- */
 body.hd97-over #hdFab{display:none!important;visibility:hidden!important;
   pointer-events:none!important}
@@ -27386,6 +27394,14 @@ function paint(){
   /* dedupe hub if anything stacked one */
   var hubs=document.querySelectorAll(".hd-hub-ov");
   for(var i=0;i<hubs.length-1;i++)hubs[i].remove();
+  /* duplicate menu rows/cards: keep first of each */
+  var seen={};
+  document.querySelectorAll("#menuOverlay [aria-controls]").forEach(function(e){
+    var k=e.getAttribute("aria-controls");
+    if(seen[k]){var it=e.closest(".menu-item")||e;it.remove();}
+    else seen[k]=1;});
+  var cards=document.querySelectorAll("#menuOverlay .hd-premium-card");
+  for(var j=1;j<cards.length;j++)cards[j].remove();
 }
 var raf=0;
 function queue(){if(raf)return;
