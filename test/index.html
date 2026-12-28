@@ -31258,4 +31258,77 @@ document.addEventListener("click",function(e){
 syncScrim();
 })();
 </script>
+<!-- hd-fix117: iOS focus-zoom / keyboard / horizontal-shift elimination -->
+<style>
+/* 1) no iOS focus zoom anywhere: every editable control >=16px */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]),
+:root body select,:root body textarea,[contenteditable="true"]{
+ font-size:max(16px,1em)!important}
+/* date/alert selects had higher-specificity 13.5/15px rules */
+#fYear,#fMonth,#fDay,#moneyYear,#moneyMonth,#moneyDay,#fAlert{
+ font-size:16px!important}
+/* larger-than-16 designs keep their size (nothing shrinks) */
+#moneyAmount{font-size:30px!important}
+#pinUnlockInput{font-size:26px!important}
+#qcTitle,#qcDate,#qcTime,#hdQcCatInput{font-size:16.5px!important}
+#moneyDate,#pinInput,#fDate{font-size:17px!important}
+/* 5) no horizontal scroll/shift, no iOS text inflation */
+html,body{overflow-x:clip!important;max-width:100%!important;
+ -webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* 2) panel height constant: keyboard must not resize the sheet */
+.hd114-kb #hdAlertPanel,.hd114-kb #hdQcAlertPanel,
+#hdAlertPanel,#hdQcAlertPanel,.hd113-snooze-panel{
+ max-height:min(440px,62svh)!important}
+/* 3/5) sheet pinned both sides, no horizontal transform */
+#hdAlertPanel,#hdQcAlertPanel,.hd113-snooze-panel{
+ left:14px!important;right:14px!important;width:auto!important;
+ max-width:430px!important;box-sizing:border-box!important;
+ transform:none!important;touch-action:manipulation}
+</style>
+<script>
+(function(){
+"use strict";
+/* 4) no programmatic scroll from anything inside a panel
+   (covers snooze custom input/select, which have no ids) */
+var _siv=Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView=function(o){
+ if(this.closest&&this.closest(
+  "#hdAlertPanel,#hdQcAlertPanel,.hd113-snooze-panel"))return;
+ return _siv.call(this,o);};
+/* 3) lock background scroll while a panel is open so iOS cannot
+   scroll the page to reveal the focused input; restore exactly */
+var locked=false,savedY=0,saved=null;
+function anyOpen(){
+ return !!document.querySelector(
+  "#hdAlertPanel:not([hidden]),#hdQcAlertPanel:not([hidden]),"+
+  ".hd113-snooze-panel:not([hidden])");
+}
+function lock(){
+ if(locked)return;locked=true;savedY=window.scrollY;
+ var b=document.body;
+ saved={position:b.style.position,top:b.style.top,
+  left:b.style.left,right:b.style.right,width:b.style.width,
+  overflow:b.style.overflow,
+  htmlOverflow:document.documentElement.style.overflow};
+ b.style.position="fixed";b.style.top=(-savedY)+"px";
+ b.style.left="0";b.style.right="0";b.style.width="100%";
+ b.style.overflow="hidden";
+ document.documentElement.style.overflow="hidden";
+}
+function unlock(){
+ if(!locked)return;locked=false;
+ var b=document.body;
+ b.style.position=saved.position;b.style.top=saved.top;
+ b.style.left=saved.left;b.style.right=saved.right;
+ b.style.width=saved.width;b.style.overflow=saved.overflow;
+ document.documentElement.style.overflow=saved.htmlOverflow;
+ window.scrollTo(0,savedY);
+}
+function sync(){if(anyOpen())lock();else unlock();}
+new MutationObserver(sync).observe(document.body,
+ {attributes:true,attributeFilter:["hidden"],subtree:true});
+setInterval(sync,250);
+sync();
+})();
+</script>
 </html>
