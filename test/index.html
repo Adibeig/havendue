@@ -19,6 +19,13 @@
 (function(){
   try{
     var pref = localStorage.getItem("havendue.appearance.v1"); /* hd85-default */
+    if (!localStorage.getItem("havendue.appearance.systemDefault.v99")) {
+      localStorage.setItem("havendue.appearance.systemDefault.v99", "1");
+      if (pref === "black") { /* hd99: old saved default, not a manual choice */
+        pref = "system";
+        localStorage.setItem("havendue.appearance.v1", "system");
+      }
+    }
     if (["system","light","dark","black"].indexOf(pref) < 0) pref = "system"; /* hd96 default system */
     var savedLang = localStorage.getItem("havendue.language.v1");
     if (["en","fa","nl","es","ar","tr"].indexOf(savedLang) >= 0) {
@@ -27506,6 +27513,29 @@ html{scroll-padding-bottom:204px!important}
 /* empty states keep one-screen fit (FAB hidden there) */
 body.hd71-money-first #view-money{
   padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
+</style>
+
+
+
+<!-- hd-fix99: system default migration, hub RTL mirror, hub top spacing -->
+<style>
+/* hub: comfortable top spacing, not stuck to ceiling (Safari bars) */
+.hd-overlay.hd-hub-ov:has(.hd-stage) .hd-phone{
+  padding-top:calc(env(safe-area-inset-top,0px) + 56px)!important}
+/* LTR hub unchanged: logo left, date right, slogan left */
+html[dir="ltr"] .hd-hub-ov .hd-logo{direction:ltr!important;
+  justify-content:flex-start!important}
+html[dir="ltr"] .hd-hub-ov .hd-logo .hd-date{margin-left:auto!important;
+  margin-right:0!important;text-align:right!important}
+html[dir="ltr"] .hd-hub-ov .hd-slogan{text-align:left!important}
+/* RTL hub mirrors English: logo right, date left, slogan right */
+html[dir="rtl"] .hd-hub-ov .hd-logo{direction:rtl!important;
+  justify-content:flex-start!important}
+html[dir="rtl"] .hd-hub-ov .hd-logo .hd-date{margin-right:auto!important;
+  margin-left:0!important;margin-inline-start:auto!important;
+  text-align:left!important;padding-left:2px;padding-right:0}
+html[dir="rtl"] .hd-hub-ov .hd-slogan{text-align:right!important}
+html[dir="rtl"] .hd-hub-ov .hd-glass .hd-row{direction:rtl!important}
 </style>
 
 </html>
