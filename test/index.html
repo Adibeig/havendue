@@ -18,15 +18,10 @@
 /* Apply the saved appearance before first paint so there is no flash. */
 (function(){
   try{
-    var pref = localStorage.getItem("havendue.appearance.v1"); /* hd85-default */
-    if (!localStorage.getItem("havendue.appearance.systemDefault.v99")) {
-      localStorage.setItem("havendue.appearance.systemDefault.v99", "1");
-      if (pref === "black") { /* hd99: old saved default, not a manual choice */
-        pref = "system";
-        localStorage.setItem("havendue.appearance.v1", "system");
-      }
-    }
-    if (["system","light","dark","black"].indexOf(pref) < 0) pref = "system"; /* hd96 default system */
+    var pref = localStorage.getItem("havendue.appearance.v1");
+    /* hd-theme-btn: first open is always Light (day or night);
+       an explicitly saved preference is preserved as-is. */
+    if (["system","light","dark","black"].indexOf(pref) < 0) pref = "light";
     var savedLang = localStorage.getItem("havendue.language.v1");
     if (["en","fa","nl","es","ar","tr"].indexOf(savedLang) >= 0) {
       document.documentElement.lang = savedLang;
@@ -6952,7 +6947,7 @@ function locale(){ return langDef(lang).locale; }
    Dates are always stored as Gregorian ISO (YYYY-MM-DD); the chosen
    calendar only changes how they are shown and picked. */
 function defaultCalendarFor(langId){ return langId === "fa" ? "persian" : "gregory"; }
-var appearancePref = "system"; /* hd96 default system: day light, night black */
+var appearancePref = "light"; /* hd-theme-btn: first open always Light */
 try {
   var storedAppearance = localStorage.getItem(APPEARANCE_KEY);
   if (["system","light","dark","black"].indexOf(storedAppearance) >= 0) /* hd83 */
@@ -13619,9 +13614,16 @@ function renderAppearanceRow(){
 function setAppearance(pref){
   if (["system","light","dark","black"].indexOf(pref) < 0) return; /* hd83 */
   appearancePref = pref;
-  try { localStorage.setItem(APPEARANCE_KEY, pref); } catch(e){}
+  try {
+    localStorage.setItem(APPEARANCE_KEY, pref);
+    /* hd-theme-btn: menu choice of a dark variant is what the
+       header button toggles to; System/Light keep the variant. */
+    if (pref === "dark" || pref === "black")
+      localStorage.setItem("havendue.darkVariant.v1", pref);
+  } catch(e){}
   applyAppearance();
   renderAppearanceRow();
+  if (window.hdSyncThemeButtons) window.hdSyncThemeButtons();
 }
 function calendarOptionsHTML(){
   return CALENDAR_IDS.map(function(id){
@@ -27814,7 +27816,7 @@ function paint(){
   });
   /* 2+3 sync pressed from stored choice */
   try{
-    var ap=localStorage.getItem("havendue.appearance.v1")||"system"; /* hd96 */
+    var ap=localStorage.getItem("havendue.appearance.v1")||"light"; /* hd-theme-btn first open Light */
     document.querySelectorAll("#appearanceRow [data-appearance]")
     .forEach(function(b){
       var v=String(b.dataset.appearance===ap);
@@ -29005,7 +29007,7 @@ else init();
   line-height:1.5!important;margin:0!important}
 .hd-sec-head .guide-badge{grid-area:guide!important;flex:none!important;
   align-self:center!important;margin:0!important;box-sizing:border-box!important;
-  max-width:34vw!important;padding:0 11px!important;min-height:42px!important;
+  max-width:24vw!important;padding:0 11px!important;min-height:42px!important;
   font-size:13.5px!important;
   white-space:nowrap!important}
 @keyframes hd104HeadIn{from{opacity:.25;transform:translateY(4px)}
@@ -30463,6 +30465,9 @@ html{scrollbar-gutter:stable;overflow-anchor:none}
 .hd113-snooze-custom-add{flex:none;min-height:44px;padding:0 12px;
  border:none;border-radius:14px;background:#9C5527;color:#FFF8F0;
  font:inherit;font-weight:700;cursor:pointer}
+.hd113-snooze-custom-add:disabled{opacity:.45;cursor:default}
+.hd113-snooze-custom-add:focus-visible{
+ outline:2px solid #9C5527;outline-offset:2px}
 .hd113-snooze-preset{display:flex;align-items:center;gap:10px;
  width:100%;min-height:46px;padding:8px 12px;border:none;
  border-radius:12px;background:transparent;color:inherit;
@@ -30593,7 +30598,9 @@ function applySnooze(id,minutes,row){
  reminders=reminders.map(function(r){
   return r.id===id?Object.assign({},r,{snoozeUntil:iso}):r;});
  save();render();
- var panel=row.querySelector(".hd113-snooze-panel");
+ /* fix118: open panel lives on <body> (fix116), not in the row */
+ var panel=row.querySelector(".hd113-snooze-panel")||
+  document.querySelector(".hd113-snooze-panel:not([hidden])");
  var rec=recordScroll(row);
  var active=document.activeElement;
  if(active&&panel&&panel.contains(active)&&active.blur)
@@ -30662,20 +30669,33 @@ function buildSnoozeRow(row,id){
    b.onclick=function(){
     applySnooze(id,+b.dataset.hd113SnoozeMin,row);};
   });
- row.querySelector(".hd113-snooze-custom-add").onclick=
-  function(){
-   var num=row.querySelector(".hd113-snooze-num");
-   var unit=row.querySelector(".hd113-snooze-unit");
-   var raw=(num.value||"").replace(/[۰-۹٠-٩]/g,function(ch){
-    var c=ch.charCodeAt(0);
-    return String(c>=0x06F0?c-0x06F0:c-0x0660);});
-   var n=parseInt(raw,10);
-   if(!n||n<1){num.focus();return;}
-   var mins=n*(+unit.value||1);
-   if(!mins||mins>525600){num.focus();return;}
-   num.value="";
-   applySnooze(id,mins,row);
-  };
+ /* fix118: panel may be moved to <body> by fix116, so always
+    query the custom controls inside the panel, never the row */
+ var cNum=panel.querySelector(".hd113-snooze-num");
+ var cUnit=panel.querySelector(".hd113-snooze-unit");
+ var cAdd=panel.querySelector(".hd113-snooze-custom-add");
+ function customSnoozeMins(){
+  var raw=(cNum.value||"").replace(/[۰-۹٠-٩]/g,function(ch){
+   var c=ch.charCodeAt(0);
+   return String(c>=0x06F0?c-0x06F0:c-0x0660);});
+  var n=parseInt(raw,10);
+  var mins=n*(+cUnit.value||1);
+  return (n>=1&&mins>0&&mins<=525600)?mins:0;
+ }
+ function syncCustomAdd(){
+  var ok=customSnoozeMins()>0;
+  if(cAdd.disabled===ok)cAdd.disabled=!ok;
+  cAdd.setAttribute("aria-disabled",ok?"false":"true");
+ }
+ cNum.addEventListener("input",syncCustomAdd);
+ cUnit.addEventListener("change",syncCustomAdd);
+ syncCustomAdd();
+ cAdd.onclick=function(){
+  var mins=customSnoozeMins();
+  if(!mins){syncCustomAdd();cNum.focus();return;}
+  cNum.value="";syncCustomAdd();
+  applySnooze(id,mins,row);
+ };
  updateSnoozeRow(row);
 }
 function paintSnooze(){
@@ -31062,9 +31082,11 @@ function paintBadge(){
  var l=(document.documentElement.lang||"en").slice(0,2);
  document.querySelectorAll("#reminderList .cat.snoozed")
   .forEach(function(b){
-   if(b.dataset.hd115)return;
-   b.dataset.hd115="1";b.title=b.textContent.trim();
-   b.textContent=SNZ_BADGE[l]||SNZ_BADGE.en;
+   if(!b.dataset.hd115){
+    b.dataset.hd115="1";b.title=b.textContent.trim();
+   }
+   var txt=SNZ_BADGE[l]||SNZ_BADGE.en;
+   if(b.textContent!==txt)b.textContent=txt;
   });
 }
 paintChev();paintBadge();
@@ -31329,6 +31351,132 @@ new MutationObserver(sync).observe(document.body,
  {attributes:true,attributeFilter:["hidden"],subtree:true});
 setInterval(sync,250);
 sync();
+})();
+</script>
+
+<!-- hd-theme-btn: approved sun/moon theme button (fix117 sections) -->
+<style>
+.hd-theme-btn{width:48px;height:48px;min-width:48px;min-height:48px;flex:0 0 48px;
+  border-radius:50%!important;border:1px solid rgba(138,90,43,.32);
+  background:rgba(255,251,244,.78);backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);display:inline-flex;align-items:center;
+  justify-content:center;padding:0;cursor:pointer;
+  box-shadow:0 8px 20px rgba(138,90,43,.16);
+  transition:transform .18s ease,background-color var(--dur-theme) var(--ease-soft),
+    border-color var(--dur-theme) var(--ease-soft)}
+.hd-theme-btn:active{transform:scale(.92)}
+.hd-theme-btn:focus-visible{outline:3px solid var(--tab-ring);outline-offset:2px}
+:root[data-theme="dark"] .hd-theme-btn{background:rgba(255,243,214,.12);
+  border-color:rgba(255,225,168,.35);box-shadow:none}
+.hd-theme-btn svg{width:36px;height:36px;display:block}
+.hd-theme-btn .hd-tb-sun,.hd-theme-btn .hd-tb-moon,.hd-theme-btn .hd-tb-rays{
+  transition:opacity .45s ease}
+:root[data-theme="light"] .hd-theme-btn .hd-tb-sun{opacity:1}
+:root[data-theme="light"] .hd-theme-btn .hd-tb-rays{opacity:1}
+:root[data-theme="light"] .hd-theme-btn .hd-tb-moon{opacity:.16}
+:root[data-theme="dark"] .hd-theme-btn .hd-tb-sun{opacity:.14}
+:root[data-theme="dark"] .hd-theme-btn .hd-tb-rays{opacity:0}
+:root[data-theme="dark"] .hd-theme-btn .hd-tb-moon{opacity:1}
+/* Onboarding: Skip | theme (centre) | language, fixed all slides */
+.hd-intro-top{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}
+.hd-intro-top .hd-skip{justify-self:start}
+.hd-intro-top{position:relative}
+.hd-intro-top .hd-theme-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.hd-intro-top .hd-theme-btn:active{transform:translate(-50%,-50%) scale(.92)}
+.hd-intro-top .hd-lang-btn{justify-self:end}
+.hd-intro-top .hd-lang-menu{position:absolute}
+/* Inner Reminders/Budget: back, title, date, theme (centre), Guide */
+.hd-sec-head{position:relative!important}
+.hd-sec-head .hd-theme-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}
+.hd-sec-head .hd-theme-btn:active{transform:translate(-50%,-50%) scale(.92)}
+.hd-sec-head .guide-badge{margin-inline-start:0!important}
+.hd-sec-head h2,.hd-sec-head .hd-date{max-width:24vw!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+/* Home hub: logo+brand, date under brand, theme top-inline-end */
+.hd-logo,.hd-hub-ov .hd-logo{display:grid!important;grid-template-columns:auto 1fr auto;
+  grid-template-rows:auto auto;align-items:center;column-gap:12px}
+.hd-logo img.hd-mark{grid-column:1;grid-row:1/3}
+.hd-logo .hd-brand{grid-column:2;grid-row:1;justify-self:left}
+[dir="rtl"] .hd-logo .hd-brand{justify-self:right}
+.hd-logo .hd-date{grid-column:2;grid-row:2;justify-self:left;margin-inline-start:0!important}
+html[dir="rtl"] .hd-hub-ov .hd-logo .hd-date{justify-self:right;margin-left:auto!important;margin-right:0!important;margin-inline-start:0!important;text-align:right!important}
+html[dir="ltr"] .hd-hub-ov .hd-logo .hd-date{justify-self:left;margin-left:0!important;margin-right:auto!important;text-align:left!important}
+.hd-hub-ov .hd-logo .hd-date{margin-top:0!important;margin-bottom:0!important;max-width:none!important;text-align:start!important}
+.hd-logo .hd-theme-btn{grid-column:3;grid-row:1/3;justify-self:end}
+@media (prefers-reduced-motion:reduce){
+  .hd-theme-btn,.hd-theme-btn .hd-tb-sun,.hd-theme-btn .hd-tb-moon,
+  .hd-theme-btn .hd-tb-rays{transition:none!important}}
+</style>
+<script>
+(function(){
+"use strict";
+var LABEL={
+ en:{toDark:"Switch to dark theme",toLight:"Switch to light theme"},
+ fa:{toDark:"رفتن به تم تیره",toLight:"رفتن به تم روشن"},
+ nl:{toDark:"Naar donker thema",toLight:"Naar licht thema"},
+ es:{toDark:"Cambiar al tema oscuro",toLight:"Cambiar al tema claro"},
+ ar:{toDark:"التبديل إلى المظهر الداكن",toLight:"التبديل إلى المظهر الفاتح"},
+ tr:{toDark:"Koyu temaya geç",toLight:"Açık temaya geç"}};
+function lang(){var l=(document.documentElement.lang||"en").slice(0,2);
+  return LABEL[l]?l:"en";}
+function isDark(){return document.documentElement.dataset.theme==="dark";}
+function darkVariant(){
+  try{
+    var v=localStorage.getItem("havendue.darkVariant.v1");
+    if(v==="dark"||v==="black")return v;
+    var p=localStorage.getItem("havendue.appearance.v1");
+    if(p==="dark"||p==="black")return p;
+  }catch(e){}
+  return "black"; /* existing system-night variant */
+}
+var SVG='<svg viewBox="0 0 120 120" fill="none" stroke-linecap="round" aria-hidden="true">'+
+ '<g class="hd-tb-rays" stroke="#d9772f" stroke-width="6">'+
+ '<path d="M52 8v11M13 60h11M25 25l8 8M25 95l8-8"/></g>'+
+ '<path class="hd-tb-sun" d="M60 24a36 36 0 0 0 0 72c-8-24-8-48 0-72z" fill="#f6b15f"/>'+
+ '<path class="hd-tb-moon" d="M60 24a36 36 0 1 1 0 72 44 44 0 0 0 0-72z" fill="#8a5a2b"/></svg>';
+function sync(){
+  var dark=isDark(),s=LABEL[lang()];
+  document.querySelectorAll(".hd-theme-btn").forEach(function(b){
+    b.setAttribute("aria-pressed",dark?"true":"false");
+    b.setAttribute("aria-label",dark?s.toLight:s.toDark);
+    b.title=dark?s.toLight:s.toDark;
+  });
+}
+window.hdSyncThemeButtons=sync;
+function makeBtn(){
+  var b=document.createElement("button");
+  b.type="button";b.className="hd-theme-btn";b.innerHTML=SVG;
+  b.addEventListener("click",function(){
+    if(typeof setAppearance==="function")
+      setAppearance(isDark()?"light":darkVariant());
+    sync();
+  });
+  return b;
+}
+function mount(){
+  /* onboarding centre */
+  document.querySelectorAll(".hd-intro-top").forEach(function(top){
+    if(top.querySelector(".hd-theme-btn"))return;
+    var langBtn=top.querySelector(".hd-lang-btn");
+    top.insertBefore(makeBtn(),langBtn||null);
+  });
+  /* home hub top-inline-end */
+  document.querySelectorAll(".hd-logo").forEach(function(logo){
+    if(!logo.querySelector(".hd-theme-btn"))logo.appendChild(makeBtn());
+  });
+  /* inner section heads, before Guide */
+  document.querySelectorAll(".hd-sec-head").forEach(function(head){
+    if(head.querySelector(".hd-theme-btn"))return;
+    var guide=head.querySelector(".guide-badge");
+    head.insertBefore(makeBtn(),guide||null);
+  });
+  sync();
+}
+new MutationObserver(function(){mount();}).observe(document.documentElement,
+  {childList:true,subtree:true,attributes:true,
+   attributeFilter:["data-theme","lang","dir","class"]});
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",mount);
+else mount();
 })();
 </script>
 </html>
